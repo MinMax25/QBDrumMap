@@ -1,0 +1,211 @@
+<UserControl
+    x:Class="QBDrumMap.Views.Controls.KitPanel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:status="using:libQBAvalonia.Controls"
+    xmlns:loc="using:libQBAvalonia.Localization"
+    xmlns:qb="using:libQBAvalonia.Controls"
+    xmlns:bh="using:Avalonia.Xaml.Interactivity"
+    xmlns:bhlocal="using:QBDrumMap.Behaviors"
+    xmlns:vm="using:QBDrumMap.ViewModels.Controls"
+    xmlns:controls="using:QBDrumMap.Views.Controls">
+    <Grid RowDefinitions="32,*">
+        <StackPanel Grid.Row="0" Orientation="Horizontal">
+            <TextBlock
+                Margin="12,0,0,0"
+                VerticalAlignment="Center"
+                FontSize="{StaticResource LargeFontSize}"
+                Text="{Binding Plugin?.Name}" />
+        </StackPanel>
+
+        <Grid Grid.Row="1" RowDefinitions="*,Auto" ColumnDefinitions="Auto,*">
+            <Expander
+                Grid.Row="0"
+                Grid.Column="0"
+                Margin="4"
+                Classes="VerticalList"
+                MinWidth="0"
+                ExpandDirection="Right"
+                VerticalAlignment="Stretch"
+                IsExpanded="{Binding IsExpandedKitList, Mode=TwoWay}">
+                <Expander.Header>
+                    <LayoutTransformControl HorizontalAlignment="Center">
+                        <LayoutTransformControl.LayoutTransform>
+                            <RotateTransform Angle="90" />
+                        </LayoutTransformControl.LayoutTransform>
+                        <TextBlock Text="{loc:Loc Key=QBDrumMap.Resources.Label_Kit}" />
+                    </LayoutTransformControl>
+                </Expander.Header>
+                <Grid RowDefinitions="Auto,*" Width="260">
+                    <StackPanel
+                        Grid.Row="0"
+                        Orientation="Horizontal"
+                        IsEnabled="{Binding IsCommandEnabled}">
+                        <Button
+                            Classes="CommandPanel"
+                            Command="{Binding AddCommand}"
+                            ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.ButtonAdd}">
+                            <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapAddIcon}" Width="18" Height="18" />
+                        </Button>
+                        <Button
+                            Classes="CommandPanel"
+                            Command="{Binding MoveTopCommand}"
+                            ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.ButtonMoveTop}">
+                            <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapMoveTopIcon}" Width="18" Height="18" />
+                        </Button>
+                        <Button
+                            Classes="CommandPanel"
+                            Command="{Binding MoveUpCommand}"
+                            ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.ButtonMoveUp}">
+                            <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapMoveUpIcon}" Width="18" Height="18" />
+                        </Button>
+                        <Button
+                            Classes="CommandPanel"
+                            Command="{Binding MoveDownCommand}"
+                            ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.ButtonMoveDown}">
+                            <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapMoveDownIcon}" Width="18" Height="18" />
+                        </Button>
+                        <Button
+                            Classes="CommandPanel"
+                            Command="{Binding MoveBottomCommand}"
+                            ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.ButtonMoveBottom}">
+                            <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapMoveBottomIcon}" Width="18" Height="18" />
+                        </Button>
+                        <Button
+                            Classes="CommandPanel"
+                            Command="{Binding DeleteSelectedKitsCommand}"
+                            ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.Title_Command_Delete}">
+                            <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapDeleteIcon}" Width="18" Height="18" />
+                        </Button>
+                    </StackPanel>
+                    <Grid Grid.Row="1" RowDefinitions="*,Auto">
+                        <DataGrid x:Name="countedGrid"
+                            Classes="Standard"
+                            SelectionMode="Extended"
+                            ItemsSource="{Binding KitsView}">
+                            <bh:Interaction.Behaviors>
+                                <bhlocal:PluginDataGridBehavior
+                                    IsEditing="{Binding IsEditing}"
+                                    SelectedRows="{Binding SelectedKits}"
+                                    SelectedRow="{Binding SelectedKit}"
+                                    DeleteCommand="{Binding DeleteSelectedKitsCommand}" />
+                            </bh:Interaction.Behaviors>
+                            <DataGrid.Columns>
+                                <DataGridTextColumn
+                                    Width="*"
+                                    Header="{loc:Loc Key=QBDrumMap.Resources.Label_Name}"
+                                    Binding="{Binding Name, Mode=TwoWay, UpdateSourceTrigger=LostFocus, Converter={StaticResource TrimConverter}}" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <status:DataGridStatusBar Grid.Row="1" Grid="{Binding #countedGrid}"
+                                                  RowsLabel="{loc:Loc Key=QBDrumMap.Resources.DataGridRows}"
+                                                  SelectedLabel="{loc:Loc Key=QBDrumMap.Resources.DataGridSelected}" />
+                    </Grid>
+                </Grid>
+            </Expander>
+
+            <Grid Grid.Row="0" Grid.Column="1">
+                <Grid.DataTemplates>
+                    <DataTemplate DataType="{x:Type vm:KitPitchesPanelViewModel}">
+                        <controls:KitPitchesPanel />
+                    </DataTemplate>
+                </Grid.DataTemplates>
+                <ContentControl
+                    Focusable="False"
+                    IsEnabled="{Binding IsContentEnabled}"
+                    Content="{Binding ContentViewModel}" />
+            </Grid>
+
+            <Expander
+                Grid.Row="1"
+                Grid.ColumnSpan="2"
+                Margin="4"
+                HorizontalAlignment="Stretch"
+                IsExpanded="False">
+                <Expander.Header>
+                    <TextBlock Text="{loc:Loc Key=QBDrumMap.Resources.Label_PluginOptions}" />
+                </Expander.Header>
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="2">
+                        <Label Width="140" VerticalContentAlignment="Center" Content="{loc:Loc Key=QBDrumMap.Resources.SoundCheckVelocity}" />
+                        <ComboBox
+                            Width="80"
+                            SelectedItem="{Binding SoundCheckVelocity, Mode=TwoWay}"
+                            ItemsSource="{Binding ControlValues}" />
+                        <Slider
+                            Width="120"
+                            Margin="8,0,0,0"
+                            Minimum="0"
+                            Maximum="127"
+                            Value="{Binding SoundCheckVelocity, Mode=TwoWay}" />
+                        <CheckBox
+                            Margin="16,0,12,0"
+                            Content="{loc:Loc Key=QBDrumMap.Resources.Label_InputFixed}"
+                            IsChecked="{Binding FixedPitchEnabled, Mode=TwoWay}" />
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" Margin="2">
+                        <Label Width="140" VerticalContentAlignment="Center" Content="{loc:Loc Key=QBDrumMap.Resources.Label_PluginType}" />
+                        <ComboBox
+                            Width="100"
+                            SelectedItem="{Binding Plugin?.PluginType, Mode=TwoWay}"
+                            ItemsSource="{Binding KitTypeChoices}" />
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" Margin="2">
+                        <Label Width="140" VerticalContentAlignment="Center" Content="{loc:Loc Key=QBDrumMap.Resources.Setting_MidiInDevice}" />
+                        <ComboBox
+                            Width="324"
+                            SelectedItem="{Binding MidiInDevice, Mode=TwoWay}"
+                            qb:ComboBoxHelper.IsClearEnabled="True"
+                            qb:ComboBoxHelper.ClearButtonText="{loc:Loc Key=QBDrumMap.Resources.Title_Command_Clear}"
+                            qb:ComboBoxHelper.ClearCommand="{Binding ClearMidiInDeviceCommand}"
+                            qb:ComboBoxHelper.CanClear="{Binding MidiInDevice, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                            ItemsSource="{Binding MidiInDevices}" />
+                        <Label Margin="8,0,0,0" VerticalContentAlignment="Center" Content="{Binding MidiInDevState}" />
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" Margin="2">
+                        <Label Width="140" VerticalContentAlignment="Center" Content="{loc:Loc Key=QBDrumMap.Resources.Setting_MidiInFixedPitch}" />
+                        <ComboBox
+                            Width="324"
+                            SelectedValue="{Binding MidiInFixedPitch, Mode=TwoWay}"
+                            SelectedValueBinding="{Binding Key}"
+                            qb:ComboBoxHelper.IsClearEnabled="True"
+                            qb:ComboBoxHelper.ClearButtonText="{loc:Loc Key=QBDrumMap.Resources.Title_Command_Clear}"
+                            qb:ComboBoxHelper.ClearTarget="SelectedValue"
+                            ItemsSource="{Binding NoteNames}">
+                            <qb:ComboBoxHelper.ClearValue><x:Int32>-1</x:Int32></qb:ComboBoxHelper.ClearValue>
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Value}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" Margin="2">
+                        <Label Width="140" VerticalContentAlignment="Center" Content="{loc:Loc Key=QBDrumMap.Resources.Setting_MidiOutDevice}" />
+                        <ComboBox
+                            Width="324"
+                            SelectedItem="{Binding Plugin?.MidiOutDevice, Mode=TwoWay}"
+                            qb:ComboBoxHelper.IsClearEnabled="True"
+                            qb:ComboBoxHelper.ClearButtonText="{loc:Loc Key=QBDrumMap.Resources.Title_Command_Clear}"
+                            qb:ComboBoxHelper.ClearCommand="{Binding ClearMidiOutDeviceCommand}"
+                            qb:ComboBoxHelper.CanClear="{Binding Plugin?.MidiOutDevice, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                            ItemsSource="{Binding MidiOutDevices}" />
+                        <Label Margin="8,0,0,0" VerticalContentAlignment="Center" Content="{Binding MidiOutDevState}" />
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" Margin="2">
+                        <Label Width="140" VerticalContentAlignment="Center" Content="{loc:Loc Key=QBDrumMap.Resources.Setting_MidiOutChannel}" />
+                        <ComboBox
+                            Width="300"
+                            SelectedItem="{Binding Plugin?.SoundCheckChannel, Mode=TwoWay}"
+                            ItemsSource="{Binding MidiChannelChoices}" />
+                    </StackPanel>
+                </StackPanel>
+            </Expander>
+        </Grid>
+    </Grid>
+</UserControl>

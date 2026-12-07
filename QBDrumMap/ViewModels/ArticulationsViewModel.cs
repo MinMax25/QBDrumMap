@@ -1,87 +1,108 @@
 using System.Collections.ObjectModel;
-using System.Windows;
+using Avalonia.Collections;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using libQB.Attributes;
-using QBDrumMap.Class;
+using libQBAvalonia.Attributes;
 using QBDrumMap.Class.MapModels;
-using QBDrumMap.Class.Services;
 using QBDrumMap.Views;
 
 namespace QBDrumMap.ViewModels;
 
-[DIPage<ArticulationsPage>]
+[DIPage<ArticulationsPage>(CacheMode = PageCacheMode.Enabled)]
 public partial class ArticulationsViewModel : ViewModelBase
 {
+    private readonly MapData _mapData;
+
     [ObservableProperty]
     private ObservableCollection<Articulation> _articulations = new();
 
     [ObservableProperty]
     private ObservableCollection<Articulation> _selectedArticulations = new();
 
-    public ArticulationsViewModel(IDIContainer diContainer)
-        : base(diContainer)
+    [ObservableProperty]
+    private Articulation _selectedArticulation;
+
+    public DataGridCollectionView ArticulationsView { get; }
+
+    public ArticulationsViewModel(MapData mapData)
     {
-        OnMapDataLoaded(this, new RoutedEventArgs());
-        MapData.Loaded += OnMapDataLoaded;
-        MapData.Saved += OnMapDataSaved;
+        _mapData = mapData;
+        ArticulationsView = new DataGridCollectionView(Articulations);
+        ArticulationsView.SortDescriptions.Add(DataGridSortDescription.FromPath(nameof(Articulation.DrumMapOrder)));
+        ArticulationsView.SortDescriptions.Add(DataGridSortDescription.FromPath(nameof(Articulation.DisplayOrder)));
+        InitializeData();
+        _mapData.Loaded += OnMapDataLoaded;
+        _mapData.Saved += OnMapDataSaved;
+    }
+
+    public override void OnNavigatedTo(object parameter)
+    {
+        base.OnNavigatedTo(parameter);
+        InitializeData();
     }
 
     [RelayCommand]
-    private void OnMoveTop() => Articulations.MoveTop(SelectedArticulations, x => x.DrumMapOrder);
+    private void MoveTop() => Articulations.MoveTop(GetEffectiveSelection(), x => x.DrumMapOrder, ArticulationsView.Refresh);
 
     [RelayCommand]
-    private void OnMoveUp() => Articulations.MoveUp(SelectedArticulations, x => x.DrumMapOrder);
+    private void MoveUp() => Articulations.MoveUp(GetEffectiveSelection(), x => x.DrumMapOrder, ArticulationsView.Refresh);
 
     [RelayCommand]
-    private void OnMoveDown() => Articulations.MoveDown(SelectedArticulations, x => x.DrumMapOrder);
+    private void MoveDown() => Articulations.MoveDown(GetEffectiveSelection(), x => x.DrumMapOrder, ArticulationsView.Refresh);
 
     [RelayCommand]
-    private void OnMoveBottom() => Articulations.MoveBottom(SelectedArticulations, x => x.DrumMapOrder);
+    private void MoveBottom() => Articulations.MoveBottom(GetEffectiveSelection(), x => x.DrumMapOrder, ArticulationsView.Refresh);
 
-    private async void OnMapDataLoaded(object sender, RoutedEventArgs e)
+    private ObservableCollection<Articulation> GetEffectiveSelection()
     {
-        await InitializeDataAsync();
+        if (SelectedArticulations != null && SelectedArticulations.Count > 0)
+        {
+            return SelectedArticulations;
+        }
+
+        if (SelectedArticulation != null)
+        {
+            return new ObservableCollection<Articulation> { SelectedArticulation };
+        }
+
+        return new ObservableCollection<Articulation>();
     }
 
-    private async void OnMapDataSaved(object sender, DrumMapIOEventArgs e)
+    private void OnMapDataLoaded(object sender, DrumMapIOEventArgs e)
     {
-        await InitializeDataAsync();
+        InitializeData();
     }
 
-    private async Task InitializeDataAsync()
+    private void OnMapDataSaved(object sender, DrumMapIOEventArgs e)
+    {
+        InitializeData();
+    }
+
+    private void InitializeData()
     {
         SelectedArticulations.Clear();
+        SelectedArticulation = null;
+        Articulations.Clear();
 
-        await Application.Current.Dispatcher.InvokeAsync(() =>
+        var source = _mapData.Parts
+            .SelectMany(x => x.Articulations)
+            .OrderBy(x => x.DrumMapOrder)
+            .ThenBy(x => x.DisplayOrder);
+
+        foreach (var item in source)
         {
-            Articulations.Clear();
-
-            var source = MapData.Parts
-                .SelectMany(x =>
-                {
-                    return x.Articulations;
-                })
-                .OrderBy(x =>
-                {
-                    return x.DrumMapOrder;
-                });
-
-            foreach (var item in source)
-            {
-                Articulations.Add(item);
-            }
-        });
+            Articulations.Add(item);
+        }
     }
 
     protected override void Dispose(bool disposing)
     {
-        base.Dispose(disposing);
-
         if (disposing)
         {
-            MapData.Loaded -= OnMapDataLoaded;
-            MapData.Saved -= OnMapDataSaved;
+            _mapData.Loaded -= OnMapDataLoaded;
+            _mapData.Saved -= OnMapDataSaved;
         }
+
+        base.Dispose(disposing);
     }
 }

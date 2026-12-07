@@ -1,25 +1,6 @@
 <!DOCTYPE html>
-
-<html lang="zh-TW">
-<head>
-<meta charset="utf-8"/>
-<title>其他</title>
-<link href="content.css" rel="stylesheet"/>
-</head>
-<body>
-<div class="container">
-<h1>其他</h1>
-<h2 id="interpolation">關於演奏法的自動插值</h2>
-<p>轉換 MIDI 或建立映射鼓圖時，會為每個鼓映射建立發音圖，並根據該資訊執行音高轉換。</p>
-<p>如果沒有為某個發音分配音高，則會依照下列規則填入替代音高。</p>
-<ol>
-<li>如果每個鼓聲部的發音清單從上到下未定義，請填寫前一個音高。</li>
-<li>如果每個鼓聲部的發音清單從下到上未定義，請填寫前一個音高。</li>
-<li>執行1.2後。上面，如果仍然未定義，請填寫設定為補音的發音音高。</li>
-</ol>
-<p class="note">
-            根據上述規則，鼓聲部的發音至少需要一種音高分配。
-        </p>
-</div>
-</body>
-</html>
+<html lang="zh-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>奏法補間</title><link rel="stylesheet" href="../../../Resources/Document/Manual/content.css"></head>
+<body><main class="container">
+<h1>奏法補間</h1>
+<h2 id="interpolation">自動補間</h2><p>轉換 MIDI 或依來源套件建立鼓組對應時，會為每個套件建立奏法對應並據此轉換音高。當某個奏法未指派音高時，依下列規則填入替代音高。</p><ol><li>由上而下走訪每個部件的奏法，以前一個音高填入各未定義項目。</li><li>由下而上走訪，以前一個音高填入各未定義項目。</li><li>若仍未定義，則採用其「補間」所設奏法的音高。</li></ol><p class="note">這些規則需要該部件的奏法中至少有一個已指派音高。</p>
+</main></body></html>

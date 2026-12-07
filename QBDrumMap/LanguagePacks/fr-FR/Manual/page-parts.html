@@ -1,46 +1,10 @@
 <!DOCTYPE html>
-
-<html lang="fr">
-<head>
-<meta charset="utf-8"/>
-<title>Pièces</title>
-<link href="content.css" rel="stylesheet"/>
-</head>
-<body>
-<div class="container">
-<h1>Pièces</h1>
-<p>Modifiez les parties de batterie et les articulations.</p>
-<h2 id="parts">Modifier des parties de batterie</h2>
-<div class="image-wrapper">
-<img height="40%" src="image/page-parts_pic_2.png" width="40%"/>
-</div>
-<ul>
-<li class="sub-text">Sélectionnez une partie dans la liste des pièces. Si la pièce n'existe pas, ajoutez-la.</li>
-<li class="sub-text">Effectuez les réglages dans la liste des articulations. Liste d'articulations</li>
-</ul>
-<h2 id="articulationlist">Enregistrez les articulations utilisées dans la pièce</h2>
-<div class="image-wrapper">
-<img height="40%" src="image/page-parts_pic_3.png" width="40%"/>
-</div>
-<p>.</p>
-<ul>
-<li class="sub-text">Nom
-                <ul>
-<li class="sub-text">Entrez le nom de l'articulation.</li>
-</ul>
-</li>
-<li class="sub-text">Articulation alternative
-                <ul>
-<li class="sub-text">Utilisez cette articulation spécifiée si aucune articulation n'est utilisée dans la mappe de batterie. Score</li>
-</ul>
-</li>
-</ul>
-<h2 id="score">Configurez les paramètres d'affichage du score pour la partie</h2>
-<p class="sub-text">. Cliquez sur la section d'en-tête de la partition pour l'ouvrir/la fermer. Si vous n'avez pas besoin de la fonction de partition de batterie, vous pouvez laisser les valeurs par défaut telles quelles.</p>
-<div class="image-wrapper">
-<img height="60%" src="image/page-parts_pic_1.png" width="60%"/>
-</div>
-<p class="note">Pour définir la partition Cubase, vous devez définir la destination d'installation de Cubase sur l'écran des paramètres.</p>
-</div>
-</body>
-</html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Parties et Partition</title><link rel="stylesheet" href="../../../Resources/Document/Manual/content.css"></head>
+<body><main class="container">
+<h1>Parties et Partition</h1>
+<h2 id="parts">Éditer les parties</h2><ol><li>Ouvrez Parties et sélectionnez une partie, ou ajoutez-en une avec + et saisissez son nom.</li><li>Dans sa liste d'Articulations, ajoutez les articulations utilisées par cette partie et saisissez leurs noms.</li><li>Utilisez les flèches pour ordonner les lignes. Sélectionnez une ligne et utilisez supprimer pour la retirer.</li></ol>
+<figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/parts-articulations.png" alt="Liste des parties avec Snare sélectionnée et ses articulations affichées"><figcaption>Sélectionnez une partie pour éditer ses articulations.</figcaption></figure>
+<h2 id="articulationlist">Articulations et Complément</h2><p>Pour une articulation, utilisez le bouton de recherche dans la colonne Complément afin de choisir une articulation de remplacement. Cela aide à combler une hauteur manquante lors de la construction d'une map d'articulations. Le bouton effacer supprime ce choix. Attribuez les hauteurs aux articulations sur la page Plugin. La fenêtre de sélection utilise les <a href="page-plugin.html#filter">mêmes règles de filtrage que la liste des hauteurs</a>. Cliquez sur × dans le champ de filtre pour réafficher tous les choix.</p><h2 id="score">Partition</h2><p>Développez Partition pour la partie sélectionnée. Définissez Score Pitch, Couleur, Note Head et Technique selon vos besoins ; les boutons effacer adjacents réinitialisent chaque choix. L'aperçu de partition reflète les réglages choisis. Si l'affichage de partition n'est pas nécessaire, les valeurs par défaut peuvent rester inchangées.</p>
+<figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/score-cubase.png" alt="Panneau Partition développé affichant les réglages de partition et Cubase pour Snare"><figcaption>Le panneau Partition développé inclut des réglages spécifiques à Cubase.</figcaption></figure>
+<h2 id="cubase">Réglages de partition Cubase</h2><p>Dans la section Cubase, choisissez Instrument Entity ID, Voice, Note Head Set et Technique Entity ID selon vos besoins. Définissez le chemin d'installation de Cubase dans Paramètres pour utiliser les données de partition Cubase disponibles. Les boutons effacer suppriment les choix individuels.</p><p class="note">Les réglages d'affichage de partition Cubase prennent en charge Cubase 14 et versions ultérieures, où la fonction de partition est passée au moteur Dorico. Ils n'ont aucun effet dans Cubase 13 et versions antérieures. Cette condition s'applique uniquement aux réglages d'affichage de partition et ne limite pas les versions de Cubase utilisables par ailleurs.</p>
+</main></body></html>

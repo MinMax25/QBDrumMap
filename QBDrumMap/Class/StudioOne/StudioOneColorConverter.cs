@@ -1,6 +1,6 @@
 using System.Globalization;
-using System.Windows.Data;
-using System.Windows.Media;
+using Avalonia.Data.Converters;
+using Avalonia.Media;
 
 namespace QBDrumMap.Class.StudioOne;
 
@@ -32,7 +32,7 @@ public class StudioOneColorConverter : IValueConverter
         string strColor = "00000000";
         string rawValue = $"{value}";
 
-        if (ulong.TryParse(rawValue, NumberStyles.HexNumber, null, out _))
+        if (ulong.TryParse(rawValue, NumberStyles.HexNumber, null, out _) && rawValue.Length <= 8)
         {
             strColor = rawValue.PadLeft(8, '0');
         }
@@ -42,14 +42,10 @@ public class StudioOneColorConverter : IValueConverter
         string strG = strColor.Substring(4, 2);
         string strR = strColor.Substring(6, 2);
 
-        Color color = new()
-        {
-            A = byte.Parse(strA, NumberStyles.HexNumber),
-            B = byte.Parse(strB, NumberStyles.HexNumber),
-            G = byte.Parse(strG, NumberStyles.HexNumber),
-            R = byte.Parse(strR, NumberStyles.HexNumber)
-        };
-
-        return color;
+        return Color.FromArgb(
+            byte.Parse(strA, NumberStyles.HexNumber),
+            byte.Parse(strR, NumberStyles.HexNumber),
+            byte.Parse(strG, NumberStyles.HexNumber),
+            byte.Parse(strB, NumberStyles.HexNumber));
     }
 }

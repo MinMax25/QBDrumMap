@@ -1,63 +1,66 @@
 using System.Collections.ObjectModel;
-using System.ComponentModel;
 using System.Diagnostics;
-using System.IO;
-using System.Reflection;
-using System.Windows;
-using System.Windows.Input;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using libQB.Attributes;
-using libQB.DialogServices;
-using libQB.WindowServices;
-using MahApps.Metro.Controls;
-using MahApps.Metro.Controls.Dialogs;
-using QBDrumMap.Class;
-using QBDrumMap.Class.Enums;
+using libQBAvalonia.Attributes;
+using libQBAvalonia.DialogServices;
+using libQBAvalonia.Localization;
+using libQBAvalonia.WindowServices;
+using libQBAvalonia.UndoRedo;
 using QBDrumMap.Class.MapModels;
-using QBDrumMap.Class.Services;
+using QBDrumMap.Contracts.Services;
 using QBDrumMap.Contracts.Views;
-using QBDrumMap;
+using QBDrumMap.Services;
 using QBDrumMap.Views;
 
 namespace QBDrumMap.ViewModels;
 
 [DIWindow<IShellWindow, ShellWindow>]
-public partial class ShellViewModel : ViewModelBase, IWindowClosingAware
+public partial class ShellViewModel : ViewModelBase
 {
+    #region Fields
+
     [ObservableProperty]
-    private HamburgerMenuItem _selectedMenuItem;
+    private NavMenuItem _selectedMenuItem;
+
+    [ObservableProperty]
+    private NavMenuItem _selectedOptionItem;
 
     [ObservableProperty]
     private string _title;
 
     [ObservableProperty]
-    private bool _isCommandEnabled = true;
+    private bool _isPaneOpen;
+
+    private bool _isSyncingSelection;
+    private string _currentPath;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsNotBusy))]
-    private bool _isBusy;
+    private bool _isFileOperationInProgress;
 
-    public bool IsNotBusy => !IsBusy;
+    private readonly INavigationService _navigation;
+    private readonly IDialogService _dialog;
+    private readonly IWindowService _windowService;
+    private readonly ISettingService _settingService;
+    private readonly MapData _mapData;
+    private readonly IUndoManager _undoManager;
+    private readonly IMidiService _midiService;
 
-    [ObservableProperty]
-    private string _busyMessage = string.Empty;
+    #endregion
 
-    private const string QBD_FILTER = "QB DrumMap (*.qbd)|*.qbd";
+    #region Properties
 
-    public IRelayCommand GoBackCommand => new RelayCommand(OnGoBack, CanGoBack);
-
-    public ICommand MenuItemInvokedCommand => new RelayCommand(OnMenuItemInvoked);
-
-    public ICommand LoadedCommand => new RelayCommand(OnLoaded);
-
-    public ICommand UnloadedCommand => new RelayCommand(OnUnloaded);
+    public Func<bool> CommitActiveEditsHandler { get; set; }
 
     public string AboutCaption
     {
         get
         {
-            return string.Format(App.Text("MenuHelpAboutCaption", "About {0}"), AppName);
+            var format = LocalizationManager.Instance.Require(() => QBDrumMap.Resources.MenuHelpAboutCaption);
+            return string.Format(format, AppName);
         }
     }
 
@@ -69,265 +72,106 @@ public partial class ShellViewModel : ViewModelBase, IWindowClosingAware
         }
     }
 
-    private ISettingService Setting
-    {
-        get
-        {
-            return SettingService;
-        }
-    }
-
-    public ObservableCollection<HamburgerMenuItemBase> MenuItems { get; } =
+    public ObservableCollection<NavMenuItem> MenuItems { get; } =
     [
-        new HamburgerMenuSeparatorItem(),
-
-        new HamburgerMenuIconItem()
-        {
-            Label = App.Text("Title_PluginPage", "Plugin"),
-            Icon = ClonePackIcon(PageIcon.PluginPage),
-            TargetPageType = typeof(PluginViewModel)
-        },
-
-        new HamburgerMenuSeparatorItem(),
-
-        new HamburgerMenuIconItem()
-        {
-            Label = App.Text("Title_PartsPage", "Parts"),
-            Icon = ClonePackIcon(PageIcon.PartsPage),
-            TargetPageType = typeof(PartsViewModel)
-        },
-
-        new HamburgerMenuIconItem()
-        {
-            Label = App.Text("Title_ArticulationsPage", "Articulations"),
-            Icon = ClonePackIcon(PageIcon.ArticulationsPage),
-            TargetPageType = typeof(ArticulationsViewModel)
-        },
-
-        new HamburgerMenuSeparatorItem(),
-
-        new HamburgerMenuIconItem()
-        {
-            Label = App.Text("Title_ExportPage", "Export"),
-            Icon = ClonePackIcon(PageIcon.ExportPage),
-            TargetPageType = typeof(ExportViewModel)
-        },
-
-        new HamburgerMenuSeparatorItem(),
-
-        new HamburgerMenuIconItem()
-        {
-            Label = App.Text("Title_ConvertMidiPage", "Convert MIDI"),
-            Icon = ClonePackIcon(PageIcon.ConvertPage),
-            TargetPageType = typeof(ConvertMidiViewModel)
-        },
-
-        new HamburgerMenuSeparatorItem()
+        NavMenuItem.CreateSeparator(),
+        NavMenuItem.Create("QBDrumMap.Resources.Title_PluginPage", Resources.Title_PluginPage, "QBDrumMapPluginIcon", typeof(PluginViewModel)),
+        NavMenuItem.CreateSeparator(),
+        NavMenuItem.Create("QBDrumMap.Resources.Parts_Title", "Parts", "QBDrumMapPartsIcon", typeof(PartsViewModel)),
+        NavMenuItem.Create("QBDrumMap.Resources.Title_ArticulationsPage", Resources.Title_ArticulationsPage, "QBDrumMapArticulationsIcon", typeof(ArticulationsViewModel)),
+        NavMenuItem.CreateSeparator(),
+        NavMenuItem.Create("QBDrumMap.Resources.Title_ExportPage", Resources.Title_ExportPage, "QBDrumMapExportIcon", typeof(ExportViewModel)),
+        NavMenuItem.CreateSeparator(),
+        NavMenuItem.Create("QBDrumMap.Resources.Title_ConvertMidiPage", Resources.Title_ConvertMidiPage, "QBDrumMapConvertMidiIcon", typeof(ConvertMidiViewModel)),
+        NavMenuItem.CreateSeparator()
     ];
 
-    public ObservableCollection<HamburgerMenuItemBase> OptionMenuItems { get; } =
+    public ObservableCollection<NavMenuItem> OptionMenuItems { get; } =
     [
-        new HamburgerMenuIconItem()
-        {
-            Label = App.Text("Setting_PageTitle", "Settings"),
-            Icon = ClonePackIcon(PageIcon.SettingPage),
-            TargetPageType = typeof(SettingViewModel)
-        }
+        NavMenuItem.Create("QBDrumMap.Resources.Setting_PageTitle", Resources.Setting_PageTitle, "QBDrumMapSettingsIcon", typeof(SettingViewModel))
     ];
 
-    public ShellViewModel(IDIContainer diContainer)
-        : base(diContainer)
+    #endregion
+
+    #region ctor
+
+    public ShellViewModel(
+        INavigationService navigation,
+        IDialogService dialog,
+        IWindowService windowService,
+        ISettingService settingService,
+        MapData mapData,
+        IUndoManager undoManager,
+        IMidiService midiService = null)
     {
-        SetTitle();
+        _navigation = navigation;
+        _dialog = dialog;
+        _windowService = windowService;
+        _settingService = settingService;
+        _mapData = mapData;
+        _undoManager = undoManager;
+        _midiService = midiService;
 
-        Setting.PropertyChanged += OnPropertyChanged;
-
-        if (Setting.IsOpenTheLastFileOpened && File.Exists(Setting.LastOpenedFilePath))
+        if (_settingService.IsOpenTheLastFileOpened && File.Exists(_settingService.LastOpenedFilePath))
         {
-            var loadTask = Task.Run(async () =>
+            var loadTask = Task.Run(async () => await _mapData.LoadAsync(_settingService.LastOpenedFilePath));
+            if (loadTask.GetAwaiter().GetResult())
             {
-                return await MapData.LoadAsync(Setting.LastOpenedFilePath);
-            });
-
-            if (loadTask.Result == false)
+                _currentPath = _settingService.LastOpenedFilePath;
+            }
+            else
             {
-                Setting.LastOpenedFilePath = string.Empty;
+                _settingService.LastOpenedFilePath = string.Empty;
             }
         }
         else
         {
-            Setting.LastOpenedFilePath = string.Empty;
+            _settingService.LastOpenedFilePath = string.Empty;
         }
 
-        MapData.EditStateChanged += OnPropertyChanged;
+        UpdateDocumentTitle();
+        _navigation.Navigated += OnNavigated;
+        LocalizationManager.Instance.PropertyChanged += OnLocalizationChanged;
+    }
+
+    #endregion
+
+    #region Methods
+
+    #region Property Change Handler
+
+    partial void OnSelectedMenuItemChanged(NavMenuItem value)
+    {
+        NavigateBySelection(value);
+    }
+
+    partial void OnSelectedOptionItemChanged(NavMenuItem value)
+    {
+        NavigateBySelection(value);
+    }
+
+    #endregion
+
+    #region Command
+
+    [RelayCommand]
+    private void TogglePane()
+    {
+        IsPaneOpen = !IsPaneOpen;
     }
 
     [RelayCommand]
-    private async Task OnNewFile()
+    private async Task ShowAboutAsync()
     {
-        if (IsBusy)
-        {
-            return;
-        }
-
-        if (await ConfirmUnsavedChangesAsync() == false)
-        {
-            return;
-        }
-
-        MapData.Initialize();
-        UndoManager.Clear();
-        Setting.LastOpenedFilePath = string.Empty;
+        await _windowService.ShowWindowWithCallbackAsync<About, AboutViewModel, object>();
     }
 
     [RelayCommand]
-    private async Task OnOpenFile()
-    {
-        if (IsBusy)
-        {
-            return;
-        }
-
-        if (await ConfirmUnsavedChangesAsync() == false)
-        {
-            return;
-        }
-
-        var path = await Dialog.ShowOpenFileDialog(
-            App.Text("Common_OpenFile", "Open File"),
-            QBD_FILTER,
-            GetValidFilePath(Setting.LastOpenedFilePath));
-
-        if (path == null)
-        {
-            return;
-        }
-
-        bool loaded;
-
-        BusyMessage = App.Text("Busy_Loading", "Loading…");
-        IsBusy = true;
-        try
-        {
-            loaded = await MapData.LoadAsync(path);
-        }
-        finally
-        {
-            IsBusy = false;
-        }
-
-        if (loaded)
-        {
-            Setting.LastOpenedFilePath = path;
-            UndoManager.Clear();
-        }
-        else
-        {
-            await Dialog.ShowErrorAsync(
-                $"{App.Text("Error_FileIO", "File IO Error")}{Environment.NewLine}{MapData.LastError?.Message}",
-                App.Text("Common_OpenFile", "Open File"));
-        }
-    }
-
-    [RelayCommand]
-    private async Task OnSaveFile()
-    {
-        await SaveCoreAsync();
-    }
-
-    private async Task<bool> SaveCoreAsync()
-    {
-        if (IsBusy)
-        {
-            return false;
-        }
-
-        if (MapData.HasError())
-        {
-            await Dialog.ShowAlertAsync(App.Text("Confirm_SaveHasError"));
-            return false;
-        }
-
-        var path = await Dialog.ShowSaveFileDialog(
-            App.Text("Common_SaveFile", "Save File"),
-            QBD_FILTER,
-            GetValidFilePath(Setting.LastOpenedFilePath));
-
-        if (path == null)
-        {
-            return false;
-        }
-
-        bool saved;
-
-        BusyMessage = App.Text("Busy_Saving", "Saving…");
-        IsBusy = true;
-        try
-        {
-            saved = await MapData.SaveAsync(path);
-        }
-        finally
-        {
-            IsBusy = false;
-        }
-
-        if (saved)
-        {
-            Setting.LastOpenedFilePath = path;
-        }
-        else
-        {
-            await Dialog.ShowErrorAsync(
-                $"{App.Text("Error_FileIO", "File IO Error")}{Environment.NewLine}{MapData.LastError?.Message}",
-                App.Text("Common_SaveFile", "Save File"));
-        }
-
-        return saved;
-    }
-
-    private Task<bool> ConfirmUnsavedChangesAsync()
-    {
-        return UnsavedChangesGuard.ConfirmAsync(MapData.IsModified, AskUnsavedChoiceAsync, SaveCoreAsync);
-    }
-
-    private async Task<UnsavedChoice> AskUnsavedChoiceAsync()
-    {
-        var settings = new MetroDialogSettings
-        {
-            AffirmativeButtonText = App.Text("Button_Save", "Save"),
-            NegativeButtonText = App.Text("Button_Cancel", "Cancel"),
-            FirstAuxiliaryButtonText = App.Text("Button_DontSave", "Don't Save"),
-            DefaultButtonFocus = MessageDialogResult.Affirmative,
-        };
-
-        var result = await App.GetService<IDialogCoordinator>().ShowMessageAsync(
-            this,
-            DialogTextProvider.ConfirmTitle(),
-            App.Text("Confirm_UnsavedChanges", "There are unsaved changes. Save them before continuing?"),
-            MessageDialogStyle.AffirmativeAndNegativeAndSingleAuxiliary,
-            settings);
-
-        return result switch
-        {
-            MessageDialogResult.Affirmative => UnsavedChoice.Save,
-            MessageDialogResult.FirstAuxiliary => UnsavedChoice.DontSave,
-            _ => UnsavedChoice.Cancel,
-        };
-    }
-
-    [RelayCommand]
-    private void OnShowAbout()
-    {
-        WindowService.ShowWindowWithCallback<About, AboutViewModel, object>(
-            owner: Application.Current.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive)
-        );
-    }
-
-    [RelayCommand]
-    private void OnShowDocument()
+    private void ShowDocument()
     {
         string baseDir = AppDomain.CurrentDomain.BaseDirectory;
-        string language = Setting.Language;
+        string language = string.IsNullOrEmpty(_settingService.Language) ? "en-US" : _settingService.Language;
+
         string path = language switch
         {
             "ja-JP" => Path.Combine(baseDir, "Resources", "Document", "Manual", "ja", "index.html"),
@@ -345,195 +189,296 @@ public partial class ShellViewModel : ViewModelBase, IWindowClosingAware
             return;
         }
 
-        var p = new Process();
-        p.StartInfo = new ProcessStartInfo(path)
+        Process.Start(new ProcessStartInfo(path)
         {
             UseShellExecute = true
+        });
+    }
+
+    private const string QbdFilter = "QB DrumMap (*.qbd)|*.qbd";
+
+    [RelayCommand]
+    private async Task NewFileAsync()
+    {
+        if (IsFileOperationInProgress)
+        {
+            return;
+        }
+        if (!TryCommitActiveEdits())
+        {
+            return;
+        }
+        IsFileOperationInProgress = true;
+        try
+        {
+            if (!await ConfirmUnsavedChangesAsync())
+            {
+                return;
+            }
+            _mapData.Initialize();
+            _undoManager.Clear();
+            _currentPath = null;
+            _settingService.LastOpenedFilePath = string.Empty;
+            UpdateDocumentTitle();
+        }
+        finally
+        {
+            IsFileOperationInProgress = false;
+        }
+    }
+
+    [RelayCommand]
+    private async Task OpenFileAsync()
+    {
+        if (IsFileOperationInProgress)
+        {
+            return;
+        }
+        if (!TryCommitActiveEdits())
+        {
+            return;
+        }
+        IsFileOperationInProgress = true;
+        try
+        {
+            if (!await ConfirmUnsavedChangesAsync())
+            {
+                return;
+            }
+            string path = await _dialog.ShowOpenFileDialog(Text("Common_OpenFile", "Open File"), QbdFilter, _currentPath);
+            if (string.IsNullOrWhiteSpace(path))
+            {
+                return;
+            }
+            if (!await _mapData.LoadAsync(path))
+            {
+                Trace.TraceError($"[ShellViewModel] OpenFileAsync failed ('{path}'): {_mapData.LastError}");
+                Debug.WriteLine($"[ShellViewModel] OpenFileAsync failed ('{path}'): {_mapData.LastError}");
+                await _dialog.ShowErrorAsync(Text("Error_FileIO", "File IO Error"));
+                return;
+            }
+            _currentPath = path;
+            _settingService.LastOpenedFilePath = path;
+            _undoManager.Clear();
+            UpdateDocumentTitle();
+        }
+        finally
+        {
+            IsFileOperationInProgress = false;
+        }
+    }
+
+    [RelayCommand]
+    private async Task SaveFileAsync()
+    {
+        if (IsFileOperationInProgress)
+        {
+            return;
+        }
+        if (!TryCommitActiveEdits())
+        {
+            return;
+        }
+        IsFileOperationInProgress = true;
+        try
+        {
+            await SaveCoreAsync();
+        }
+        finally
+        {
+            IsFileOperationInProgress = false;
+        }
+    }
+
+    public async Task<bool> ConfirmCloseAsync()
+    {
+        if (IsFileOperationInProgress)
+        {
+            return false;
+        }
+        if (!TryCommitActiveEdits())
+        {
+            return false;
+        }
+        IsFileOperationInProgress = true;
+        try
+        {
+            return await ConfirmUnsavedChangesAsync();
+        }
+        finally
+        {
+            IsFileOperationInProgress = false;
+        }
+    }
+
+    private async Task<bool> ConfirmUnsavedChangesAsync()
+    {
+        bool isModified;
+        try
+        {
+            isModified = _mapData.IsModified();
+        }
+        catch (Exception ex)
+        {
+            Trace.TraceError($"[ShellViewModel] IsModified failed: {ex}");
+            Debug.WriteLine($"[ShellViewModel] IsModified failed: {ex}");
+            await _dialog.ShowErrorAsync(Text("Error_FileIO", "File IO Error"));
+            return false;
+        }
+
+        if (!isModified)
+        {
+            return true;
+        }
+        var options = new ThreeButtonDialogOptions
+        {
+            Title = DialogTextProvider.ConfirmTitle(),
+            Message = Text("Confirm_UnsavedChanges", "There are unsaved changes. Save them before continuing?"),
+            Icon = GenericDialogOptions.Create(DialogType.Confirm, "").Icon,
+            IconColor = Avalonia.Media.Brushes.DodgerBlue,
+            FirstButtonText = Text("Button_Save", "Save"),
+            SecondButtonText = Text("Button_DontSave", "Don't Save"),
+            ThirdButtonText = Text("Button_UnsavedCancel", "Cancel"),
+            DefaultButton = ThreeButtonDialogResult.First
         };
-        p.Start();
+        var result = await _dialog.ShowThreeButtonDialogAsync(options);
+        return result switch
+        {
+            ThreeButtonDialogResult.First => await SaveCoreAsync(),
+            ThreeButtonDialogResult.Second => true,
+            _ => false
+        };
     }
 
-    private void ApplyLocalizedLabels()
+    private async Task<bool> SaveCoreAsync()
     {
-        ((HamburgerMenuIconItem)MenuItems[1]).Label = App.Text("Title_PluginPage", "Plugin");
-        ((HamburgerMenuIconItem)MenuItems[3]).Label = App.Text("Title_PartsPage", "Parts");
-        ((HamburgerMenuIconItem)MenuItems[4]).Label = App.Text("Title_ArticulationsPage", "Articulations");
-        ((HamburgerMenuIconItem)MenuItems[6]).Label = App.Text("Title_ExportPage", "Export");
-        ((HamburgerMenuIconItem)MenuItems[8]).Label = App.Text("Title_ConvertMidiPage", "Convert MIDI");
-        ((HamburgerMenuIconItem)OptionMenuItems[0]).Label = App.Text("Setting_PageTitle", "Settings");
+        if (_mapData.HasError())
+        {
+            await _dialog.ShowAlertAsync(Text("Confirm_SaveHasError", "Correct the errors before saving."));
+            return false;
+        }
+        string path = await _dialog.ShowSaveFileDialog(Text("Common_SaveFile", "Save File"), QbdFilter, _currentPath);
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            return false;
+        }
+        if (string.IsNullOrEmpty(Path.GetExtension(path)))
+        {
+            path += ".qbd";
+        }
+        if (!await _mapData.SaveAsync(path))
+        {
+            Trace.TraceError($"[ShellViewModel] SaveCoreAsync failed ('{path}'): {_mapData.LastError}");
+            Debug.WriteLine($"[ShellViewModel] SaveCoreAsync failed ('{path}'): {_mapData.LastError}");
+            await _dialog.ShowErrorAsync(Text("Error_FileIO", "File IO Error"));
+            return false;
+        }
+        _currentPath = path;
+        _settingService.LastOpenedFilePath = path;
+        UpdateDocumentTitle();
+        return true;
+    }
+
+    private bool TryCommitActiveEdits()
+    {
+        return CommitActiveEditsHandler == null || CommitActiveEditsHandler();
+    }
+
+    private static string Text(string key, string fallback)
+        => LocalizationManager.Instance[$"QBDrumMap.Resources.{key}"] ?? fallback;
+
+    private void UpdateDocumentTitle()
+        => Title = string.IsNullOrEmpty(_currentPath) ? AppName : $"{AppName} ({Path.GetFileNameWithoutExtension(_currentPath)})";
+
+    [RelayCommand]
+    private void Close()
+    {
+        if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop
+            && desktop.MainWindow is Window mainWindow)
+        {
+            _windowService.CloseWindow(mainWindow);
+        }
     }
 
     [RelayCommand]
-    private void OnClose()
+    private void Undo()
     {
-        WindowService.CloseWindow(Application.Current.MainWindow);
-    }
-
-    [RelayCommand]
-    private void OnUndo()
-    {
-        if (IsBusy)
+        if (IsFileOperationInProgress)
         {
             return;
         }
 
-        UndoManager.Undo();
+        _undoManager.Undo();
     }
 
     [RelayCommand]
-    private void OnRedo()
+    private void Redo()
     {
-        if (IsBusy)
+        if (IsFileOperationInProgress)
         {
             return;
         }
 
-        UndoManager.Redo();
+        _undoManager.Redo();
     }
 
-    private void OnLoaded()
-    {
-        Navigation.Navigated += OnNavigated;
-    }
+    #endregion
 
-    private void OnUnloaded()
+    #region EventHandler
+
+    private void OnLocalizationChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        Navigation.Navigated -= OnNavigated;
+        OnPropertyChanged(nameof(AboutCaption));
     }
 
     private void OnNavigated(object sender, string viewModelName)
     {
-        var item = MenuItems
-            .OfType<HamburgerMenuItem>()
-            .FirstOrDefault(i =>
-            {
-                return viewModelName == i.TargetPageType?.FullName;
-            });
-
-        if (item != null)
+        _isSyncingSelection = true;
+        try
         {
-            SelectedMenuItem = item;
+            SelectedMenuItem = MenuItems.FirstOrDefault(i => viewModelName == i.TargetPageType?.FullName);
+            SelectedOptionItem = OptionMenuItems.FirstOrDefault(i => viewModelName == i.TargetPageType?.FullName);
         }
-
-        GoBackCommand.NotifyCanExecuteChanged();
-    }
-
-    private void OnPropertyChanged(object sender, PropertyChangedEventArgs e)
-    {
-        switch (e.PropertyName)
+        finally
         {
-            case nameof(Setting.LastOpenedFilePath):
-                SetTitle();
-                break;
-            case nameof(Setting.Language):
-                ApplyLocalizedLabels();
-                OnPropertyChanged(nameof(AboutCaption));
-                break;
-            case nameof(MapData.EditState):
-                UpdateCommandEnabled();
-                break;
-            default:
-                break;
+            _isSyncingSelection = false;
         }
     }
 
-    public async Task<bool> OnWindowClosingAsync()
+    #endregion
+
+    #region General
+
+    private void NavigateBySelection(NavMenuItem item)
     {
-        if (IsBusy)
+        if (_isSyncingSelection || item?.TargetPageType == null)
         {
-            return false;
+            return;
         }
 
-        if (MapData.IsModified())
+        _navigation.NavigateTo(item.TargetPageType.FullName);
+        if (_midiService != null)
         {
-            return await ConfirmUnsavedChangesAsync();
-        }
-        else
-        {
-            var result = await Dialog.ShowConfirmAsync(App.Text("Confirm_ApplicationClose"));
-            return result ?? false;
-        }
-    }
-
-    partial void OnIsBusyChanged(bool value)
-    {
-        UpdateCommandEnabled();
-    }
-
-    private void UpdateCommandEnabled()
-    {
-        IsCommandEnabled = !MapData.EditState && !IsBusy;
-    }
-
-    private bool CanGoBack()
-    {
-        return Navigation.CanGoBack;
-    }
-
-    private void OnGoBack()
-    {
-        Navigation.GoBack();
-    }
-
-    private void OnMenuItemInvoked()
-    {
-        if (SelectedMenuItem is HamburgerMenuIconItem item && item.TargetPageType != null)
-        {
-            NavigateTo(item.TargetPageType);
+            _midiService.MidiThruEnabled = false;
         }
     }
 
-    private void NavigateTo(Type targetViewModel)
-    {
-        if (targetViewModel != null)
-        {
-            Navigation.NavigateTo(targetViewModel.FullName);
-            App.GetService<IMidiService>().MidiThruEnabled = false;
-        }
-    }
+    #endregion
 
-    private static object ClonePackIcon(PageIcon pageIcon)
-    {
-        var original = Application.Current.Resources[$"{pageIcon}Icon"];
-        if (original == null)
-        {
-            return null;
-        }
-
-        string xaml = System.Windows.Markup.XamlWriter.Save(original);
-        return System.Windows.Markup.XamlReader.Parse(xaml);
-    }
-
-    private void SetTitle()
-    {
-        if (File.Exists(Setting.LastOpenedFilePath))
-        {
-            Title = $"{AppName} ({Path.GetFileNameWithoutExtension(Setting.LastOpenedFilePath)})";
-        }
-        else
-        {
-            Title = $"{AppName}";
-        }
-    }
-
-    private string GetValidFilePath(string path)
-    {
-        if (File.Exists(path))
-        {
-            return path;
-        }
-
-        return Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
-    }
+    #region Dispose
 
     protected override void Dispose(bool disposing)
     {
-        base.Dispose(disposing);
-
         if (disposing)
         {
-            MapData.EditStateChanged -= OnPropertyChanged;
-            Setting.PropertyChanged -= OnPropertyChanged;
+            _navigation.Navigated -= OnNavigated;
+            LocalizationManager.Instance.PropertyChanged -= OnLocalizationChanged;
         }
+
+        base.Dispose(disposing);
     }
+
+    #endregion
+
+    #endregion
 }

@@ -9,16 +9,14 @@ public static class StudioOne
     {
         var xml = new XmlSerializer(typeof(PitchList));
 
-        using (StreamReader sr = new(filepath))
+        using StreamReader sr = new(filepath);
+        if (xml.Deserialize(sr) is PitchList pitchlist)
         {
-            if (xml.Deserialize(sr) is PitchList pitchlist)
-            {
-                pitchlist.Title = string.IsNullOrWhiteSpace(pitchlist.Title)
-                    ? Path.GetFileNameWithoutExtension(filepath)
-                    : pitchlist.Title;
+            pitchlist.Title = string.IsNullOrWhiteSpace(pitchlist.Title)
+                ? Path.GetFileNameWithoutExtension(filepath)
+                : pitchlist.Title;
 
-                return pitchlist;
-            }
+            return pitchlist;
         }
 
         return default;

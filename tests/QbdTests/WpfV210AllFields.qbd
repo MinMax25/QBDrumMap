@@ -1,0 +1,601 @@
+{
+  "AppName": "QBDrumMap",
+  "ModelVersion": "1.0.0",
+  "Plugins": [
+    {
+      "ID": 1,
+      "Name": "利用者プラグイン \u003C\u0022\u0026\u0027\u003E",
+      "PluginType": "XG",
+      "MidiOutDevice": "テスト MIDI Out",
+      "SoundCheckChannel": "Channel16",
+      "Kits": [
+        {
+          "ID": 1,
+          "Name": "キット ①",
+          "BankSelectMSB": 127,
+          "BankSelectLSB": 5,
+          "ProgramNumber": 99,
+          "Pitches": [
+            {
+              "Name": ""
+            },
+            {
+              "Pitch": 1,
+              "Name": ""
+            },
+            {
+              "Pitch": 2,
+              "Name": ""
+            },
+            {
+              "Pitch": 3,
+              "Name": "Ride 2 CC Pos Tip\u003C-\u003EBell",
+              "Separator": "Separate"
+            },
+            {
+              "Pitch": 4,
+              "Name": "Ride 1 CC Pos Tip\u003C-\u003EBell",
+              "Separator": "Separate"
+            },
+            {
+              "Pitch": 5,
+              "Name": "Snare CC Pos Closed\u003C-\u003EShallow [brush]",
+              "Separator": "Separate"
+            },
+            {
+              "Pitch": 6,
+              "Name": "Snare CC Pos Open\u003C-\u003EShallow",
+              "Separator": "Separate"
+            },
+            {
+              "Pitch": 7,
+              "Name": "HiHat CC Shaft",
+              "Separator": "Separate"
+            },
+            {
+              "Pitch": 8,
+              "Name": "HiHat CC Tip",
+              "Separator": "Separate"
+            },
+            {
+              "Pitch": 9,
+              "Name": "HiHat CC Bell",
+              "Separator": "Separate"
+            },
+            {
+              "Pitch": 10,
+              "Name": ""
+            },
+            {
+              "Pitch": 11,
+              "Name": ""
+            },
+            {
+              "Pitch": 12,
+              "Name": ""
+            },
+            {
+              "Pitch": 13,
+              "Name": ""
+            },
+            {
+              "Pitch": 14,
+              "Name": ""
+            },
+            {
+              "Pitch": 15,
+              "Name": ""
+            },
+            {
+              "Pitch": 16,
+              "Name": ""
+            },
+            {
+              "Pitch": 17,
+              "Name": ""
+            },
+            {
+              "Pitch": 18,
+              "Name": ""
+            },
+            {
+              "Pitch": 19,
+              "Name": ""
+            },
+            {
+              "Pitch": 20,
+              "Name": ""
+            },
+            {
+              "Pitch": 21,
+              "Name": ""
+            },
+            {
+              "Pitch": 22,
+              "Name": ""
+            },
+            {
+              "Pitch": 23,
+              "Name": ""
+            },
+            {
+              "Pitch": 24,
+              "Name": ""
+            },
+            {
+              "Pitch": 25,
+              "Name": ""
+            },
+            {
+              "Pitch": 26,
+              "Name": "Brush Brush Short 1"
+            },
+            {
+              "Pitch": 27,
+              "Name": ""
+            },
+            {
+              "Pitch": 28,
+              "Name": "Brush Short 2"
+            },
+            {
+              "Pitch": 29,
+              "Name": "Brush No Accent"
+            },
+            {
+              "Pitch": 30,
+              "Name": "Brush Fast Bright Acc"
+            },
+            {
+              "Pitch": 31,
+              "Name": "Brush Slow Bright Acc"
+            },
+            {
+              "Pitch": 32,
+              "Name": "Brush Fast Dark Acc"
+            },
+            {
+              "Pitch": 33,
+              "Name": "Brush Slow Dark Acc"
+            },
+            {
+              "Pitch": 34,
+              "Name": "Brush Mute"
+            },
+            {
+              "Pitch": 35,
+              "Name": "Brush Closed Soft Tap"
+            },
+            {
+              "Pitch": 36,
+              "Name": "Kick",
+              "ArticulationID": 2
+            },
+            {
+              "Pitch": 37,
+              "Name": "Snare Rimshot"
+            },
+            {
+              "Pitch": 38,
+              "Name": "Snare Open Hit"
+            },
+            {
+              "Pitch": 39,
+              "Name": "Snare Rim [dbl]",
+              "Separator": "Duplicate"
+            },
+            {
+              "Pitch": 40,
+              "Name": "Snare Open Hit [dbl]",
+              "Separator": "Duplicate"
+            },
+            {
+              "Pitch": 41,
+              "Name": "Snare Shallow RimShot"
+            },
+            {
+              "Pitch": 42,
+              "Name": "Snare SideStick"
+            },
+            {
+              "Pitch": 43,
+              "Name": "Snare Shallow Hit"
+            },
+            {
+              "Pitch": 44,
+              "Name": "Snare RimClick"
+            },
+            {
+              "Pitch": 45,
+              "Name": "Ride 1 Tip [dbl]",
+              "Separator": "Duplicate"
+            },
+            {
+              "Pitch": 46,
+              "Name": "Cymbal 1"
+            },
+            {
+              "Pitch": 47,
+              "Name": "Flex 1 Hit A"
+            },
+            {
+              "Pitch": 48,
+              "Name": "HH Foot Close"
+            },
+            {
+              "Pitch": 49,
+              "Name": "HH Closed1 Tip"
+            },
+            {
+              "Pitch": 50,
+              "Name": "HH Closed1 Shaft"
+            },
+            {
+              "Pitch": 51,
+              "Name": "HH Closed2 Tip"
+            },
+            {
+              "Pitch": 52,
+              "Name": "HH Closed2 Shaft"
+            },
+            {
+              "Pitch": 53,
+              "Name": "HH Closed Bell"
+            },
+            {
+              "Pitch": 54,
+              "Name": "HH Open A"
+            },
+            {
+              "Pitch": 55,
+              "Name": "HH Open B"
+            },
+            {
+              "Pitch": 56,
+              "Name": "HH Open C"
+            },
+            {
+              "Pitch": 57,
+              "Name": "HH Open D"
+            },
+            {
+              "Pitch": 58,
+              "Name": "HH Open Bell"
+            },
+            {
+              "Pitch": 59,
+              "Name": "HH Foot Splash"
+            },
+            {
+              "Pitch": 60,
+              "Name": "Ride 1 Tip"
+            },
+            {
+              "Pitch": 61,
+              "Name": "Ride 1 Bell"
+            },
+            {
+              "Pitch": 62,
+              "Name": "Ride 1 Shaft"
+            },
+            {
+              "Pitch": 63,
+              "Name": "Ride 1 Choke"
+            },
+            {
+              "Pitch": 64,
+              "Name": ""
+            },
+            {
+              "Pitch": 65,
+              "Name": "Tom 4 Open Hit"
+            },
+            {
+              "Pitch": 66,
+              "Name": "Tom 4 Rimshot"
+            },
+            {
+              "Pitch": 67,
+              "Name": "Tom 3 Open Hit"
+            },
+            {
+              "Pitch": 68,
+              "Name": "Tom 3 Rimshot"
+            },
+            {
+              "Pitch": 69,
+              "Name": "Tom 2 Open Hit"
+            },
+            {
+              "Pitch": 70,
+              "Name": "Tom 2 Rimshot"
+            },
+            {
+              "Pitch": 71,
+              "Name": "Tom 1 Open Hit"
+            },
+            {
+              "Pitch": 72,
+              "Name": "Tom 1 Rimshot"
+            },
+            {
+              "Pitch": 73,
+              "Name": "Flex 1 Hit B"
+            },
+            {
+              "Pitch": 74,
+              "Name": "Flex 1 Hit C"
+            },
+            {
+              "Pitch": 75,
+              "Name": "Sticks"
+            },
+            {
+              "Pitch": 76,
+              "Name": "Flex 1 Hit D"
+            },
+            {
+              "Pitch": 77,
+              "Name": "Cymbal 1",
+              "Separator": "Duplicate"
+            },
+            {
+              "Pitch": 78,
+              "Name": "Cymbal 1 Choke"
+            },
+            {
+              "Pitch": 79,
+              "Name": "Cymbal 2"
+            },
+            {
+              "Pitch": 80,
+              "Name": "Cymbal 2 Choke"
+            },
+            {
+              "Pitch": 81,
+              "Name": "Cymbal 3"
+            },
+            {
+              "Pitch": 82,
+              "Name": "Cymbal 3 Choke"
+            },
+            {
+              "Pitch": 83,
+              "Name": ""
+            },
+            {
+              "Pitch": 84,
+              "Name": "Ride 2 Tip",
+              "Separator": "Separate"
+            },
+            {
+              "Pitch": 85,
+              "Name": "Ride 2 Bell",
+              "Separator": "Separate"
+            },
+            {
+              "Pitch": 86,
+              "Name": "Ride 2 Shaft",
+              "Separator": "Separate"
+            },
+            {
+              "Pitch": 87,
+              "Name": "Ride 2 Choke",
+              "Separator": "Separate"
+            },
+            {
+              "Pitch": 88,
+              "Name": ""
+            },
+            {
+              "Pitch": 89,
+              "Name": "Cymbal 4"
+            },
+            {
+              "Pitch": 90,
+              "Name": "Cymbal 4 Choke"
+            },
+            {
+              "Pitch": 91,
+              "Name": "Cymbal 5"
+            },
+            {
+              "Pitch": 92,
+              "Name": "Cymbal 5 Choke"
+            },
+            {
+              "Pitch": 93,
+              "Name": "Cymbal 6"
+            },
+            {
+              "Pitch": 94,
+              "Name": "Cymbal 6 Choke"
+            },
+            {
+              "Pitch": 95,
+              "Name": ""
+            },
+            {
+              "Pitch": 96,
+              "Name": "Flex 2 Hit A"
+            },
+            {
+              "Pitch": 97,
+              "Name": "Flex 2 Hit B"
+            },
+            {
+              "Pitch": 98,
+              "Name": "Flex 2 Hit C"
+            },
+            {
+              "Pitch": 99,
+              "Name": "Flex 2 Hit D"
+            },
+            {
+              "Pitch": 100,
+              "Name": "Flex 3 Hit A"
+            },
+            {
+              "Pitch": 101,
+              "Name": "Flex 3 Hit B"
+            },
+            {
+              "Pitch": 102,
+              "Name": "Flex 3 Hit C"
+            },
+            {
+              "Pitch": 103,
+              "Name": "Flex 3 Hit D"
+            },
+            {
+              "Pitch": 104,
+              "Name": ""
+            },
+            {
+              "Pitch": 105,
+              "Name": ""
+            },
+            {
+              "Pitch": 106,
+              "Name": ""
+            },
+            {
+              "Pitch": 107,
+              "Name": ""
+            },
+            {
+              "Pitch": 108,
+              "Name": ""
+            },
+            {
+              "Pitch": 109,
+              "Name": ""
+            },
+            {
+              "Pitch": 110,
+              "Name": ""
+            },
+            {
+              "Pitch": 111,
+              "Name": ""
+            },
+            {
+              "Pitch": 112,
+              "Name": ""
+            },
+            {
+              "Pitch": 113,
+              "Name": ""
+            },
+            {
+              "Pitch": 114,
+              "Name": ""
+            },
+            {
+              "Pitch": 115,
+              "Name": ""
+            },
+            {
+              "Pitch": 116,
+              "Name": ""
+            },
+            {
+              "Pitch": 117,
+              "Name": ""
+            },
+            {
+              "Pitch": 118,
+              "Name": ""
+            },
+            {
+              "Pitch": 119,
+              "Name": ""
+            },
+            {
+              "Pitch": 120,
+              "Name": ""
+            },
+            {
+              "Pitch": 121,
+              "Name": ""
+            },
+            {
+              "Pitch": 122,
+              "Name": ""
+            },
+            {
+              "Pitch": 123,
+              "Name": ""
+            },
+            {
+              "Pitch": 124,
+              "Name": ""
+            },
+            {
+              "Pitch": 125,
+              "Name": ""
+            },
+            {
+              "Pitch": 126,
+              "Name": ""
+            },
+            {
+              "Pitch": 127,
+              "Name": "ユーザー名 é ü 한 中",
+              "ArticulationID": 4,
+              "Separator": "Duplicate"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "Parts": [
+    {
+      "ID": 1,
+      "Name": "パート追加",
+      "ScorePitch": 77,
+      "Color": "#FF123456",
+      "NoteHead": "nhDi",
+      "Technique": "stac",
+      "InstrumentEntityID": "instrument.test",
+      "NoteHeadSet": 3,
+      "Voice": "Down2",
+      "TechniqueEntityID": "technique.test",
+      "Articulations": [
+        {
+          "ID": 1,
+          "Name": "追加奏法",
+          "Complement": 4,
+          "DrumMapOrder": 4
+        }
+      ]
+    },
+    {
+      "ID": 2,
+      "Name": "Kick",
+      "ScorePitch": 65,
+      "Color": "FF0000FF",
+      "InstrumentEntityID": "instrument.unpitched.kick.drum.low",
+      "Voice": "Down1",
+      "TechniqueEntityID": "",
+      "Articulations": [
+        {
+          "ID": 2,
+          "Name": "Kick Open",
+          "DrumMapOrder": 1
+        },
+        {
+          "ID": 3,
+          "Name": "Kick Hit",
+          "DrumMapOrder": 2
+        },
+        {
+          "ID": 4,
+          "Name": "Kick Soft",
+          "DrumMapOrder": 3
+        }
+      ]
+    }
+  ]
+}

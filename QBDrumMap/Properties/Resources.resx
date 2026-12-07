@@ -1,110 +1,51 @@
-<?xml version="1.0" encoding="utf-8"?>
-<root>
-  <!-- 
-    Microsoft ResX Schema 
-    
-    Version 2.0
-    
-    The primary goals of this format is to allow a simple XML format 
-    that is mostly human readable. The generation and parsing of the 
-    various data types are done through the TypeConverter classes 
-    associated with the data types.
-    
-    Example:
-    
-    ... ado.net/XML headers & schema ...
-    <resheader name="resmimetype">text/microsoft-resx</resheader>
-    <resheader name="version">2.0</resheader>
-    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
-    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
-    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
-    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
-    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
-        <value>[base64 mime encoded serialized .NET Framework object]</value>
-    </data>
-    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
-        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
-        <comment>This is a comment</comment>
-    </data>
-                
-    There are any number of "resheader" rows that contain simple 
-    name/value pairs.
-    
-    Each data row contains a name, and value. The row also contains a 
-    type or mimetype. Type corresponds to a .NET class that support 
-    text/value conversion through the TypeConverter architecture. 
-    Classes that don't support this are serialized and stored with the 
-    mimetype set.
-    
-    The mimetype is used for serialized objects, and tells the 
-    ResXResourceReader how to depersist the object. This is currently not 
-    extensible. For a given mimetype the value must be set accordingly:
-    
-    Note - application/x-microsoft.net.object.binary.base64 is the format 
-    that the ResXResourceWriter will generate, however the reader can 
-    read any of the formats listed below.
-    
-    mimetype: application/x-microsoft.net.object.binary.base64
-    value   : The object must be serialized with 
-            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
-            : and then encoded with base64 encoding.
-    
-    mimetype: application/x-microsoft.net.object.soap.base64
-    value   : The object must be serialized with 
-            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
-            : and then encoded with base64 encoding.
-
-    mimetype: application/x-microsoft.net.object.bytearray.base64
-    value   : The object must be serialized into a byte array 
-            : using a System.ComponentModel.TypeConverter
-            : and then encoded with base64 encoding.
-    -->
-  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
-    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
-    <xsd:element name="root" msdata:IsDataSet="true">
-      <xsd:complexType>
-        <xsd:choice maxOccurs="unbounded">
-          <xsd:element name="metadata">
-            <xsd:complexType>
-              <xsd:sequence>
-                <xsd:element name="value" type="xsd:string" minOccurs="0" />
-              </xsd:sequence>
-              <xsd:attribute name="name" use="required" type="xsd:string" />
-              <xsd:attribute name="type" type="xsd:string" />
-              <xsd:attribute name="mimetype" type="xsd:string" />
-              <xsd:attribute ref="xml:space" />
-            </xsd:complexType>
-          </xsd:element>
-          <xsd:element name="assembly">
-            <xsd:complexType>
-              <xsd:attribute name="alias" type="xsd:string" />
-              <xsd:attribute name="name" type="xsd:string" />
-            </xsd:complexType>
-          </xsd:element>
-          <xsd:element name="data">
-            <xsd:complexType>
-              <xsd:sequence>
-                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
-                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
-              </xsd:sequence>
-              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
-              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
-              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
-              <xsd:attribute ref="xml:space" />
-            </xsd:complexType>
-          </xsd:element>
-          <xsd:element name="resheader">
-            <xsd:complexType>
-              <xsd:sequence>
-                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
-              </xsd:sequence>
-              <xsd:attribute name="name" type="xsd:string" use="required" />
-            </xsd:complexType>
-          </xsd:element>
-        </xsd:choice>
-      </xsd:complexType>
-    </xsd:element>
-  </xsd:schema>
+<?xml version='1.0' encoding='utf-8'?>
+<root xmlns:ns1="urn:schemas-microsoft-com:xml-msdata" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:schema id="root">
+    <xs:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xs:element name="root" ns1:IsDataSet="true">
+      <xs:complexType>
+        <xs:choice maxOccurs="unbounded">
+          <xs:element name="metadata">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="value" type="xsd:string" minOccurs="0" />
+              </xs:sequence>
+              <xs:attribute name="name" use="required" type="xsd:string" />
+              <xs:attribute name="type" type="xsd:string" />
+              <xs:attribute name="mimetype" type="xsd:string" />
+              <xs:attribute ref="xml:space" />
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="assembly">
+            <xs:complexType>
+              <xs:attribute name="alias" type="xsd:string" />
+              <xs:attribute name="name" type="xsd:string" />
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="data">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="value" type="xsd:string" minOccurs="0" ns1:Ordinal="1" />
+                <xs:element name="comment" type="xsd:string" minOccurs="0" ns1:Ordinal="2" />
+              </xs:sequence>
+              <xs:attribute name="name" type="xsd:string" use="required" ns1:Ordinal="1" />
+              <xs:attribute name="type" type="xsd:string" ns1:Ordinal="3" />
+              <xs:attribute name="mimetype" type="xsd:string" ns1:Ordinal="4" />
+              <xs:attribute ref="xml:space" />
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="resheader">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="value" type="xsd:string" minOccurs="0" ns1:Ordinal="1" />
+              </xs:sequence>
+              <xs:attribute name="name" type="xsd:string" use="required" />
+            </xs:complexType>
+          </xs:element>
+        </xs:choice>
+      </xs:complexType>
+    </xs:element>
+  </xs:schema>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
   </resheader>
@@ -117,101 +58,145 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="ArticulationAutomaticFill" xml:space="preserve">
-    <value>Do you want to set articulation automatically?</value>
+  <data name="MenuHelpAboutCaption" xml:space="preserve">
+    <value>About {0}</value>
   </data>
-  <data name="AutoAssignArticulationConfirm" xml:space="preserve">
-    <value>Automatically assign articulations for this kit based on the map data?</value>
+  <data name="File" xml:space="preserve">
+    <value>File (_F)</value>
   </data>
-  <data name="AutoAssignArticulationResult" xml:space="preserve">
-    <value>{0} pitch(es) assigned. {1} pitch(es) skipped (no confident match found).</value>
+  <data name="File_New" xml:space="preserve">
+    <value>New (_N)</value>
   </data>
-  <data name="ButtonAdd" xml:space="preserve">
-    <value>Add</value>
+  <data name="File_Open" xml:space="preserve">
+    <value>Open (_O)</value>
   </data>
-  <data name="ButtonReset" xml:space="preserve">
-    <value>Reset</value>
+  <data name="File_Save" xml:space="preserve">
+    <value>Save (_S)</value>
   </data>
-  <data name="ButtonImport" xml:space="preserve">
-    <value>Import</value>
+  <data name="File_Close" xml:space="preserve">
+    <value>Close (_X)</value>
   </data>
-  <data name="ButtonMoveBottom" xml:space="preserve">
-    <value>Move Bottom</value>
+  <data name="Help" xml:space="preserve">
+    <value>Help (_H)</value>
   </data>
-  <data name="ButtonMoveDown" xml:space="preserve">
-    <value>Move Down</value>
+  <data name="Help_Document" xml:space="preserve">
+    <value>Document</value>
   </data>
-  <data name="ButtonMoveTop" xml:space="preserve">
-    <value>Move Top</value>
+  <data name="Alert_FileNotFound" xml:space="preserve">
+    <value>File Not Found!</value>
   </data>
-  <data name="ButtonMoveUp" xml:space="preserve">
-    <value>Move Up</value>
+  <data name="Setting_Notice_FileInvalid" xml:space="preserve">
+    <value>The settings file was invalid, so the application started with default settings.
+
+Settings file:
+{0}
+
+The original file was saved as:
+{1}</value>
   </data>
-  <data name="ButtonOpenFile" xml:space="preserve">
+  <data name="Setting_Notice_LanguageInvalid" xml:space="preserve">
+    <value>The saved language setting "{0}" is not valid, so English (en-US) is used. Other settings were not changed.</value>
+  </data>
+  <data name="Language_Notice_LanguageUnavailable" xml:space="preserve">
+    <value>The saved language "{0}" is not available, so English (en-US) is used. Other settings were not changed.</value>
+  </data>
+  <data name="Language_Notice_LanguagePackDisabled" xml:space="preserve">
+    <value>The saved language "{0}" is provided by a language pack that could not be loaded, so English (en-US) is used. Other settings were not changed.</value>
+  </data>
+  <data name="Language_Notice_PackErrors" xml:space="preserve">
+    <value>Some language packs were invalid and were not loaded. The application started normally. The files were not changed, so please check and fix them.</value>
+  </data>
+  <data name="Language_Notice_PackErrorItem" xml:space="preserve">
+    <value>Language: {0}
+File: {1}
+Cause: {2}</value>
+  </data>
+  <data name="Setting_Error_ReadFailed" xml:space="preserve">
+    <value>The settings file could not be read, so the application cannot start. The file was not changed.
+
+Settings file:
+{0}
+
+Reason:
+{1}</value>
+  </data>
+  <data name="Setting_Error_BackupFailed" xml:space="preserve">
+    <value>The settings file is invalid and could not be backed up, so the application cannot start. The file was not changed.
+
+Settings file:
+{0}
+
+Reason:
+{1}</value>
+  </data>
+  <data name="Startup_Error_Failed" xml:space="preserve">
+    <value>The application could not start because an unexpected error occurred.
+
+Reason:
+{0}</value>
+  </data>
+  <data name="Setting_Error_SaveFailed" xml:space="preserve">
+    <value>The settings could not be saved. The previous settings file was not changed.
+
+Settings file:
+{0}
+
+Reason:
+{1}</value>
+  </data>
+  <data name="Alert_AlreadyRunning" xml:space="preserve">
+    <value>Application is already running.</value>
+  </data>
+  <data name="Setting_PageTitle" xml:space="preserve">
+    <value>Setting</value>
+  </data>
+  <data name="Setting_AccentColor" xml:space="preserve">
+    <value>Accent Color</value>
+  </data>
+  <data name="Setting_Language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Button_OK" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Button_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Button_Yes" xml:space="preserve">
+    <value>Yes</value>
+  </data>
+  <data name="Button_No" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="Title_Dialog_Information" xml:space="preserve">
+    <value>Information</value>
+  </data>
+  <data name="Title_Dialog_Warning" xml:space="preserve">
+    <value>Warning</value>
+  </data>
+  <data name="Title_Dialog_Error" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="Title_Dialog_Confirm" xml:space="preserve">
+    <value>Confirm</value>
+  </data>
+  <data name="Title_Command_Clear" xml:space="preserve">
+    <value>Clear</value>
+  </data>
+  <data name="Common_OpenFile" xml:space="preserve">
     <value>Open File</value>
   </data>
-  <data name="ButtonSearch" xml:space="preserve">
-    <value>Search</value>
+  <data name="Common_SaveFile" xml:space="preserve">
+    <value>Save File</value>
   </data>
-  <data name="ClearArticulationAndSeparatorConfirm" xml:space="preserve">
-    <value>Are you sure you want to clear the articulation and separator for all pitches in this kit?</value>
+  <data name="BuiltInLanguages" xml:space="preserve">
+    <value>Built-in Languages</value>
   </data>
-  <data name="CompressForward" xml:space="preserve">
-    <value>Compress Forward</value>
-  </data>
-  <data name="CompressForwardConfirm" xml:space="preserve">
-    <value>Stuff blank lines back?</value>
-  </data>
-  <data name="ConfiramAutomaticInterpolation" xml:space="preserve">
-    <value>Do you want automatic interpolation?</value>
-  </data>
-  <data name="ConfirmAutoFill" xml:space="preserve">
-    <value>Set the same value to the same name?</value>
-  </data>
-  <data name="ContextKitPitchesArticulationSourceIsEmpty" xml:space="preserve">
-    <value>Select Articulation Source Kit</value>
-  </data>
-  <data name="ContextKitPitchesAutoAssignArticulation" xml:space="preserve">
-    <value>Auto Assign Articulation</value>
-  </data>
-  <data name="ContextKitPitchesClearArticulationAndSeparator" xml:space="preserve">
-    <value>Clear Articulation And Separator</value>
-  </data>
-  <data name="ContextKitPitchesCompressForward" xml:space="preserve">
-    <value>Compress Forward</value>
-  </data>
-  <data name="ContextKitPitchesCopyArticulation" xml:space="preserve">
-    <value>Copy Articulation</value>
-  </data>
-  <data name="ContextKitPitchesCopyTextToClibBoard" xml:space="preserve">
-    <value>Copy Text To Clipboard</value>
-  </data>
-  <data name="ContextKitPitchesImportDrmMap" xml:space="preserve">
-    <value>Import Drum Map</value>
-  </data>
-  <data name="ContextKitPitchesPasteTextFromClibBoard" xml:space="preserve">
-    <value>Paste Text From Clipboard</value>
-  </data>
-  <data name="ContextKitPitchesResetOrdeByPitch" xml:space="preserve">
-    <value>Reset Orde By Pitch</value>
-  </data>
-  <data name="ContextKitPitchesShowArticulationMap" xml:space="preserve">
-    <value>Show Articulation Map</value>
-  </data>
-  <data name="CopyTextClipToClipBoardComplete" xml:space="preserve">
-    <value>Copy To Clipboard</value>
-  </data>
-  <data name="DialogAutomaticFill" xml:space="preserve">
-    <value>Auto Fill</value>
+  <data name="LanguagePacks" xml:space="preserve">
+    <value>Language Packs</value>
   </data>
   <data name="DuplicateNaem" xml:space="preserve">
     <value>'{0}' is already in use!</value>
-  </data>
-  <data name="ImportDrumMap" xml:space="preserve">
-    <value>Import DrumMap</value>
-  </data>
-  <data name="IncorrectMIDIData" xml:space="preserve">
-    <value>Incorrect MIDI Data!</value>
   </data>
   <data name="LenghtLessLThan" xml:space="preserve">
     <value>{0} Name must be {1} characters or less</value>
@@ -219,138 +204,249 @@
   <data name="LengthBetween" xml:space="preserve">
     <value>{0} Name must be at least {1} and no more than {2} characters</value>
   </data>
-  <data name="MIDIError" xml:space="preserve">
-    <value>An error occurred during MIDI data processing</value>
-  </data>
-  <data name="PasteComplete" xml:space="preserve">
-    <value>Paste Complete!</value>
-  </data>
-  <data name="PasteConfirm" xml:space="preserve">
-    <value>Are you sure you want to run the paste?</value>
-  </data>
-  <data name="ResetOrderByPitch" xml:space="preserve">
-    <value>Reset Order By PItch</value>
-  </data>
-  <data name="ResetOrderByPitchConfirm" xml:space="preserve">
-    <value>May I sort by pitch?</value>
-  </data>
-  <data name="SelectCubaseInstallPath" xml:space="preserve">
-    <value>Select Cubase Install Path</value>
-  </data>
-  <data name="Setting_ConvertMIDIFormat" xml:space="preserve">
-    <value>Convert MIDI Format</value>
-  </data>
-  <data name="Setting_CubaseInstallPath" xml:space="preserve">
-    <value>Cubase Install Path</value>
-  </data>
-  <data name="Setting_ExportCubaseBaseOnDefaultPath" xml:space="preserve">
-    <value>Export Cubase Base On Default Path</value>
-  </data>
-  <data name="Setting_ExportCubaseDefaultPath" xml:space="preserve">
-    <value>Export Cubase Default Path</value>
-  </data>
-  <data name="Setting_ExportNoteMapperDefaultPath" xml:space="preserve">
-    <value>Export Note Mapper Default Path</value>
-  </data>
-  <data name="Setting_ExportQBDrummerDefaultPath" xml:space="preserve">
-    <value>Export QB Drummer Default Path</value>
-  </data>
-  <data name="Setting_ExportStudioOneDefaultPath" xml:space="preserve">
-    <value>Export Studio One Default Path</value>
-  </data>
-  <data name="Setting_ExportTextDefaultPath" xml:space="preserve">
-    <value>Export Text Default Path</value>
-  </data>
-  <data name="Setting_IsOpenTheLastFileOpened" xml:space="preserve">
-    <value>Is Open The Last File Opened</value>
-  </data>
-  <data name="Setting_LastImportFilePath" xml:space="preserve">
-    <value>Last Import File Path</value>
-  </data>
-  <data name="Setting_LastOpenedFilePath" xml:space="preserve">
-    <value>Last Opened File Path</value>
-  </data>
-  <data name="Setting_MidiInDevice" xml:space="preserve">
-    <value>MIDI In Device</value>
-  </data>
-  <data name="Setting_MidiInFixedPitch" xml:space="preserve">
-    <value>MIDI In Fixed Pitch</value>
-  </data>
-  <data name="Setting_MidiOutChannel" xml:space="preserve">
-    <value>MIDI Out Channel</value>
-  </data>
-  <data name="Setting_MidiOutDevice" xml:space="preserve">
-    <value>MIDI Out Device</value>
-  </data>
-  <data name="Setting_UseArticulationPitchName" xml:space="preserve">
-    <value>Use Articulation Pitch Name</value>
-  </data>
-  <data name="Setting_UseArticulationWhenExporting" xml:space="preserve">
-    <value>Use Articulation When Exporting</value>
-  </data>
-  <data name="SoundCheckVelocity" xml:space="preserve">
-    <value>Sound Check Velocity</value>
-  </data>
-  <data name="Title_ArticulationsPage" xml:space="preserve">
-    <value>Articulations</value>
-  </data>
-  <data name="Title_ConvertMidiPage" xml:space="preserve">
-    <value>Convert MIDI</value>
-  </data>
-  <data name="Title_ExportPage" xml:space="preserve">
-    <value>Export</value>
-  </data>
-  <data name="Title_PartsPage" xml:space="preserve">
-    <value>Parts</value>
-  </data>
-  <data name="Title_PluginPage" xml:space="preserve">
-    <value>Plugin</value>
-  </data>
-  <data name="MenuHelpAboutCaption" xml:space="preserve">
-    <value>About {0}</value>
-  </data>
-  <data name="Alert_FileNotFound" xml:space="preserve"><value>File not found.</value></data>
-  <data name="Common_OpenFile" xml:space="preserve"><value>Open File</value></data>
-  <data name="Common_SaveFile" xml:space="preserve"><value>Save File</value></data>
-  <data name="Confirm_NewFile" xml:space="preserve"><value>Discard the current data and create a new file?</value></data>
-  <data name="Confirm_SaveHasError" xml:space="preserve"><value>The data contains errors and cannot be saved.</value></data>
-  <data name="Confirm_ApplicationCloseWithTheChanges" xml:space="preserve"><value>There are unsaved changes. Close the application?</value></data>
-  <data name="Confirm_ApplicationClose" xml:space="preserve"><value>Close the application?</value></data>
-  <data name="Error_FileIO" xml:space="preserve"><value>File IO Error</value></data>
-  <data name="Title_ExportFormat" xml:space="preserve"><value>Export {0}</value></data>
-  <data name="Title_ConvertBaseOnKit" xml:space="preserve"><value>Convert Base On Kit = '{0}'</value></data>
-  <data name="Busy_Saving" xml:space="preserve"><value>Saving…</value></data>
-  <data name="Busy_Loading" xml:space="preserve"><value>Loading…</value></data>
-  <data name="Error_QBDrummerTooManyArticulations" xml:space="preserve"><value>QB Drummer CSV supports up to {0} articulations.</value></data>
   <data name="Confirm_UnsavedChanges" xml:space="preserve"><value>There are unsaved changes. Save them before continuing?</value></data>
+  <data name="Confirm_DiscardChanges" xml:space="preserve"><value>Discard unsaved changes?</value></data>
+  <data name="Confirm_SaveHasError" xml:space="preserve"><value>Correct the errors before saving.</value></data>
+  <data name="Error_FileIO" xml:space="preserve"><value>File IO Error</value></data>
+  <data name="Error_ExportFailed" xml:space="preserve"><value>Export failed.</value></data>
+  <data name="Error_InvalidOutputPath" xml:space="preserve"><value>The output path is invalid or cannot be accessed safely.</value></data>
+  <data name="Parts_Title" xml:space="preserve"><value>Parts</value></data>
+  <data name="Parts_Add" xml:space="preserve"><value>Add part</value></data>
+  <data name="Parts_Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Title_ArticulationsPage" xml:space="preserve"><value>Articulations</value></data>
+  <data name="ButtonAdd" xml:space="preserve"><value>Add</value></data>
+  <data name="ButtonMoveTop" xml:space="preserve"><value>Move Top</value></data>
+  <data name="ButtonMoveUp" xml:space="preserve"><value>Move Up</value></data>
+  <data name="ButtonMoveDown" xml:space="preserve"><value>Move Down</value></data>
+  <data name="ButtonMoveBottom" xml:space="preserve"><value>Move Bottom</value></data>
+  <data name="Title_Command_Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Message_Command_Delete" xml:space="preserve"><value>Delete {0}: {1}?</value></data>
+  <data name="Message_Command_Clear" xml:space="preserve"><value>Clear {0}?</value></data>
+  <data name="Title_PluginPage" xml:space="preserve"><value>Plugin</value></data>
+  <data name="SoundCheckVelocity" xml:space="preserve"><value>Sound Check Velocity</value></data>
+  <data name="Setting_MidiInDevice" xml:space="preserve"><value>MIDI In Device</value></data>
+  <data name="Setting_MidiInFixedPitch" xml:space="preserve"><value>MIDI In Fixed Pitch</value></data>
+  <data name="Setting_MidiOutDevice" xml:space="preserve"><value>MIDI Out Device</value></data>
+  <data name="Setting_MidiOutChannel" xml:space="preserve"><value>MIDI Out Channel</value></data>
+  <data name="ContextKitPitchesShowArticulationMap" xml:space="preserve"><value>Show Articulation Map</value></data>
+  <data name="ContextKitPitchesImportDrmMap" xml:space="preserve"><value>Import Drum Map</value></data>
+  <data name="ContextKitPitchesResetOrdeByPitch" xml:space="preserve"><value>Reset Order By Pitch</value></data>
+  <data name="ContextKitPitchesCompressForward" xml:space="preserve"><value>Compress Forward</value></data>
+  <data name="ContextKitPitchesCopyArticulation" xml:space="preserve"><value>Copy Articulation</value></data>
+  <data name="ContextKitPitchesAutoAssignArticulation" xml:space="preserve"><value>Auto Assign Articulation</value></data>
+  <data name="ContextKitPitchesClearArticulationAndSeparator" xml:space="preserve"><value>Clear Articulation And Separator</value></data>
+  <data name="ContextKitPitchesArticulationSourceIsEmpty" xml:space="preserve"><value>Select Articulation Source Kit</value></data>
+  <data name="ArticulationAutomaticFill" xml:space="preserve"><value>Do you want to set articulation automatically?</value></data>
+  <data name="AutoAssignArticulationConfirm" xml:space="preserve"><value>Automatically assign articulations for this kit based on the map data?</value></data>
+  <data name="AutoAssignArticulationResult" xml:space="preserve"><value>{0} pitch(es) assigned. {1} pitch(es) skipped (no confident match found).</value></data>
+  <data name="ClearArticulationAndSeparatorConfirm" xml:space="preserve"><value>Are you sure you want to clear the articulation and separator for all pitches in this kit?</value></data>
+  <data name="CompressForward" xml:space="preserve"><value>Compress Forward</value></data>
+  <data name="CompressForwardConfirm" xml:space="preserve"><value>Stuff blank lines back?</value></data>
+  <data name="ResetOrderByPitch" xml:space="preserve"><value>Reset Order By Pitch</value></data>
+  <data name="ResetOrderByPitchConfirm" xml:space="preserve"><value>May I sort by pitch?</value></data>
+  <data name="PasteConfirm" xml:space="preserve"><value>Are you sure you want to run the paste?</value></data>
+  <data name="ImportDrumMap" xml:space="preserve"><value>Import DrumMap</value></data>
+  <data name="ButtonImport" xml:space="preserve"><value>Import</value></data>
+  <data name="Title_ExportFormat" xml:space="preserve"><value>Export {0}</value></data>
+  <data name="Message_ProcessComplete" xml:space="preserve"><value>Process completed.</value></data>
+  <data name="Error_QBDrummerTooManyArticulations" xml:space="preserve"><value>QB Drummer CSV supports up to {0} articulations.</value></data>
+  <data name="Title_ExportPage" xml:space="preserve"><value>Export</value></data>
+  <data name="Title_ConvertMidiPage" xml:space="preserve"><value>Convert MIDI</value></data>
+  <data name="Setting_UseArticulationPitchName" xml:space="preserve"><value>Use Articulation Pitch Name</value></data>
+  <data name="Setting_UseArticulationWhenExporting" xml:space="preserve"><value>Use Articulation When Exporting</value></data>
+  <data name="Setting_StartUpPage" xml:space="preserve"><value>Startup Page</value></data>
+  <data name="Setting_IsOpenTheLastFileOpened" xml:space="preserve"><value>Is Open The Last File Opened</value></data>
+  <data name="Setting_CubaseInstallPath" xml:space="preserve"><value>Cubase Install Path</value></data>
+  <data name="SelectCubaseInstallPath" xml:space="preserve"><value>Select Cubase Install Path</value></data>
+  <data name="ButtonReset" xml:space="preserve"><value>Reset</value></data>
+  <data name="Title_Command_Reset" xml:space="preserve"><value>Reset</value></data>
+  <data name="Message_Command_Reset" xml:space="preserve"><value>Reset {0} to its defaults? Your changes will be lost.</value></data>
+  <data name="Title_ConvertBaseOnKit" xml:space="preserve"><value>Convert Base On Kit = '{0}'</value></data>
+  <data name="MIDIError" xml:space="preserve"><value>An error occurred during MIDI data processing</value></data>
   <data name="Button_Save" xml:space="preserve"><value>Save</value></data>
   <data name="Button_DontSave" xml:space="preserve"><value>Don't Save</value></data>
-  <data name="Button_Cancel" xml:space="preserve"><value>Cancel</value></data>
-  <data name="Message_Command_Clear" xml:space="preserve"><value>Clear {0}?</value></data>
-  <data name="Message_Command_Delete" xml:space="preserve"><value>Delete {0}: {1}?</value></data>
-  <data name="Message_Command_Reset" xml:space="preserve"><value>Reset {0} to its defaults? Your changes will be lost.</value></data>
-  <data name="Message_ProcessComplete" xml:space="preserve"><value>Process completed.</value></data>
-  <data name="Title_Command_Clear" xml:space="preserve"><value>Clear</value></data>
-  <data name="Title_Command_Delete" xml:space="preserve"><value>Delete</value></data>
-  <data name="Title_Command_Reset" xml:space="preserve"><value>Reset</value></data>
-  <data name="Setting_PageTitle" xml:space="preserve"><value>Settings</value></data>
-  <data name="Setting_AccentColor" xml:space="preserve"><value>Accent Color</value></data>
-  <data name="Setting_Language" xml:space="preserve"><value>Language</value></data>
-  <data name="Setting_StartUpPage" xml:space="preserve"><value>Startup Page</value></data>
-  <data name="Menu_File" xml:space="preserve"><value>File</value></data>
-  <data name="Menu_File_New" xml:space="preserve"><value>New</value></data>
-  <data name="Menu_File_Open" xml:space="preserve"><value>Open</value></data>
-  <data name="Menu_File_Save" xml:space="preserve"><value>Save</value></data>
-  <data name="Menu_File_Close" xml:space="preserve"><value>Close</value></data>
-  <data name="Menu_Help" xml:space="preserve"><value>Help</value></data>
-  <data name="Menu_Help_Document" xml:space="preserve"><value>Documentation</value></data>
-  <data name="Button_OK" xml:space="preserve"><value>OK</value></data>
-  <data name="Button_Yes" xml:space="preserve"><value>Yes</value></data>
-  <data name="Button_No" xml:space="preserve"><value>No</value></data>
-  <data name="Title_Dialog_Information" xml:space="preserve"><value>Information</value></data>
-  <data name="Title_Dialog_Warning" xml:space="preserve"><value>Warning</value></data>
-  <data name="Title_Dialog_Error" xml:space="preserve"><value>Error</value></data>
-  <data name="Title_Dialog_Confirm" xml:space="preserve"><value>Confirm</value></data>
-  <data name="BuiltInLanguages" xml:space="preserve"><value>Built-in Languages</value></data>
-  <data name="LanguagePacks" xml:space="preserve"><value>Language Packs</value></data>
+  <data name="Button_UnsavedCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="DataGridRows" xml:space="preserve">
+    <value>Rows</value>
+  </data>
+  <data name="DataGridSelected" xml:space="preserve">
+    <value>Selected</value>
+  </data>
+  <data name="DataGridChecked" xml:space="preserve">
+    <value>Checked</value>
+  </data>
+  <data name="ButtonSelectAll" xml:space="preserve">
+    <value>Select All</value>
+  </data>
+  <data name="ButtonClearAll" xml:space="preserve">
+    <value>Clear All</value>
+  </data>
+  <data name="ButtonSelectRange" xml:space="preserve">
+    <value>Select Range</value>
+  </data>
+  <data name="ButtonExpandAll" xml:space="preserve">
+    <value>Expand All</value>
+  </data>
+  <data name="ButtonShrinkAll" xml:space="preserve">
+    <value>Shrink All</value>
+  </data>
+  <data name="Label_Plugin" xml:space="preserve">
+    <value>Plugin</value>
+  </data>
+  <data name="Label_Kit" xml:space="preserve">
+    <value>Kit</value>
+  </data>
+  <data name="Label_Part" xml:space="preserve">
+    <value>Part</value>
+  </data>
+  <data name="Label_Articulation" xml:space="preserve">
+    <value>Articulation</value>
+  </data>
+  <data name="Label_Articulations" xml:space="preserve">
+    <value>Articulations</value>
+  </data>
+  <data name="Label_Pitch" xml:space="preserve">
+    <value>Pitch</value>
+  </data>
+  <data name="Label_Pitches" xml:space="preserve">
+    <value>Pitches</value>
+  </data>
+  <data name="Label_Note" xml:space="preserve">
+    <value>Note</value>
+  </data>
+  <data name="Label_Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Label_Color" xml:space="preserve">
+    <value>Color</value>
+  </data>
+  <data name="Label_Sub" xml:space="preserve">
+    <value>Sub</value>
+  </data>
+  <data name="Label_Complement" xml:space="preserve">
+    <value>Complement</value>
+  </data>
+  <data name="Label_Separator" xml:space="preserve">
+    <value>Separator</value>
+  </data>
+  <data name="Label_Score" xml:space="preserve">
+    <value>Score</value>
+  </data>
+  <data name="Title_ArticulationMap" xml:space="preserve">
+    <value>Articulation Map</value>
+  </data>
+  <data name="Label_ArticulationsDrumMapOrder" xml:space="preserve">
+    <value>Articulations (DrumMap Order)</value>
+  </data>
+  <data name="Label_NameFilter" xml:space="preserve">
+    <value>Name Filter</value>
+  </data>
+  <data name="Label_ArticulationFilter" xml:space="preserve">
+    <value>Articulation Filter</value>
+  </data>
+  <data name="ButtonSearch" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="ButtonSelect" xml:space="preserve">
+    <value>Select</value>
+  </data>
+  <data name="ButtonPlayNote" xml:space="preserve">
+    <value>Play Note</value>
+  </data>
+  <data name="Label_PluginOptions" xml:space="preserve">
+    <value>Plugin Options</value>
+  </data>
+  <data name="Label_InputFixed" xml:space="preserve">
+    <value>Input Fixed</value>
+  </data>
+  <data name="Label_PluginType" xml:space="preserve">
+    <value>Plugin Type</value>
+  </data>
+  <data name="MidiState_Connected" xml:space="preserve">
+    <value>Connected</value>
+  </data>
+  <data name="MidiState_NotConnected" xml:space="preserve">
+    <value>Not Connected</value>
+  </data>
+  <data name="Setting_Theme" xml:space="preserve">
+    <value>Theme</value>
+  </data>
+  <data name="Setting_ThemeLight" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="Setting_ThemeDark" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="Setting_Global" xml:space="preserve">
+    <value>Global</value>
+  </data>
+  <data name="Setting_PartNameDictionary" xml:space="preserve">
+    <value>Part Name Dictionary</value>
+  </data>
+  <data name="Setting_CanonicalName" xml:space="preserve">
+    <value>Canonical Name</value>
+  </data>
+  <data name="Setting_Aliases" xml:space="preserve">
+    <value>Aliases (comma separated)</value>
+  </data>
+  <data name="Label_BaseOnKit" xml:space="preserve">
+    <value>Base On Kit</value>
+  </data>
+  <data name="Label_MidiFile" xml:space="preserve">
+    <value>MIDI File</value>
+  </data>
+  <data name="Label_SelectMidiFile" xml:space="preserve">
+    <value>Select MIDI File</value>
+  </data>
+  <data name="Label_ConvertTo" xml:space="preserve">
+    <value>Convert To</value>
+  </data>
+  <data name="ButtonConvert" xml:space="preserve">
+    <value>Convert</value>
+  </data>
+  <data name="Export_SimpleMap" xml:space="preserve">
+    <value>Export Simple Map</value>
+  </data>
+  <data name="Export_BaseOnMap" xml:space="preserve">
+    <value>Export Base On Map</value>
+  </data>
+  <data name="Export_Other" xml:space="preserve">
+    <value>Export Other</value>
+  </data>
+  <data name="Export_Text" xml:space="preserve">
+    <value>Text(.tsv)</value>
+  </data>
+  <data name="ContextKitPitchesExportStudioOne" xml:space="preserve">
+    <value>Export Studio One</value>
+  </data>
+  <data name="ContextKitPitchesExportCubase" xml:space="preserve">
+    <value>Export Cubase</value>
+  </data>
+  <data name="ContextKitPitchesExportText" xml:space="preserve">
+    <value>Export Text(.tsv)</value>
+  </data>
+  <data name="Title_ExportText" xml:space="preserve">
+    <value>Text .tsv</value>
+  </data>
+  <data name="Title_ExportCubaseBaseOn" xml:space="preserve">
+    <value>Cubase .drm Base On '{0}'</value>
+  </data>
+  <data name="Title_ExportNoteMapperBaseOn" xml:space="preserve">
+    <value>NoteMapper Template Base On '{0}'</value>
+  </data>
+  <data name="Title_ExportQBDrummer" xml:space="preserve">
+    <value>QB Drummer Preset .csv</value>
+  </data>
+  <data name="FileType_Midi" xml:space="preserve">
+    <value>MIDI File</value>
+  </data>
+  <data name="FileType_DrumMap" xml:space="preserve">
+    <value>Drum Map</value>
+  </data>
+  <data name="About_License" xml:space="preserve">
+    <value>License</value>
+  </data>
+  <data name="About_Version" xml:space="preserve">
+    <value>Version {0}</value>
+  </data>
 </root>

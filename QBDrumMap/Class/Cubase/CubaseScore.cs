@@ -1,7 +1,6 @@
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Xml.Serialization;
-using QBDrumMap.Class.Services;
 using InstrumentName = QBDrumMap.Cubase.Score.InstrumentName;
 using Instruments = QBDrumMap.Cubase.Score.Instruments;
 using NoteHeadSet = QBDrumMap.Cubase.Score.NoteHeadSet;
@@ -11,25 +10,33 @@ namespace QBDrumMap.Class.Cubase;
 
 public static class CubaseScore
 {
-    public static ObservableCollection<KeyValuePair<string, string>> InstrumentsComboSource { get; } = new();
-
-    public static ObservableCollection<KeyValuePair<int, string>> NoteHeadSetComboSource { get; } = new();
-
-    public static ObservableCollection<KeyValuePair<string, string>> TechniqueComboSource { get; } = new();
-
-    public static void Initialize()
+    public static ObservableCollection<KeyValuePair<string, string>> InstrumentsComboSource { get; } = new()
     {
-        if (App.GetService<ISettingService>() is not ISettingService setting)
-        {
-            return;
-        }
+        new KeyValuePair<string, string>(string.Empty, string.Empty)
+    };
 
-        var cubaseRootPath = setting.CubaseInstallPath ?? string.Empty;
-        var language = setting.Language;
+    public static ObservableCollection<KeyValuePair<int, string>> NoteHeadSetComboSource { get; } = new()
+    {
+        new KeyValuePair<int, string>(0, string.Empty)
+    };
+
+    public static ObservableCollection<KeyValuePair<string, string>> TechniqueComboSource { get; } = new()
+    {
+        new KeyValuePair<string, string>(string.Empty, string.Empty)
+    };
+
+    public static void Initialize(string cubaseRootPath = "", string language = "en-US")
+    {
+        cubaseRootPath ??= string.Empty;
+        language ??= "en-US";
 
         InstrumentsComboSource.Clear();
         NoteHeadSetComboSource.Clear();
         TechniqueComboSource.Clear();
+
+        InstrumentsComboSource.Add(new KeyValuePair<string, string>(string.Empty, string.Empty));
+        NoteHeadSetComboSource.Add(new KeyValuePair<int, string>(0, string.Empty));
+        TechniqueComboSource.Add(new KeyValuePair<string, string>(string.Empty, string.Empty));
 
         if (string.IsNullOrWhiteSpace(cubaseRootPath))
         {
@@ -74,21 +81,11 @@ public static class CubaseScore
             }
         }
 
-        if (!InstrumentsComboSource.Any(x => string.IsNullOrWhiteSpace(x.Key)))
-        {
-            InstrumentsComboSource.Insert(0, new KeyValuePair<string, string>(string.Empty, string.Empty));
-        }
-
         int nhcount = 1;
         foreach (var item in libnh.noteheadSetDefinitions.entities.NoteheadSetDefinition)
         {
             NoteHeadSetComboSource.Add(new KeyValuePair<int, string>(nhcount, $"({nhcount}) {item.name}"));
             nhcount++;
-        }
-
-        if (!NoteHeadSetComboSource.Any(x => x.Key == 0))
-        {
-            NoteHeadSetComboSource.Insert(0, new KeyValuePair<int, string>(0, string.Empty));
         }
 
         foreach (var item in libteq.playingTechniques.entities.PlayingTechniqueDefinition)
@@ -100,10 +97,26 @@ public static class CubaseScore
 
             TechniqueComboSource.Add(new KeyValuePair<string, string>(item.entityID, item.name));
         }
+    }
 
-        if (!TechniqueComboSource.Any(x => string.IsNullOrWhiteSpace(x.Key)))
+    public static void EnsureContains(string instrumentEntityID, int noteHeadSet, string techniqueEntityID)
+    {
+        if (!string.IsNullOrWhiteSpace(instrumentEntityID)
+            && !InstrumentsComboSource.Any(x => x.Key == instrumentEntityID))
         {
-            TechniqueComboSource.Insert(0, new KeyValuePair<string, string>(string.Empty, string.Empty));
+            InstrumentsComboSource.Add(new KeyValuePair<string, string>(instrumentEntityID, instrumentEntityID));
+        }
+
+        if (noteHeadSet != 0
+            && !NoteHeadSetComboSource.Any(x => x.Key == noteHeadSet))
+        {
+            NoteHeadSetComboSource.Add(new KeyValuePair<int, string>(noteHeadSet, $"({noteHeadSet})"));
+        }
+
+        if (!string.IsNullOrWhiteSpace(techniqueEntityID)
+            && !TechniqueComboSource.Any(x => x.Key == techniqueEntityID))
+        {
+            TechniqueComboSource.Add(new KeyValuePair<string, string>(techniqueEntityID, techniqueEntityID));
         }
     }
 
@@ -116,11 +129,9 @@ public static class CubaseScore
 
         try
         {
-            using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read))
-            {
-                var serializer = new XmlSerializer(typeof(T));
-                return (T)serializer.Deserialize(stream);
-            }
+            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read);
+            var serializer = new XmlSerializer(typeof(T));
+            return (T)serializer.Deserialize(stream);
         }
         catch
         {

@@ -1,26 +1,90 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.Windows;
-using System.Windows.Data;
+using System.Globalization;
+using Avalonia.Collections;
+using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using libQB.Attributes;
-using QBDrumMap.Class;
+using libQBAvalonia.Attributes;
+using libQBAvalonia.DialogServices;
+using libQBAvalonia.Localization;
+using libQBAvalonia.UndoRedo;
+using libQBAvalonia.WindowServices;
+using QBDrumMap.Class.Cubase;
 using QBDrumMap.Class.MapModels;
-using QBDrumMap.Class.Services;
+using QBDrumMap.Class.StudioOne;
+using QBDrumMap.Contracts.Services;
 using QBDrumMap.Views;
 using QBDrumMap.Views.Controls;
 
 namespace QBDrumMap.ViewModels.Controls;
 
-[DIUserControl<PartPanel>]
 public partial class PartPanelViewModel : ViewModelBase
 {
+    private readonly MapData _mapData;
+    private readonly IDialogService _dialog;
+    private readonly IWindowService _windowService;
+    private readonly IUndoManager _undoManager;
+    private readonly ISettingService _settingService;
+
     [ObservableProperty]
     private Part _part;
 
-    [ObservableProperty]
-    private ICollectionView _articulationsView;
+    private Part _colorEditPart;
+    private string _colorEditOriginal;
+
+    public void BeginColorEdit()
+    {
+        EndColorEdit();
+        _colorEditPart = Part;
+        _colorEditOriginal = Part?.Color;
+    }
+
+    public void EndColorEdit()
+    {
+        var part = _colorEditPart;
+        if (part == null) return;
+        var original = _colorEditOriginal;
+        _colorEditPart = null;
+        _colorEditOriginal = null;
+        if (StudioOneColorConverter.GetStudioOneColor(original) == StudioOneColorConverter.GetStudioOneColor(part.Color))
+        {
+            if (part.Color != original) part.SetColorPreview(original);
+            return;
+        }
+        _undoManager.RegisterPropertyChange(() => part.Color, original, part.Color);
+    }
+
+    public Color SelectedColor
+    {
+        get => StudioOneColorConverter.GetStudioOneColor(Part?.Color);
+        set
+        {
+            if (Part != null && SelectedColor != value)
+            {
+                var code = (string)new StudioOneColorConverter().ConvertBack(value, typeof(string), null, CultureInfo.InvariantCulture);
+                if (Part == _colorEditPart) Part.SetColorPreview(code);
+                else Part.Color = code;
+            }
+        }
+    }
+
+    partial void OnPartChanging(Part oldValue, Part newValue)
+    {
+        EndColorEdit();
+        if (oldValue != null) oldValue.PropertyChanged -= OnPartPropertyChanged;
+    }
+
+    partial void OnPartChanged(Part oldValue, Part newValue)
+    {
+        if (newValue != null) newValue.PropertyChanged += OnPartPropertyChanged;
+        OnPropertyChanged(nameof(SelectedColor));
+    }
+
+    private void OnPartPropertyChanged(object sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(Part.Color)) OnPropertyChanged(nameof(SelectedColor));
+    }
 
     [ObservableProperty]
     private ObservableCollection<Articulation> _selectedArticulations = new();
@@ -28,168 +92,188 @@ public partial class PartPanelViewModel : ViewModelBase
     [ObservableProperty]
     private Articulation _selectedArticulation;
 
-    public ISettingService Setting
+    public bool IsScoreExpanded
     {
-        get
+        get => _settingService.IsPartScoreViewExtended;
+        set
         {
-            return SettingService;
+            if (_settingService.IsPartScoreViewExtended != value)
+            {
+                _settingService.IsPartScoreViewExtended = value;
+                OnPropertyChanged();
+            }
         }
     }
 
-    public PartPanelViewModel(IDIContainer diContainer, Part part)
-        : base(diContainer)
+    public IReadOnlyList<ScoreNotePitch> ScoreNotePitches => StudioOneScore.ScoreNotePitches;
+
+    // ComboBoxのItemsSourceがVMごとに別インスタンスだと、Part切替時に選択状態が再構築され
+    // 前Partの値が新Partへ書き戻されるため、全VMで同一インスタンスを共有する。
+    private static readonly StudioOneNoteHead[] _sharedNoteHeads = Enum.GetValues<StudioOneNoteHead>();
+    private static readonly StudioOneTechnique[] _sharedTechniques = Enum.GetValues<StudioOneTechnique>();
+    private static readonly CubaseVoiceType[] _sharedVoiceTypes = Enum.GetValues<CubaseVoiceType>();
+
+    public IReadOnlyList<StudioOneNoteHead> StudioOneNoteHeads { get; } = _sharedNoteHeads;
+
+    public IReadOnlyList<StudioOneTechnique> StudioOneTechniques { get; } = _sharedTechniques;
+
+    public IReadOnlyList<CubaseVoiceType> VoiceTypes { get; } = _sharedVoiceTypes;
+
+    public ObservableCollection<KeyValuePair<string, string>> InstrumentsComboSource => CubaseScore.InstrumentsComboSource;
+
+    public ObservableCollection<KeyValuePair<int, string>> NoteHeadSetComboSource => CubaseScore.NoteHeadSetComboSource;
+
+    public ObservableCollection<KeyValuePair<string, string>> TechniqueComboSource => CubaseScore.TechniqueComboSource;
+
+    public ObservableCollection<Articulation> Articulations => Part?.Articulations;
+
+    public DataGridCollectionView ArticulationsView { get; }
+
+    public PartPanelViewModel(
+        MapData mapData,
+        IDialogService dialog,
+        IWindowService windowService,
+        IUndoManager undoManager,
+        ISettingService settingService,
+        Part part = null)
     {
+        _mapData = mapData;
+        _dialog = dialog;
+        _windowService = windowService;
+        _undoManager = undoManager;
+        _settingService = settingService;
         Part = part;
 
         if (Part != null)
         {
-            Part.RegisterUndoManager(UndoManager);
+            Part.RegisterUndoManager(_undoManager);
+            CubaseScore.EnsureContains(Part.InstrumentEntityID, Part.NoteHeadSet, Part.TechniqueEntityID);
 
-            ObservableCollection<Articulation> articulations = new([.. Part.Articulations.OrderBy(x =>
-            {
-                return x.DisplayOrder;
-            })]);
-
-            MapData.RunWithoutDirtyChange(() =>
-            {
-                Part.Articulations.Clear();
-                foreach (var articulation in articulations)
-                {
-                    Part.Articulations.Add(articulation);
-                }
-            });
+            ArticulationsView = new DataGridCollectionView(Part.Articulations);
+            ArticulationsView.SortDescriptions.Add(DataGridSortDescription.FromPath(nameof(Articulation.DisplayOrder)));
         }
 
-        ArticulationsView = CollectionViewSource.GetDefaultView(Part?.Articulations);
-
-        MapData.EditStateChanged += OnPropertyChanged;
+        IsCommandEnabled = !_mapData.EditState;
+        _mapData.EditStateChanged += OnMapDataEditStateChanged;
+        PropertyChanged += OnSelfPropertyChanged;
     }
 
     [RelayCommand]
-    private async Task OnClearComplement(object value)
+    private async Task ClearComplementAsync(object value)
     {
-        if (SelectedArticulation == null)
+        var target = value as Articulation ?? SelectedArticulation;
+        if (target == null)
         {
             return;
         }
 
-        string message = string.Format(App.Text("Message_Command_Clear"), App.NameText("Complement", Name.Complement));
-        if (await Dialog.ShowConfirmAsync(message, App.Text("Title_Command_Clear")) == false)
+        string message = string.Format(
+            Text("Message_Command_Clear", "Clear {0}?"),
+            NameText("Complement", "Complement"));
+
+        if (await _dialog.ShowConfirmAsync(message, Text("Title_Command_Clear", "Clear")) != true)
         {
             return;
         }
 
-        SelectedArticulation.Complement = 0;
+        target.Complement = 0;
     }
 
     [RelayCommand]
-    private void OnSearchComplement(object value)
+    private async Task SearchComplementAsync(object value)
     {
-        if (value is not Articulation articulation)
+        var target = value as Articulation ?? SelectedArticulation;
+        if (target == null)
         {
             return;
         }
 
-        if (SelectedArticulation == null)
-        {
-            return;
-        }
+        SelectedArticulation = target;
 
-        WindowService.ShowWindowWithCallback<SearchArticulation, SearchArticulationViewModel, Articulation>(
-            parameter: articulation,
-            owner: Application.Current.Windows.OfType<Window>().FirstOrDefault(w =>
-            {
-                return w.IsActive;
-            }),
+        await _windowService.ShowWindowWithCallbackAsync<SearchArticulation, SearchArticulationViewModel, Articulation>(
+            parameter: target,
             resultCallback: result =>
             {
                 if (result != null)
                 {
-                    SelectedArticulation.Complement = result.ID;
+                    target.Complement = result.ID;
                 }
             });
     }
 
     [RelayCommand]
-    private void OnAdd()
+    private void Add()
     {
         if (Part == null)
         {
             return;
         }
 
-        Articulation articulation = new();
-
         int count = Part.Articulations.Count + 1;
+        var allArticulations = _mapData.Parts.SelectMany(x => x.Articulations).ToList();
+        int order = allArticulations.Count > 0 ? allArticulations.Max(x => x.DisplayOrder) + 1 : 1;
 
-        var allArticulations = MapData.Parts.SelectMany(x =>
+        int id = _mapData.NewArticulationID();
+        string name = $"{Part.Name} {count}";
+        while (allArticulations.Any(x => x.Name == name))
         {
-            return x.Articulations;
-        });
+            count++;
+            name = $"{Part.Name} {count}";
+        }
 
-        int order = allArticulations.Any() ? allArticulations.Max(x =>
+        var articulation = new Articulation
         {
-            return x.DisplayOrder;
-        }) + 1 : 1;
+            ID = id,
+            Name = name,
+            DisplayOrder = int.MaxValue,
+            DrumMapOrder = order
+        };
 
-        articulation.ID = MapData.NewArticulationID();
-        articulation.Name = $"{Part.Name} {count}";
-        articulation.DisplayOrder = int.MaxValue;
-        articulation.DrumMapOrder = order;
-
-        Part.Articulations.AddItem(articulation, x => x.DisplayOrder);
-
+        Part.Articulations.AddItem(articulation, x => x.DisplayOrder, ArticulationsView.Refresh);
         SelectedArticulation = articulation;
     }
 
     [RelayCommand]
-    private void OnMoveTop() => Part?.Articulations.MoveTop(SelectedArticulations, x => x.DisplayOrder);
+    private void MoveTop() => Part?.Articulations.MoveTop(GetEffectiveSelection(), x => x.DisplayOrder, ArticulationsView.Refresh);
 
     [RelayCommand]
-    private void OnMoveUp() => Part?.Articulations.MoveUp(SelectedArticulations, x => x.DisplayOrder);
+    private void MoveUp() => Part?.Articulations.MoveUp(GetEffectiveSelection(), x => x.DisplayOrder, ArticulationsView.Refresh);
 
     [RelayCommand]
-    private void OnMoveDown() => Part?.Articulations.MoveDown(SelectedArticulations, x => x.DisplayOrder);
+    private void MoveDown() => Part?.Articulations.MoveDown(GetEffectiveSelection(), x => x.DisplayOrder, ArticulationsView.Refresh);
 
     [RelayCommand]
-    private void OnMoveBottom() => Part?.Articulations.MoveBottom(SelectedArticulations, x => x.DisplayOrder);
+    private void MoveBottom() => Part?.Articulations.MoveBottom(GetEffectiveSelection(), x => x.DisplayOrder, ArticulationsView.Refresh);
 
     [RelayCommand]
-    private async Task OnDeleteSelectedArticulations()
+    private async Task DeleteSelectedArticulationsAsync()
     {
-        if (SelectedArticulations == null || SelectedArticulations.Count == 0)
+        var targets = GetEffectiveSelection().ToArray();
+        if (targets.Length == 0)
         {
             return;
         }
 
-        string names = string.Join(", ", SelectedArticulations.Select(x =>
-        {
-            return x.Name;
-        }).ToArray());
+        string names = string.Join(", ", targets.Select(x => x.Name));
+        string message = string.Format(
+            Text("Message_Command_Delete", "Delete {0}: {1}?"),
+            NameText("Articulation", "Articulation"),
+            names);
 
-        string message = string.Format(App.Text("Message_Command_Delete"), App.NameText("Articulation", Name.Articulation), names);
-        if (await Dialog.ShowConfirmAsync(message, App.Text("Title_Command_Delete")) == false)
+        if (await _dialog.ShowConfirmAsync(message, Text("Title_Command_Delete", "Delete")) != true)
         {
             return;
         }
 
-        foreach (var item in SelectedArticulations.ToArray())
+        foreach (var item in targets)
         {
-            var targetPitches = MapData.Plugins
-                .SelectMany(x =>
-                {
-                    return x.Kits;
-                })
-                .SelectMany(x =>
-                {
-                    return x.Pitches;
-                })
-                .Where(x =>
-                {
-                    return x.ArticulationID == item.ID;
-                });
+            var targetPitches = _mapData.Plugins
+                .SelectMany(x => x.Kits)
+                .SelectMany(x => x.Pitches)
+                .Where(x => x.ArticulationID == item.ID)
+                .ToArray();
 
-            foreach (var kitPitch in targetPitches.ToArray())
+            foreach (var kitPitch in targetPitches)
             {
                 kitPitch.ArticulationID = 0;
             }
@@ -199,35 +283,72 @@ public partial class PartPanelViewModel : ViewModelBase
 
         SelectedArticulations.Clear();
         SelectedArticulation = null;
+    }
 
-        ArticulationsView?.Refresh();
+    [RelayCommand]
+    private void ClearColor()
+    {
+        if (Part != null)
+        {
+            Part.Color = "00000000";
+        }
+    }
+
+    private ObservableCollection<Articulation> GetEffectiveSelection()
+    {
+        if (SelectedArticulations != null && SelectedArticulations.Count > 0)
+        {
+            return SelectedArticulations;
+        }
+
+        if (SelectedArticulation != null)
+        {
+            return new ObservableCollection<Articulation> { SelectedArticulation };
+        }
+
+        return new ObservableCollection<Articulation>();
     }
 
     partial void OnSelectedArticulationChanged(Articulation oldValue, Articulation newValue)
     {
         oldValue?.UnregisterUndoManager();
-        newValue?.RegisterUndoManager(UndoManager);
+        newValue?.RegisterUndoManager(_undoManager);
     }
 
-    private void OnPropertyChanged(object sender, PropertyChangedEventArgs e)
+    private void OnSelfPropertyChanged(object sender, PropertyChangedEventArgs e)
     {
-        switch (e.PropertyName)
+        if (e.PropertyName == nameof(IsEditing))
         {
-            case nameof(MapData.EditState):
-                IsCommandEnabled = !MapData.EditState;
-                break;
-            default:
-                break;
+            _mapData.SetEditState(this, IsEditing);
         }
     }
+
+    private void OnMapDataEditStateChanged(object sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(MapData.EditState))
+        {
+            IsCommandEnabled = !_mapData.EditState;
+        }
+    }
+
+    private static string Text(string key, string fallback)
+        => LocalizationManager.Instance[$"QBDrumMap.Resources.{key}"] ?? fallback;
+
+    private static string NameText(string key, string fallback)
+        => LocalizationManager.Instance[$"QBDrumMap.Name.{key}"] ?? fallback;
 
     protected override void Dispose(bool disposing)
     {
-        base.Dispose(disposing);
-
         if (disposing)
         {
-            MapData.EditStateChanged -= OnPropertyChanged;
+            EndColorEdit();
+            _mapData.SetEditState(this, false);
+            _mapData.EditStateChanged -= OnMapDataEditStateChanged;
+            PropertyChanged -= OnSelfPropertyChanged;
+            SelectedArticulation?.UnregisterUndoManager();
+            if (Part != null) Part.PropertyChanged -= OnPartPropertyChanged;
         }
+
+        base.Dispose(disposing);
     }
 }

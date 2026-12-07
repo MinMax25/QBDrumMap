@@ -1,0 +1,225 @@
+
+<UserControl
+    x:Class="QBDrumMap.Views.SettingPage"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:status="using:libQBAvalonia.Controls"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:loc="using:libQBAvalonia.Localization"
+    xmlns:bh="using:Avalonia.Xaml.Interactivity"
+    xmlns:bhlocal="using:QBDrumMap.Behaviors"
+    xmlns:local="using:QBDrumMap.ViewModels"
+    mc:Ignorable="d"
+    d:DesignHeight="1000"
+    d:DesignWidth="1200">
+
+    <Grid RowDefinitions="48,*">
+        <StackPanel
+            Grid.Row="0"
+            Margin="{StaticResource MediumLeftMargin}"
+            VerticalAlignment="Center"
+            Orientation="Horizontal">
+            <PathIcon Classes="QBIcon PageIcon" Data="{StaticResource QBDrumMapSettingsIcon}" />
+            <TextBlock Classes="PageTitle" Text="{loc:Loc Key=QBDrumMap.Resources.Setting_PageTitle}" />
+        </StackPanel>
+
+        <Grid
+            Grid.Row="1"
+            Margin="{StaticResource PageContentMargin}"
+            RowDefinitions="Auto,Auto,*">
+
+            <!-- Theme -->
+            <HeaderedContentControl
+                Grid.Row="0"
+                Classes="GroupBox"
+                Header="{loc:Loc Key=QBDrumMap.Resources.Setting_Theme}">
+
+                <WrapPanel Margin="4" Orientation="Horizontal">
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton
+                            Margin="4"
+                            Width="80"
+                            GroupName="BaseTheme"
+                            Content="{loc:Loc Key=QBDrumMap.Resources.Setting_ThemeLight}"
+                            IsChecked="{Binding Setting.BaseTheme, ConverterParameter=Light, Converter={StaticResource BaseThemeConverter}}" />
+                        <RadioButton
+                            Margin="4"
+                            Width="80"
+                            GroupName="BaseTheme"
+                            Content="{loc:Loc Key=QBDrumMap.Resources.Setting_ThemeDark}"
+                            IsChecked="{Binding Setting.BaseTheme, ConverterParameter=Dark, Converter={StaticResource BaseThemeConverter}}" />
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal">
+                        <Label
+                            Width="110"
+                            VerticalContentAlignment="Center"
+                            HorizontalContentAlignment="Center"
+                            Content="{loc:Loc Key=QBDrumMap.Resources.Setting_AccentColor}" />
+                        <ComboBox
+                            HorizontalAlignment="Left"
+                            Width="160"
+                            SelectedValue="{Binding SelectedAccentColor}"
+                            SelectedValueBinding="{Binding Key}"
+                            ItemsSource="{Binding AccentColors}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Border Width="12" Height="12" Margin="0,0,6,0" Background="{Binding Value}" />
+                                        <TextBlock Text="{Binding Key}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal">
+                        <Label
+                            Width="100"
+                            VerticalContentAlignment="Center"
+                            HorizontalContentAlignment="Center"
+                            Content="{loc:Loc Key=QBDrumMap.Resources.Setting_Language}" />
+                        <ComboBox
+                            Width="180"
+                            SelectedValue="{Binding SelectedLanguageCode}"
+                            SelectedValueBinding="{Binding Code}"
+                            ItemsSource="{Binding AvailableLanguages}">
+                            <ComboBox.DataTemplates>
+                                <DataTemplate DataType="{x:Type local:LanguageGroupHeaderItem}">
+                                    <TextBlock
+                                        Text="{Binding DisplayName}"
+                                        FontWeight="Bold"
+                                        FontSize="10"
+                                        Opacity="0.7" />
+                                </DataTemplate>
+                                <DataTemplate DataType="{x:Type loc:LanguageInfo}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Image
+                                            Width="20"
+                                            Height="15"
+                                            Source="{Binding Code, Converter={StaticResource FlagConverter}}"
+                                            Margin="0,0,6,0" />
+                                        <TextBlock Text="{Binding DisplayName}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ComboBox.DataTemplates>
+                            <ComboBox.Styles>
+                                <!-- グループ見出しは選択できない項目として表示する -->
+                                <Style Selector="ComboBoxItem">
+                                    <Setter Property="IsEnabled" Value="{Binding IsSelectable}" />
+                                </Style>
+                            </ComboBox.Styles>
+                        </ComboBox>
+                    </StackPanel>
+                </WrapPanel>
+            </HeaderedContentControl>
+
+            <!-- Global -->
+            <HeaderedContentControl
+                Grid.Row="1"
+                Classes="GroupBox"
+                Header="{loc:Loc Key=QBDrumMap.Resources.Setting_Global}">
+
+                <StackPanel>
+                    <WrapPanel Margin="4">
+                        <StackPanel Orientation="Horizontal">
+                            <Label
+                                Width="240"
+                                VerticalContentAlignment="Center"
+                                Content="{loc:Loc Key=QBDrumMap.Resources.Setting_StartUpPage}" />
+                            <ComboBox
+                                Width="180"
+                                SelectedItem="{Binding Setting.StartUpPage, Mode=TwoWay}"
+                                ItemsSource="{Binding StartUpPageChoices}" />
+                        </StackPanel>
+                        <CheckBox
+                            Margin="16,4,4,4"
+                            Content="{loc:Loc Key=QBDrumMap.Resources.Setting_IsOpenTheLastFileOpened}"
+                            IsChecked="{Binding Setting.IsOpenTheLastFileOpened, Mode=TwoWay}" />
+                    </WrapPanel>
+
+                    <DockPanel Margin="4">
+                        <Label
+                            Width="240"
+                            VerticalContentAlignment="Center"
+                            Content="{loc:Loc Key=QBDrumMap.Resources.Setting_CubaseInstallPath}" />
+                        <Button
+                            DockPanel.Dock="Right"
+                            Classes="CommandPanel"
+                            Command="{Binding SelectCubaseInstallPathCommand}"
+                            ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.SelectCubaseInstallPath}">
+                            <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapOpenFolderIcon}" Width="18" Height="18" />
+                        </Button>
+                        <TextBox
+                            MaxLength="256"
+                            Text="{Binding Setting.CubaseInstallPath, Mode=TwoWay}" />
+                    </DockPanel>
+                </StackPanel>
+            </HeaderedContentControl>
+
+            <!-- Part Name Dictionary -->
+            <HeaderedContentControl
+                Grid.Row="2"
+                Classes="GroupBox"
+                Header="{loc:Loc Key=QBDrumMap.Resources.Setting_PartNameDictionary}">
+
+                <Grid RowDefinitions="Auto,*">
+                    <StackPanel Grid.Row="0" Orientation="Horizontal">
+                        <Button
+                            Classes="CommandPanel"
+                            Command="{Binding AddPartNameDictionaryEntryCommand}"
+                            ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.ButtonAdd}">
+                            <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapAddIcon}" Width="18" Height="18" />
+                        </Button>
+                        <Button
+                            Classes="CommandPanel"
+                            Command="{Binding DeleteSelectedPartNameDictionaryEntriesCommand}"
+                            ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.Title_Command_Delete}">
+                            <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapDeleteIcon}" Width="18" Height="18" />
+                        </Button>
+                        <Button
+                            Classes="CommandPanel"
+                            Command="{Binding ResetPartNameDictionaryCommand}"
+                            ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.ButtonReset}">
+                            <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapResetIcon}" Width="18" Height="18" />
+                        </Button>
+                    </StackPanel>
+
+                    <Grid Grid.Row="1" RowDefinitions="*,Auto">
+                        <DataGrid
+                            x:Name="countedGrid"
+                            Classes="Standard"
+                            SelectionMode="Extended"
+                            ItemsSource="{Binding PartNameDictionary}">
+
+                            <bh:Interaction.Behaviors>
+                                <bhlocal:PluginDataGridBehavior
+                                    SelectedRows="{Binding SelectedPartNameDictionaryEntries}"
+                                    SelectedRow="{Binding SelectedPartNameDictionaryEntry}"
+                                    DeleteCommand="{Binding DeleteSelectedPartNameDictionaryEntriesCommand}" />
+                            </bh:Interaction.Behaviors>
+
+                            <DataGrid.Columns>
+                                <DataGridTextColumn
+                                    Width="220"
+                                    Header="{loc:Loc Key=QBDrumMap.Resources.Setting_CanonicalName}"
+                                    Binding="{Binding CanonicalName, Mode=TwoWay, UpdateSourceTrigger=LostFocus, Converter={StaticResource TrimConverter}}" />
+                                <DataGridTextColumn
+                                    Width="*"
+                                    Header="{loc:Loc Key=QBDrumMap.Resources.Setting_Aliases}"
+                                    Binding="{Binding Aliases, Mode=TwoWay, UpdateSourceTrigger=LostFocus, Converter={StaticResource TrimConverter}}" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                        <status:DataGridStatusBar
+                            Grid.Row="1"
+                            Grid="{Binding #countedGrid}"
+                            RowsLabel="{loc:Loc Key=QBDrumMap.Resources.DataGridRows}"
+                            SelectedLabel="{loc:Loc Key=QBDrumMap.Resources.DataGridSelected}" />
+                    </Grid>
+                </Grid>
+            </HeaderedContentControl>
+        </Grid>
+    </Grid>
+</UserControl>

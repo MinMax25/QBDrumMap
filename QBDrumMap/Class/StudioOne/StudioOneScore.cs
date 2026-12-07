@@ -1,42 +1,36 @@
-using System.Windows;
+using Avalonia;
 using QBDrumMap.Views.Controls;
 
 namespace QBDrumMap.Class.StudioOne;
 
 public static class StudioOneScore
 {
-    public static List<ScoreNotePitch> ScoreNotePitches
-    {
-        get
-        {
-            return
-            [
-                new(0, "", false, false, false, false, false, false),
-                new(93, "A5", true, true, true, true, false, false),
-                new(91, "G5", true, true, true, true, false, false),
-                new(89, "F5", false, true, true, true, false, false),
-                new(88, "E5", false, true, true, true, false, false),
-                new(86, "D5", false, false, true, true, false, false),
-                new(84, "C5", false, false, true, true, false, false),
-                new(83, "B4", false, false, false, true, false, false),
-                new(81, "A4", false, false, false, true, false, false),
-                new(79, "G4", false, false, false, false, false, false),
-                new(77, "F4", false, false, false, false, false, false),
-                new(76, "E4", false, false, false, false, false, false),
-                new(74, "D4", false, false, false, false, false, false),
-                new(72, "C4", false, false, false, false, false, false),
-                new(71, "B3", false, false, false, false, false, false),
-                new(69, "A3", false, false, false, false, false, false),
-                new(67, "G3", false, false, false, false, false, false),
-                new(65, "F3", false, false, false, false, false, false),
-                new(64, "E3", false, false, false, false, false, false),
-                new(62, "D3", false, false, false, false, false, false),
-                new(60, "C3", false, false, false, false, true, false),
-                new(59, "B2", false, false, false, false, true, true),
-                new(57, "A2", false, false, false, false, true, true),
-            ];
-        }
-    }
+    public static List<ScoreNotePitch> ScoreNotePitches { get; } =
+    [
+        new(0, "", false, false, false, false, false, false),
+        new(93, "A5", true, true, true, true, false, false),
+        new(91, "G5", true, true, true, true, false, false),
+        new(89, "F5", false, true, true, true, false, false),
+        new(88, "E5", false, true, true, true, false, false),
+        new(86, "D5", false, false, true, true, false, false),
+        new(84, "C5", false, false, true, true, false, false),
+        new(83, "B4", false, false, false, true, false, false),
+        new(81, "A4", false, false, false, true, false, false),
+        new(79, "G4", false, false, false, false, false, false),
+        new(77, "F4", false, false, false, false, false, false),
+        new(76, "E4", false, false, false, false, false, false),
+        new(74, "D4", false, false, false, false, false, false),
+        new(72, "C4", false, false, false, false, false, false),
+        new(71, "B3", false, false, false, false, false, false),
+        new(69, "A3", false, false, false, false, false, false),
+        new(67, "G3", false, false, false, false, false, false),
+        new(65, "F3", false, false, false, false, false, false),
+        new(64, "E3", false, false, false, false, false, false),
+        new(62, "D3", false, false, false, false, false, false),
+        new(60, "C3", false, false, false, false, true, false),
+        new(59, "B2", false, false, false, false, true, true),
+        new(57, "A2", false, false, false, false, true, true),
+    ];
 
     public static readonly List<NoteHeadVisbilityValue> NoteHeadVisibilities =
     [
@@ -60,17 +54,22 @@ public static class StudioOneScore
         new(StudioOneTechnique.stac, stac: true),
     ];
 
-    public static void SetVisibility(this UIElement element, bool isVisible)
+    public static void SetVisibility(this Visual element, bool isVisible)
     {
         if (element != null)
         {
-            element.Visibility = isVisible ? Visibility.Visible : Visibility.Hidden;
+            element.IsVisible = isVisible;
         }
     }
 
-    public static void SetVisibility(this UIElement[] target, IElementVisibility values)
+    public static void SetVisibility(this Visual[] target, IElementVisibility values)
     {
-        for (int i = 0; i < target.Length; i++)
+        if (values == null)
+        {
+            return;
+        }
+
+        for (int i = 0; i < target.Length && i < values.Values.Length; i++)
         {
             target[i].SetVisibility(values.Values[i]);
         }

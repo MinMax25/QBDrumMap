@@ -1,25 +1,26 @@
-using System.Collections.ObjectModel;
-using System.ComponentModel;
+using System.Diagnostics;
 using System.IO;
-using System.Windows;
-using System.Windows.Data;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using libMidi.Messages;
 using libMidi.SMF;
-using libQB.Attributes;
-using QBDrumMap.Class;
+using libQBAvalonia.Attributes;
+using libQBAvalonia.DialogServices;
+using libQBAvalonia.Localization;
 using QBDrumMap.Class.Enums;
 using QBDrumMap.Class.MapModels;
-using QBDrumMap.Class.Services;
+using QBDrumMap.Contracts.Services;
+using QBDrumMap.Utilities;
 using QBDrumMap.Views;
 
 namespace QBDrumMap.ViewModels;
 
-[DIPage<ConvertMidiPage>]
-public partial class ConvertMidiViewModel : ViewModelBase
+[DIPage<ConvertMidiPage>(CacheMode = PageCacheMode.Enabled)]
+public partial class ConvertMidiViewModel : KitListViewModelBase
 {
-    private ObservableCollection<KitListItem> _kits = new();
+    private readonly MapData _mapData;
+    private readonly IDialogService _dialog;
+    private readonly ISettingService _settingService;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ConvertCommand))]
@@ -27,69 +28,50 @@ public partial class ConvertMidiViewModel : ViewModelBase
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ConvertCommand))]
-    private string _lastConvertMIDIFilePath;
+    private string _lastConvertMIDIFilePath = string.Empty;
 
-    [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(ConvertCommand))]
-    private int _selectedKitsCount;
+    public ISettingService Setting => _settingService;
 
-    [ObservableProperty]
-    private ICollectionView _kitListView;
+    public IReadOnlyList<MIDIFormat> MidiFormatChoices { get; } = Enum.GetValues<MIDIFormat>();
 
-    [ObservableProperty]
-    private ObservableCollection<KitListItem> _selectedKits = new();
+    public IEnumerable<Kit> BaseOnComboSource =>
+        _mapData.Plugins
+            .OrderBy(x => x.DisplayOrder)
+            .SelectMany(x => x.Kits.OrderBy(k => k.DisplayOrder))
+            .ToArray();
 
-    [ObservableProperty]
-    private bool _isGroupExpanded;
+    private bool CanConvert =>
+        !string.IsNullOrWhiteSpace(LastConvertMIDIFilePath) && BaseOn != null && CheckedKitsCount > 0;
 
-    public ISettingService Setting
+    public ConvertMidiViewModel(
+        MapData mapData,
+        IDialogService dialog,
+        ISettingService settingService)
     {
-        get
-        {
-            return SettingService;
-        }
+        _mapData = mapData;
+        _dialog = dialog;
+        _settingService = settingService;
+
+        InitializeData();
+
+        _mapData.Loaded += OnMapDataLoaded;
+        _mapData.Saved += OnMapDataSaved;
     }
 
-    public IEnumerable<Kit> BaseOnComboSource
+    protected override void OnCheckedKitsChanged()
     {
-        get
-        {
-            return [.. MapData.Plugins.OrderBy(x => x.DisplayOrder).SelectMany(x => x.Kits.OrderBy(k => k.DisplayOrder))];
-        }
-    }
-
-    private bool CanConvert
-    {
-        get
-        {
-            return !string.IsNullOrWhiteSpace(LastConvertMIDIFilePath) && BaseOn != null && SelectedKitsCount > 0;
-        }
-    }
-
-    public ConvertMidiViewModel(IDIContainer diContainer)
-        : base(diContainer)
-    {
-        Task.Run(InitializeDataAsync);
-
-        MapData.Loaded += OnMapDataLoaded;
-        MapData.Saved += OnMapDataSaved;
+        ConvertCommand.NotifyCanExecuteChanged();
     }
 
     [RelayCommand]
-    private void OnSelectedKitsSelectionChanged(int count)
+    private async Task OpenFileAsync()
     {
-        SelectedKitsCount = count;
-    }
-
-    [RelayCommand]
-    private async Task OnOpenFile()
-    {
-        var path = await Dialog.ShowOpenFileDialog(
-            App.Text("Common_OpenFile", "Open File"),
-            "MIDI File|*.mid",
+        var path = await _dialog.ShowOpenFileDialog(
+            Text("Common_OpenFile", "Open File"),
+            $"{Text("FileType_Midi", "MIDI File")} (*.mid)|*.mid",
             GetValidFilePath(LastConvertMIDIFilePath));
 
-        if (path == null)
+        if (string.IsNullOrWhiteSpace(path))
         {
             return;
         }
@@ -98,30 +80,23 @@ public partial class ConvertMidiViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private void OnDropFile(DragEventArgs e)
+    private void DropFile(string path)
     {
-        if (e.Data.GetDataPresent(DataFormats.FileDrop))
+        if (!string.IsNullOrWhiteSpace(path)
+            && Path.GetExtension(path).Equals(".mid", StringComparison.OrdinalIgnoreCase))
         {
-            var files = (string[])e.Data.GetData(DataFormats.FileDrop);
-            if (files?.Length > 0)
-            {
-                string path = files[0];
-                if (Path.GetExtension(path).Equals(".mid", StringComparison.OrdinalIgnoreCase))
-                {
-                    LastConvertMIDIFilePath = path;
-                }
-            }
+            LastConvertMIDIFilePath = path;
         }
     }
 
     [RelayCommand(CanExecute = nameof(CanConvert))]
-    private async Task OnConvert()
+    private async Task ConvertAsync()
     {
-        string title = string.Format(App.Text("Title_ConvertBaseOnKit", "Convert Base On Kit = '{0}'"), BaseOn?.Name);
+        string title = string.Format(Text("Title_ConvertBaseOnKit", "Convert Base On Kit = '{0}'"), BaseOn?.Name);
 
         if (!File.Exists(LastConvertMIDIFilePath))
         {
-            await Dialog.ShowAlertAsync(title, App.Text("Alert_FileNotFound"));
+            await _dialog.ShowAlertAsync(Text("Alert_FileNotFound", "File not found."), title);
             LastConvertMIDIFilePath = string.Empty;
             return;
         }
@@ -129,7 +104,7 @@ public partial class ConvertMidiViewModel : ViewModelBase
         try
         {
             MidiData baseMIDI = SMFLoader.Load(LastConvertMIDIFilePath);
-            ArticulationMap baseArticMap = ArticulationMap.GetArticulationMap(MapData, BaseOn.Name);
+            ArticulationMap baseArticMap = ArticulationMap.GetArticulationMap(_mapData, BaseOn.Name);
 
             var allEvents = baseMIDI.GetAllEvents();
             var systemEvents = allEvents.Where(x => x.Channel == 0).ToList();
@@ -144,67 +119,32 @@ public partial class ConvertMidiViewModel : ViewModelBase
                 ConvertToFormat1(baseMIDI, baseArticMap, systemEvents, channelEvents);
             }
 
-            await Dialog.ShowInformationAsync(App.Text("Message_ProcessComplete"), title);
+            await _dialog.ShowInformationAsync(Text("Message_ProcessComplete", "Process completed."), title);
         }
-        catch
+        catch (Exception ex)
         {
-            await Dialog.ShowErrorAsync(App.Text("MIDIError", Resources.MIDIError));
+            Trace.TraceError($"[ConvertMidiViewModel] {title}: {ex}");
+            Debug.WriteLine($"[ConvertMidiViewModel] {title}: {ex}");
+            string message = ex is SafeOutputPathException
+                ? Text("Error_InvalidOutputPath", "The output path is invalid or cannot be accessed safely.")
+                : Text("MIDIError", "An error occurred during MIDI data processing");
+            await _dialog.ShowErrorAsync(message, title);
         }
     }
 
-    [RelayCommand]
-    private void OnExpandAll()
+    private void OnMapDataLoaded(object sender, DrumMapIOEventArgs e)
     {
-        IsGroupExpanded = true;
+        InitializeData();
     }
 
-    [RelayCommand]
-    private void OnShrinkAll()
+    private void OnMapDataSaved(object sender, DrumMapIOEventArgs e)
     {
-        IsGroupExpanded = false;
+        InitializeData();
     }
 
-    private async void OnMapDataLoaded(object sender, RoutedEventArgs e)
+    public void InitializeData()
     {
-        await InitializeDataAsync();
-    }
-
-    private async void OnMapDataSaved(object sender, DrumMapIOEventArgs e)
-    {
-        await InitializeDataAsync();
-    }
-
-    private async Task InitializeDataAsync()
-    {
-        SelectedKits.Clear();
-
-        await Application.Current.Dispatcher.InvokeAsync(() =>
-        {
-            KitListView = null;
-            _kits.Clear();
-
-            foreach (var plugin in MapData.Plugins.OrderBy(x => x.DisplayOrder))
-            {
-                foreach (var kit in plugin.Kits.OrderBy(x => x.DisplayOrder))
-                {
-                    _kits.Add(new KitListItem
-                    {
-                        PluginID = plugin.ID,
-                        PluginName = plugin.Name,
-                        PluginDisplayOrder = plugin.DisplayOrder,
-                        KitID = kit.ID,
-                        KitName = kit.Name,
-                        KitDisplayOrder = kit.DisplayOrder,
-                    });
-                }
-            }
-
-            KitListView = CollectionViewSource.GetDefaultView(_kits);
-            KitListView.GroupDescriptions.Clear();
-            KitListView.GroupDescriptions.Add(new PropertyGroupDescription(nameof(KitListItem.PluginName)));
-            KitListView.Refresh();
-        });
-
+        RebuildKits(_mapData);
         OnPropertyChanged(nameof(BaseOnComboSource));
     }
 
@@ -220,18 +160,36 @@ public partial class ConvertMidiViewModel : ViewModelBase
 
     private void ConvertToFormat0(MidiData baseMIDI, ArticulationMap baseArticMap, List<MidiEvent> channelEvents)
     {
-        string baseDir = Path.GetDirectoryName(baseMIDI.FilePath);
-        string convertedFilePath = Path.Combine(baseDir, $"{Path.GetFileNameWithoutExtension(baseMIDI.FilePath)} Converted");
+        string baseDir = Path.GetDirectoryName(baseMIDI.FilePath) ?? string.Empty;
+        string convertedFilePath = SafeOutputPath.ResolveDirectory(baseDir, $"{Path.GetFileNameWithoutExtension(baseMIDI.FilePath)} Converted");
 
-        if (Directory.Exists(convertedFilePath))
+        SafeOutputPath.PrepareCleanMidiFormat0Directory(baseDir, convertedFilePath);
+
+        var checkedKits = GetCheckedKits().ToArray();
+        var batch = new SafeOutputBatch(convertedFilePath);
+        var orderedKits = _mapData.Plugins
+            .OrderBy(p => p.DisplayOrder)
+            .ThenBy(p => p.ID)
+            .SelectMany(p => p.Kits.OrderBy(k => k.DisplayOrder).ThenBy(k => k.ID))
+            .ToArray();
+
+        string baseTrackName = $"#{baseArticMap.Name}";
+        batch.ReserveExactFileNames(
+            convertedFilePath,
+            orderedKits.Select(k => k.Name).Concat(checkedKits.Select(k => k.KitName)).Append(baseTrackName),
+            ".mid");
+
+        batch.ResolveFile(convertedFilePath, baseTrackName, ".mid", checkFileSystem: false);
+        foreach (var modelKit in orderedKits)
         {
-            Directory.Delete(convertedFilePath, true);
+            batch.ResolveFile(convertedFilePath, modelKit.Name, ".mid", checkFileSystem: false);
         }
-        Directory.CreateDirectory(convertedFilePath);
+
+        var generatedFiles = new List<string>();
 
         MidiData dstMIDI = new(baseMIDI.Division);
         Track outTrack = new(dstMIDI);
-        outTrack.EventAdd(new MidiEvent(outTrack) { AbsoluteTick = 0, Message = new SequenceTrackName($"#{baseArticMap.Name}") });
+        outTrack.EventAdd(new MidiEvent(outTrack) { AbsoluteTick = 0, Message = new SequenceTrackName(baseTrackName) });
 
         ConvertChannelEvents(channelEvents, baseArticMap, baseArticMap, outTrack, true);
 
@@ -239,14 +197,15 @@ public partial class ConvertMidiViewModel : ViewModelBase
         {
             dstMIDI.AddTrack(outTrack);
             dstMIDI.Organize();
-            dstMIDI.FilePath = Path.Combine(convertedFilePath, $"#{baseArticMap.Name}.mid");
+            dstMIDI.FilePath = batch.ResolveFile(convertedFilePath, baseTrackName, ".mid", checkFileSystem: true);
             SMFConverter.SaveMidiData(dstMIDI, filter: false);
+            generatedFiles.Add(dstMIDI.FilePath);
         }
 
-        foreach (var drumKit in SelectedKits.OrderBy(x => x.PluginDisplayOrder).ThenBy(x => x.KitDisplayOrder))
+        foreach (var drumKit in checkedKits)
         {
             dstMIDI = new MidiData(baseMIDI.Division);
-            ArticulationMap dstArticMap = ArticulationMap.GetArticulationMap(MapData, drumKit.KitName);
+            ArticulationMap dstArticMap = ArticulationMap.GetArticulationMap(_mapData, drumKit.KitName);
 
             Track dstTrack = new(dstMIDI);
             dstTrack.EventAdd(new MidiEvent(dstTrack) { AbsoluteTick = 0, Message = new SequenceTrackName(drumKit.KitName) });
@@ -256,9 +215,12 @@ public partial class ConvertMidiViewModel : ViewModelBase
             dstMIDI.AddTrack(dstTrack);
             dstMIDI.Organize();
 
-            dstMIDI.FilePath = Path.Combine(convertedFilePath, $"{drumKit.KitName}.mid");
+            dstMIDI.FilePath = batch.ResolveFile(convertedFilePath, drumKit.KitName, ".mid", checkFileSystem: true);
             SMFConverter.SaveMidiData(dstMIDI, filter: false);
+            generatedFiles.Add(dstMIDI.FilePath);
         }
+
+        SafeOutputPath.WriteMidiFormat0Manifest(baseDir, convertedFilePath, generatedFiles);
     }
 
     private void ConvertToFormat1(MidiData baseMIDI, ArticulationMap baseArticMap, List<MidiEvent> systemEvents, List<MidiEvent> channelEvents)
@@ -288,9 +250,9 @@ public partial class ConvertMidiViewModel : ViewModelBase
             dstMIDI.AddTrack(outTrack);
         }
 
-        foreach (var drumKit in SelectedKits.OrderBy(x => x.PluginDisplayOrder).ThenBy(x => x.KitDisplayOrder))
+        foreach (var drumKit in GetCheckedKits())
         {
-            ArticulationMap dstArticMap = ArticulationMap.GetArticulationMap(MapData, drumKit.KitName);
+            ArticulationMap dstArticMap = ArticulationMap.GetArticulationMap(_mapData, drumKit.KitName);
             Track dstTrack = new(dstMIDI);
             dstTrack.EventAdd(new MidiEvent(dstTrack) { AbsoluteTick = 0, Message = new SequenceTrackName(drumKit.KitName) });
 
@@ -300,7 +262,7 @@ public partial class ConvertMidiViewModel : ViewModelBase
 
         dstMIDI.Organize();
         string dir = Path.GetDirectoryName(baseMIDI.FilePath) ?? string.Empty;
-        dstMIDI.FilePath = Path.Combine(dir, $"{Path.GetFileNameWithoutExtension(baseMIDI.FilePath)} Converted.mid");
+        dstMIDI.FilePath = SafeOutputPath.ResolveFile(dir, $"{Path.GetFileNameWithoutExtension(baseMIDI.FilePath)} Converted", ".mid");
         SMFConverter.SaveMidiData(dstMIDI, filter: false);
     }
 
@@ -331,18 +293,10 @@ public partial class ConvertMidiViewModel : ViewModelBase
 
     protected static int GetPitch(ArticulationMap baseArticMap, ArticulationMap dstArticMap, byte basePitch)
     {
-        var baseItem = baseArticMap?.Items.FirstOrDefault(i =>
-        {
-            return !i.IsSub && i.Pitches.Contains(basePitch);
-        });
-
+        var baseItem = baseArticMap?.Items.FirstOrDefault(i => !i.IsSub && i.Pitches.Contains(basePitch));
         if (baseItem != null)
         {
-            var dstItem = dstArticMap?.Items.FirstOrDefault(i =>
-            {
-                return i.ID == baseItem.ID;
-            });
-
+            var dstItem = dstArticMap?.Items.FirstOrDefault(i => i.ID == baseItem.ID);
             if (dstItem != null)
             {
                 return dstItem.Pitch;
@@ -352,14 +306,17 @@ public partial class ConvertMidiViewModel : ViewModelBase
         return -1;
     }
 
+    private static string Text(string key, string fallback)
+        => LocalizationManager.Instance[$"QBDrumMap.Resources.{key}"] ?? fallback;
+
     protected override void Dispose(bool disposing)
     {
-        base.Dispose(disposing);
-
         if (disposing)
         {
-            MapData.Loaded -= OnMapDataLoaded;
-            MapData.Saved -= OnMapDataSaved;
+            _mapData.Loaded -= OnMapDataLoaded;
+            _mapData.Saved -= OnMapDataSaved;
         }
+
+        base.Dispose(disposing);
     }
 }

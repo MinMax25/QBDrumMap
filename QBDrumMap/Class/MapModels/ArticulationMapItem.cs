@@ -4,6 +4,8 @@ namespace QBDrumMap.Class.MapModels;
 
 public record ArticulationMapItem
 {
+    public MapData Owner { get; set; }
+
     public int ID { get; set; }
 
     public string Name { get; set; } = string.Empty;
@@ -20,7 +22,7 @@ public record ArticulationMapItem
 
     public int Pitch => Pitches.Any() ? Pitches[0] : -1;
 
-    public string Note => Pitch.NoteName();
+    public string Note => Pitch >= 0 ? Pitch.NoteName() : string.Empty;
 
     public string PitchesText => string.Join(", ", Pitches);
 }

@@ -1,32 +1,37 @@
 <!DOCTYPE html>
-
-<html lang="es">
-<head>
-<meta charset="utf-8"/>
-<title>Articulación</title>
-<link href="content.css" rel="stylesheet"/>
-</head>
-<body>
-<div class="container">
-<h1>Articulación</h1>
-<p>Establece el orden de clasificación al crear un mapa de percusión.</p>
-<div class="image-wrapper">
-<img height="400" src="image/page-articulation_pic_1.png" width="650"/>
-</div>
-<h2 id="order">Acerca del orden de visualización</h2>
-<h3>Si "Usar articulaciones" está marcado al exportar el mapa de batería</h3>
-<p>Los mapas de batería se agruparán según las siguientes reglas y los grupos se ordenarán en orden descendente de tono de articulación.</p>
-<ol>
-<li>Se especifica la articulación pero no se especifica el separador.</li>
-<li>No se especifica Articulación y Se especifica Separación.</li>
-<li>Se especifica Articulación y Se especifica Separación. Se especifica la articulación</li>
-<li>y No cargado.</li>
-<li>Se especifica Articulación y Duplicado.</li>
-<li>No se especifica la articulación y no se especifica el separador.</li>
-</ol>
-<p>Si hay un paso mínimo indefinido entre 2. y 3., se interpolará automáticamente un separador ("==========").</p>
-<h3>Si "Usar articulaciones" no está marcado al exportar el mapa de batería</h3>
-<p>El orden de la lista de tonos se aplicará tal cual.</p>
-</div>
-</body>
-</html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Articulaciones</title><link rel="stylesheet" href="../../../Resources/Document/Manual/content.css"></head>
+<body><main class="container">
+<h1>Articulaciones</h1>
+<p>Defina el orden usado al crear mapas de batería. Abra la página Articulaciones, seleccione una fila en Articulaciones (orden DrumMap) y use los botones de flecha para moverla al principio, arriba, abajo o al final. La lista reúne las articulaciones definidas en la página Partes; edite allí sus nombres y Complemento.</p>
+<figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/articulation-order.png" alt="Lista de articulaciones y botones de orden"><figcaption>Use los botones de flecha para organizar el orden de las articulaciones.</figcaption></figure>
+<h2 id="order">Orden de visualización</h2>
+<h3>Cuando Usar articulaciones al exportar está activado</h3>
+<p>Si el kit tiene alguna articulación válida asignada, los tonos con nombre se dividen en cuatro grupos.</p>
+<table>
+<thead><tr><th scope="col">Grupo</th><th scope="col">Articulación válida</th><th scope="col">Separador</th></tr></thead>
+<tbody>
+<tr><th scope="row">A</th><td>Sí</td><td>Sin asignar</td></tr>
+<tr><th scope="row">B</th><td>No</td><td>Sin asignar</td></tr>
+<tr><th scope="row">C</th><td>Sí</td><td>Asignado</td></tr>
+<tr><th scope="row">D</th><td>No</td><td>Asignado</td></tr>
+</tbody>
+</table>
+<table>
+<thead><tr><th scope="col">Grupo D</th><th scope="col">Orden de los grupos</th></tr></thead>
+<tbody>
+<tr><th scope="row">Cuando el grupo D tiene filas</th><td>A → B → fila separadora (si procede) → C → D</td></tr>
+<tr><th scope="row">Cuando el grupo D no tiene filas</th><td>A → fila separadora (si procede) → B → C</td></tr>
+</tbody>
+</table>
+<p>A y C siguen el orden del mapa de batería definido en la página Articulaciones. B y D siguen el orden guardado de la lista de tonos. En caso de empate se ordenan por número MIDI ascendente. En C y D, primero se agrupan las filas por tipo de separador en este orden: Separate, Not Loaded, Duplicate. Dentro de cada tipo se aplican las mismas reglas de ordenación. Las filas con el mismo orden de mapa conservan su orden en el kit.</p>
+<p>Si A o D contiene filas y B o C también contiene filas, se inserta una fila separadora llamada <code>==========</code>. Se usa el número MIDI más bajo entre 0 y 127 que no utilice ningún tono con nombre incluido en la exportación. Si no hay números libres, se omite la fila separadora.</p>
+<h3>Si la opción está desactivada o no hay asignaciones válidas</h3>
+<p>Si la opción está desactivada o el kit no tiene ninguna articulación válida asignada, se exportan los tonos con nombre en el orden guardado de la lista de tonos, sin insertar una fila separadora automática. Ordenar temporalmente por una columna no cambia el orden guardado.</p>
+<h3>Formatos de exportación</h3>
+<ul>
+<li><strong>Studio One</strong> — Escribe las filas en el orden indicado arriba.</li>
+<li><strong>Cubase</strong> — Un mapa simple usa el orden anterior y añade el resto de los números MIDI en orden numérico. Un mapa basado en otro kit usa el orden de ese kit y omite las filas que no tienen una nota correspondiente en el kit de destino, salvo la fila del número MIDI de entrada 0. Esto también se aplica a las filas separadoras automáticas.</li>
+<li><strong>REAPER</strong> — El script escribe los números MIDI sin duplicados y en orden inverso para ajustarse al criterio de ordenación de REAPER.</li>
+<li><strong>TSV, NoteMapper y CSV de QB Drummer</strong> — Estos formatos usan su propio orden y no insertan una fila separadora automática. TSV escribe todos los tonos en el orden guardado, NoteMapper usa las correspondencias entre articulaciones y el CSV de QB Drummer sigue el orden de los números de articulación.</li>
+</ul>
+</main></body></html>

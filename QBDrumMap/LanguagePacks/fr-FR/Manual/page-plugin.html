@@ -1,166 +1,37 @@
 <!DOCTYPE html>
-
-<html lang="fr">
-<head>
-<meta charset="utf-8"/>
-<title>Plug-in</title>
-<link href="content.css" rel="stylesheet"/>
-</head>
-<body>
-<div class="container">
-<h1>Plug-in</h1>
-<p>Modifie la Drum Map.</p>
-<h2 id="drummap">Modifier la mappe de batterie</h2>
-<p>Définir les informations sur le plug-in et le kit.</p>
-<div class="image-wrapper">
-<img src="image/page-plugin_pic_7_.png"/>
-</div>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Plugin et Kit</title><link rel="stylesheet" href="../../../Resources/Document/Manual/content.css"></head>
+<body><main class="container">
+<h1>Plugin et Kit</h1>
+<p>Éditez les drum maps sur la page Plugin.</p>
+<h2 id="drummap">Éditer une drum map</h2><ol><li>Sélectionnez un plugin dans la liste des Plugins, ou ajoutez-en un.</li><li>Sélectionnez un kit dans la liste des Kits, ou ajoutez-en un.</li><li>Configurez la map dans la liste des Hauteurs.</li></ol>
+<figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/plugin-kit-pitch.png" alt="Panneaux Plugin, Kit et Hauteurs"><figcaption>Sélectionnez un plugin et un kit pour éditer ses hauteurs.</figcaption></figure>
+<h3>Program Change</h3><p>Développez Program Change sous la liste des Hauteurs pour définir MSB, LSB et PG pour chaque kit. <strong>La sélection d'un kit envoie des messages de réinitialisation d'instrument (GM, GM2, GS ou XG selon le Type de plugin), de sélection de banque et de changement de programme au périphérique de sortie MIDI.</strong> Sachez que cela modifie l'état de l'équipement connecté.</p>
+<h2 id="pitchlist">Liste des hauteurs</h2><p>Configurez les informations de map définies par un instrument de batterie tel qu'un plugin VST.</p>
+<figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/pitch-sound-check.png" alt="Liste des hauteurs GM affichant noms, articulations et boutons haut-parleur"><figcaption>La liste des hauteurs relie les hauteurs MIDI aux noms et articulations.</figcaption></figure>
+<ul><li>Nom : Saisissez le nom de la hauteur. Un nom vide signifie que la hauteur n'est pas définie ; Articulation et Séparateur ne peuvent alors pas être définis.</li><li>Articulation : Utilisez le bouton de recherche pour ouvrir la fenêtre de sélection et choisir la technique. Si plusieurs hauteurs portent le même nom, il vous est demandé si vous souhaitez toutes les définir.</li><li>Séparateur : Choisissez la valeur appropriée dans la liste déroulante.</li></ul>
+<h3 id="filter">Filtre</h3><p>Filtrez par nom de hauteur (Filtre de nom) et nom d'articulation (Filtre d'articulation). Lorsque les deux sont définis, les deux conditions doivent correspondre. Un filtre d'articulation exclut les hauteurs sans articulation attribuée.</p>
+<figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/pitch-filter.png" alt="Filtre de nom affichant les hauteurs contenant Snare"><figcaption>Snare et *Snare* affichent tous deux les noms contenant Snare.</figcaption></figure>
+<p>La correspondance ignore la casse. Une saisie vide ou composée uniquement d'espaces désactive ce filtre. Cliquez sur × dans un champ pour l'effacer. Lorsqu'un filtre est actif, le déplacement des lignes et le menu contextuel sont indisponibles.</p>
+<ul><li><code>snare</code> ou <code>*snare*</code> correspond aux noms contenant snare.</li><li><code>*snare</code> correspond aux noms se terminant par snare.</li><li><code>snare*</code> correspond aux noms commençant par snare.</li><li><code>sn*re</code> correspond aux noms commençant par sn et se terminant par re. Chaque astérisque correspond à zéro ou plusieurs caractères.</li><li><code>*</code> correspond à n'importe quel nom. Dans le Filtre d'articulation, une articulation attribuée reste requise.</li></ul>
+<p>La fenêtre de sélection d'articulation utilise les mêmes règles de correspondance.</p>
+<h3>Tri</h3><p>Cliquez sur l'en-tête de colonne Hauteur, Note ou Nom pour trier la liste. Le premier clic trie par ordre croissant, le deuxième par ordre décroissant et le troisième rétablit l'ordre d'origine. Lorsque la liste est triée, le déplacement des lignes et le menu contextuel sont indisponibles.</p>
+<h2 id="soundcheck">Écoute</h2><p>Cliquez sur l'icône haut-parleur d'une ligne de la liste des hauteurs pour envoyer les messages note-on et note-off de cette ligne au périphérique de sortie MIDI.</p>
+<figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/sound-check-detail.png" alt="Boutons haut-parleur à côté de la hauteur MIDI et du nom"><figcaption>Utilisez le bouton haut-parleur d'une ligne pour écouter cette hauteur.</figcaption></figure>
+<h2 id="contextmenu">Menu contextuel</h2><p>Faites un clic droit sur la liste des hauteurs pour l'ouvrir.</p>
+<figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/pitch-context-menu.png" alt="Liste des hauteurs avec son menu contextuel ouvert"><figcaption>Faites un clic droit sur la liste des hauteurs pour accéder aux commandes de map.</figcaption></figure>
 <ul>
-<li class="sub-text">Sélectionnez un plug-in dans la liste des plug-ins. Ajoutez le plugin s'il n'est pas présent.</li>
-<li class="sub-text">Sélectionnez un kit dans la liste des kits. Si vous n'avez pas de kit, ajoutez-en un.</li>
-<li class="sub-text">Configurez la carte à l'aide de la liste des emplacements.</li>
+<li><strong>Afficher la map d'articulations</strong></li>
+<li><strong>Exporter au format Studio One / Exporter au format Cubase / Exporter texte (.tsv)</strong> : Exporte la drum map du kit sélectionné.</li>
+<li><strong>Importer une Drum Map</strong> : Charge un fichier <code>.pitchlist</code>, <code>.drm</code> ou <code>.tsv</code>.</li>
+<li><strong>Trier par hauteur</strong> : Trie les lignes par hauteur croissante.</li>
+<li><strong>Placer les hauteurs nommées en tête</strong> : Place d'abord les hauteurs nommées, puis les hauteurs vides.</li>
+<li><strong>Copier l'articulation</strong> : Choisissez le kit source dans la liste déroulante ci-dessous, puis exécutez la commande. Elle copie les articulations et séparateurs par numéro de hauteur. Les hauteurs sans nom dans la destination n'en reçoivent aucun.</li>
+<li><strong>Attribuer automatiquement l'articulation</strong> : Attribue des articulations aux hauteurs qui n’en ont pas à l’aide du dictionnaire des noms de parties, des réglages d'autres kits et de la similarité, puis affiche le bilan. Pour les plugins GM/GS/XG, les notes de percussion standard sont exclues. Les hauteurs nommées sans articulation déterminée reçoivent le séparateur Separate.</li>
+<li><strong>Effacer l'articulation et le séparateur</strong> : Efface les deux pour toutes les hauteurs du kit sans modifier les noms.</li>
 </ul>
-<h2 id="pitchlist">Liste de hauteurs</h2>
-<p>Définissez les informations de mappage de batterie définies dans VST (source sonore de batterie).</p>
-<div class="image-wrapper">
-<img src="image/page-plugin_pic_8.png"/>
-</div>
-<ul>
-<li class="sub-text">
-                Nom
-                <ul>
-<li class="sub-text">Saisissez le nom du pas. S'il est vide, la hauteur ne sera pas définie.</li>
-</ul>
-</li>
-<li class="sub-text">
-                Articulation
-                <ul>
-<li class="sub-text">Ouvrez l'écran de sélection d'articulation à partir du bouton de recherche et sélectionnez celle qui convient.</li>
-</ul>
-</li>
-<li class="sub-text">
-                Séparateur
-                <ul>
-<li class="sub-text">Sélectionnez celui approprié dans la liste déroulante. Filtre</li>
-</ul>
-</li>
-</ul>
-<h3 id="filter"></h3>
-<p>Filtrer par nom de hauteur et nom d'articulation.</p>
-<div class="image-wrapper">
-<img height="40%" src="image/page-plugin_pic_5.png" width="40%"/>
-</div>
-<p>Vous pouvez spécifier un caractère générique à l'aide d'un astérisque (*).</p>
-<ul>
-<li>Si non spécifié, correspondance exacte</li>
-<li>Si placé au début du mot-clé, correspond au suffixe</li>
-<li>Si placé à la fin du mot-clé, correspond au début</li>
-<li>Si placé avant ou après le mot-clé, correspond partiellement</li>
-</ul>
-<h3>Trier</h3>
-<ul>
-<li class="sub-text">Entrez chaque élément de la ligne de pitch applicable.</li>
-<li class="sub-text">
-                Vous pouvez modifier l'ordre de tri en cliquant sur l'en-tête de la colonne.
-                <ul>
-<li class="sub-text">Le premier clic le triera par ordre croissant, le deuxième le triera par ordre décroissant et le troisième le ramènera à l'état initial.</li>
-<li class="sub-text">Certaines fonctions d'édition sont limitées dans l'état trié. Si vous souhaitez le modifier, veuillez le remettre à son état initial.</li>
-</ul>
-</li>
-</ul>
-<h2 id="soundcheck">Sound Check</h2>
-<div class="image-wrapper">
-<img src="image/page-plugin_pic_6.png"/>
-</div>
-<p>Cliquer sur l'icône du haut-parleur dans chaque ligne de la liste de hauteurs enverra des messages d'activation/désactivation de note pour cette ligne au port MIDI.</p>
-<h2 id="contextmenu">Menu contextuel</h2>
-<p>Affiché par un clic droit sur la liste des pitchs.</p>
-<div class="contextmenu-wrapper">
-<div class="contextmenu-image">
-<img src="image/page-plugin_pic_2.png"/>
-</div>
-<ul class="contextmenu-list">
-<li class="sub-text">Affichage de la map d'articulation</li>
-<li class="sub-text">
-                    Exportation de la map de batterie
-                    <ul>
-<li class="sub-text">Studio One</li>
-<li class="sub-text">Cubase</li>
-<li class="sub-text">Texte .tsv</li>
-</ul>
-</li>
-<li class="sub-text">Importation de la map de batterie (.pitchlist, .drm, .tsv)</li>
-<li class="sub-text">
-                    Trier la liste des pitchs
-                    <ul>
-<li class="sub-text">Trier par pitch</li>
-<li class="sub-text">Avancer</li>
-</ul>
-</li>
-<li class="sub-text">Copier des articulations à partir d'autres cartes</li>
-<li class="sub-text">
-                    Attribution automatique des articulations
-                    <ul>
-<li class="sub-text">Définir automatiquement les articulations sur des hauteurs non définies en fonction des articulations des données de la carte (dictionnaire des noms de pièces, paramètres d'autres kits, correspondance de similarité). Pour les plug-ins</li>
-<li class="sub-text">GM/GS/XG, les notes standard pour les percussions ne sont pas soumises aux réglages automatiques. Le séparateur</li>
-<li class="sub-text">est réglé sur « Séparé » pour les emplacements qui ont un nom mais pas d'articulation.</li>
-</ul>
-</li>
-<li class="sub-text">
-                    Effacer les articulations et les séparateurs
-                    <ul>
-<li class="sub-text">Ramène les articulations et les séparateurs de tous les pitchs du kit à leur état non défini (les noms de pitch ne sont pas modifiés).</li>
-</ul>
-</li>
-</ul>
-</div>
-<h2 id="articulationmap">Carte d'articulation</h2>
-<p class="sub-text">Affiché lorsqu'il est appelé depuis le menu contextuel. Ici, vous pouvez voir quelles hauteurs sont attribuées à quelles articulations.</p>
-<div class="image-wrapper">
-<img alt="carte d'articulation" height="60%" src="image/page-plugin_pic_3.png" width="60%"/>
-</div>
-<p class="sub-text">Affiche la hauteur associée à l'articulation.</p>
-<p class="note">Les éléments cochés dans la colonne Sub sont des hauteurs automatiquement interpolées.</p>
-<h2 id="options">Options du plug-in</h2>
-<div class="image-wrapper">
-<img src="image/page-plugin_pic_9.png"/>
-</div>
-<ul>
-<li class="sub-text">
-                Vitesse de vérification du son
-                <ul>
-<li class="sub-text">Définit la valeur de vélocité de note émise lorsque le bouton de vérification du son est enfoncé. Entrée</li>
-</ul>
-</li>
-<li class="sub-text">
-                fixe Activer le MIDI
-                <ul>
-<li class="sub-text">en pas fixe.</li>
-</ul>
-</li>
-<li class="sub-text">
-                MIDI In Device
-                <ul>
-<li class="sub-text">Sélectionnez le port auquel le clavier MIDI est connecté. Si cela n’est pas obligatoire, veuillez sélectionner vide. Si disponible, « Connecté » s'affichera ; s'il n'est pas disponible, « Non connecté » s'affichera.</li>
-</ul>
-</li>
-<li class="sub-text">
-                MIDI In Fixed Pitch
-                <ul>
-<li class="sub-text">
-                        Spécifie la hauteur des messages d'activation/désactivation des notes du clavier MIDI à accepter.<br/>
-                        Si vous spécifiez cette valeur et activez "Entrée fixe",
-                        L'entrée du clavier MIDI est convertie en message d'activation/désactivation de note sélectionné dans la liste de hauteurs et en sortie.
-                    </li>
-</ul>
-</li>
-<li class="sub-text">
-                Périphérique de sortie MIDI
-                <ul>
-<li class="sub-text">Sélectionnez la destination de sortie du message MIDI. Si disponible, « Connecté » s'affichera ; s'il n'est pas disponible, « Non connecté » s'affichera.</li>
-</ul>
-</li>
-</ul>
-</div>
-</body>
-</html>
+<h2 id="articulationmap">Map d'articulations</h2><p>Ouvrez-la depuis le menu contextuel pour voir les hauteurs associées à chaque articulation. Une coche dans la colonne Compl. indique une hauteur interpolée automatiquement. Cliquez sur n'importe quel en-tête de colonne, sauf celui de la couleur, pour trier : le premier clic trie par ordre croissant, le deuxième par ordre décroissant et le troisième rétablit l'ordre d'origine.</p>
+<figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/articulation-map.png" alt="Fenêtre Map d'articulations pour le kit GM"><figcaption>La map affiche les hauteurs attribuées et interpolées.</figcaption></figure>
+<h2 id="options">Options du plugin</h2><p>Avant d'utiliser l'écoute, configurez le périphérique de sortie et le canal de l'instrument récepteur.</p>
+<figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/plugin-options.png" alt="Options du plugin avec contrôles d'écoute et de périphériques MIDI"><figcaption>Configurez l'écoute et les connexions MIDI dans Options du plugin.</figcaption></figure>
+<ul><li>Vélocité d'écoute : Vélocité note-on envoyée lors de l'écoute.</li><li>Fixer la hauteur d’entrée : Active la hauteur fixe d'entrée MIDI.</li><li>Type de plugin : Le type d'instrument.</li><li>Périphérique d'entrée MIDI : Le port de votre clavier MIDI ; laissez vide si inutile. L'état indique Connecté ou Non connecté.</li><li>Entrée MIDI à hauteur fixe : La hauteur de clavier acceptée. Lorsque Fixer la hauteur d’entrée est activé, cette entrée est convertie en note-on et note-off pour la hauteur sélectionnée dans la liste des hauteurs.</li><li>Périphérique de sortie MIDI : La destination des messages MIDI. L'état indique Connecté ou Non connecté.</li><li>Canal de sortie MIDI : Le canal utilisé pour la sortie MIDI.</li></ul>
+</main></body></html>

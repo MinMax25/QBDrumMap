@@ -1,11 +1,11 @@
 using System.ComponentModel;
 using System.Text.Json.Serialization;
-using libQB.ValueConverters;
+
 
 namespace QBDrumMap.Class.Enums;
 
 [JsonConverter(typeof(JsonStringEnumConverter<MIDIChannel>))]
-[TypeConverter(typeof(EnumDisplayTypeConverter))]
+
 public enum MIDIChannel
 {
     Channel1 = 1,

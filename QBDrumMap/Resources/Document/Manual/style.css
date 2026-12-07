@@ -1,0 +1,24 @@
+:root { color-scheme: light dark; --workspace:#f5f6f8; --surface:#fff; --sidebar:#edf0f4; --border:#dde2e9; --text:#252c37; --muted:#647285; --accent:#5055aa; --selected:#dfe2f2; }
+@media (prefers-color-scheme: dark) { :root { --workspace:#1b1e24; --surface:#292d33; --sidebar:#20242b; --border:#3b414b; --text:#e6e8ed; --muted:#afb7c3; --accent:#aaa7f0; --selected:#383956; } }
+* { box-sizing:border-box; }
+html, body { margin:0; height:100%; font-family:system-ui, 'Yu Gothic', sans-serif; color:var(--text); background:var(--workspace); }
+body { display:flex; flex-direction:column; }
+header { height:56px; flex:none; display:flex; align-items:center; gap:12px; padding:0 20px; background:var(--sidebar); border-bottom:1px solid var(--border); font-weight:600; }
+header img { width:32px; height:32px; object-fit:contain; }
+.main { flex:1; display:flex; min-height:0; position:relative; }
+.root { width:280px; flex:none; overflow:auto; padding:18px 14px 30px; background:var(--sidebar); border-right:1px solid var(--border); }
+.root.closed { display:none; }
+.root h1 { margin:0 8px 12px; font-size:13px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
+.root ul { list-style:none; padding:0; margin:0; }
+.root ul ul { padding-left:14px; }
+.root a { display:block; padding:6px 9px; color:var(--text); text-decoration:none; border-radius:5px; font-size:14px; }
+.root a:hover, .root a:focus-visible { background:var(--selected); }
+.root a[aria-current] { background:var(--selected); font-weight:600; }
+.contents { min-width:0; flex:1; display:flex; padding-top:42px; }
+iframe { border:0; width:100%; height:100%; background:var(--workspace); }
+#toggleSidebar { position:absolute; top:5px; left:285px; width:34px; height:32px; border:1px solid var(--border); border-radius:5px; background:var(--surface); color:var(--text); cursor:pointer; }
+.root.closed ~ #toggleSidebar { left:8px; }
+#toggleSidebar:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+footer { flex:none; padding:6px 20px; color:var(--muted); background:var(--sidebar); border-top:1px solid var(--border); }
+footer p { margin:0; }
+@media (max-width:650px) { .root { width:min(280px, 75vw); position:absolute; z-index:2; height:100%; box-shadow:4px 0 12px #0002; } #toggleSidebar { left:min(285px, calc(75vw + 5px)); z-index:3; } }

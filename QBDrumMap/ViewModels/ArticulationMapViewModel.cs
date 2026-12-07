@@ -1,11 +1,8 @@
-using System.ComponentModel;
-using System.Windows.Data;
+using Avalonia.Collections;
 using CommunityToolkit.Mvvm.ComponentModel;
-using libQB.Attributes;
-using libQB.WindowServices;
-using QBDrumMap.Class;
+using libQBAvalonia.Attributes;
+using libQBAvalonia.WindowServices;
 using QBDrumMap.Class.MapModels;
-using QBDrumMap.Class.Services;
 using QBDrumMap.Views;
 
 namespace QBDrumMap.ViewModels;
@@ -13,8 +10,10 @@ namespace QBDrumMap.ViewModels;
 [DIWindow<ArticulationMapView>]
 public partial class ArticulationMapViewModel : ViewModelBase, IParameterReceiver
 {
+    private readonly MapData _mapData;
+
     [ObservableProperty]
-    private ICollectionView _articulationMapView;
+    private DataGridCollectionView _articulationMapView;
 
     [ObservableProperty]
     private Plugin _plugin;
@@ -25,9 +24,9 @@ public partial class ArticulationMapViewModel : ViewModelBase, IParameterReceive
     [ObservableProperty]
     private ArticulationMapItem _selectedRow;
 
-    public ArticulationMapViewModel(IDIContainer diContainer)
-        : base(diContainer)
+    public ArticulationMapViewModel(MapData mapData)
     {
+        _mapData = mapData;
     }
 
     public void ReceiveParameter(object parameter)
@@ -38,16 +37,9 @@ public partial class ArticulationMapViewModel : ViewModelBase, IParameterReceive
         }
 
         Kit = kit;
+        Plugin = _mapData.Plugins.FirstOrDefault(p => p.Kits.Any(k => k.ID == Kit.ID));
 
-        Plugin = MapData.Plugins.FirstOrDefault(p =>
-        {
-            return p.Kits.Any(k =>
-            {
-                return k.ID == Kit.ID;
-            });
-        });
-
-        var articMap = ArticulationMap.GetArticulationMap(MapData, Kit.Name);
-        ArticulationMapView = CollectionViewSource.GetDefaultView(articMap.Items);
+        var articMap = ArticulationMap.GetArticulationMap(_mapData, Kit.Name);
+        ArticulationMapView = new DataGridCollectionView(articMap.Items);
     }
 }

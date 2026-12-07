@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 using CommunityToolkit.Mvvm.ComponentModel;
-using libQB.UndoRedo;
+using libQBAvalonia.UndoRedo;
 using QBDrumMap.Class.CustomValidations;
 
 namespace QBDrumMap.Class.MapModels;

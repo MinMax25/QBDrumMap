@@ -1,36 +1,16 @@
 <!DOCTYPE html>
-
-<html lang="zh-TW">
-<head>
-<meta charset="utf-8"/>
-<title>MIDI 轉換</title>
-<link href="content.css" rel="stylesheet"/>
-</head>
-<body>
-<div class="container">
-<h1>MIDI 轉換</h1>
-<p>轉換 MIDI 資料 (SMF)。</p>
-<div class="image-wrapper">
-<img height="400" src="image/page-convert_pic_1.png" width="650"/>
-</div>
-<h2 id="howtouse">如何使用</h2>
-<p>
-            選擇要轉換的基礎套件。使用<br/>
-            目標 Midi 檔案右側的按鈕匯入要轉換的檔案。<br/>
-            或者，您可以將 MIDI 檔案拖曳到頁面上來匯入它。 （版本1.0.1或更高版本）<br/>
-            從螢幕右側的套件清單中選擇轉換目標（可多重選擇），然後按轉換按鈕。
-        </p>
-<h2 id="specifications">轉換規格</h2>
-<p>轉換是根據鼓映射發音設定進行的。</p>
-<p>
-            未指定演奏法的音高將作為單獨的資料輸出，並在原始檔案名稱的開頭加上「#」。
-        </p>
-<p class="note">例如，如果轉換源是還包括GM映射打擊樂的數據，則鼓聲部和打擊樂聲部將被分離。</p>
-<p>轉換後的輸出檔案將會在與原始檔案相同的資料夾中建立。</p>
-<p class="note">如果輸出格式為Format0，將建立一個資料夾，其中包含原始文件名稱+_converted，並在其中建立一個文件，其中包含轉換後的鼓映射名稱。</p>
-<p class="note">如果輸出格式為 Format1，將使用原始文件名 + _converted 建立一個文件，並使用轉換後的鼓映射名稱在其中建立一個軌道。</p>
-<h3>關於輸出格式</h3>
-<p>如果您使用 Cubase，最好使用格式 0，因為您無法處理 MIDI 檔案中的單一軌道。</p>
-</div>
-</body>
-</html>
+<html lang="zh-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>轉換 MIDI</title><link rel="stylesheet" href="../../../Resources/Document/Manual/content.css"></head>
+<body><main class="container">
+<h1>轉換 MIDI</h1>
+<h2 id="howtouse">使用方式</h2><ol><li>在「基準套件」選擇來源套件。</li><li>使用「選擇 MIDI 檔案」旁的檔案按鈕選取 <code>.mid</code> 檔案，或將檔案拖放至頁面。</li><li>在「輸出格式」選擇 Format0 或 Format1，勾選一或多個目標套件，然後按「轉換」。</li></ol>
+<h3>目標套件</h3>
+<p>使用各套件旁的核取方塊將其納入。已勾選列會醒目顯示。一般列選取與核取方塊彼此獨立。匯出與轉換 MIDI 頁面各自保存獨立的勾選狀態。</p>
+<ul><li><strong>全選</strong>：勾選所有套件。</li><li><strong>全部取消</strong>：取消勾選所有套件。</li><li><strong>範圍選擇</strong>：至少勾選兩個套件後執行此命令，即可勾選清單順序中首尾兩個已勾選列之間的所有套件。範圍可跨群組，並包含已折疊群組中的套件。</li><li><strong>全部展開</strong>與<strong>全部折疊</strong>：展開或折疊所有群組。</li></ul>
+<p>將滑鼠移至工具列圖示上可檢視名稱，或在套件清單按右鍵使用相同命令。清單下方的<strong>列數</strong>顯示套件總數，<strong>已勾選</strong>顯示納入操作的數量。折疊群組會保留勾選狀態，已折疊群組中勾選的套件仍會處理。</p>
+<figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/midi-convert.png" alt="包含基準套件選擇器、格式選擇器與已勾選目標套件的轉換 MIDI 頁面"><figcaption>選擇來源套件、MIDI 檔案與輸出格式，再勾選目標套件。</figcaption></figure>
+<h2 id="specifications">轉換規格</h2><p>轉換採用來源與目標套件的奏法對應。未對應奏法的來源音符會以原音高獨立保留，例如可將未指派的打擊樂與已對應的鼓組音符分離。獨立輸出以 <code>#</code> 加上來源套件名稱命名，僅在包含音符開事件時建立。</p>
+<p>Format 0 會在來源檔案旁建立以來源名稱加上 <code> Converted</code> 命名的資料夾，為每個已勾選目標套件建立獨立的 <code>.mid</code> 檔案。若有未對應音符，會輸出至該資料夾的 <code>#&lt;來源套件&gt;.mid</code>。同時會於該資料夾直接寫入隱藏清單檔 <code>.qbdrummap-manifest</code>，用以追蹤產生的 <code>.mid</code> 檔名。</p>
+<ul><li><strong>安全清理與重新轉換時的拒絕機制</strong>：若目標資料夾已存在且非空，重新產生輸出前僅會刪除 <code>.qbdrummap-manifest</code> 所列的受管 <code>.mid</code> 檔案。若存在非 MIDI 檔案、子資料夾、重新剖析點（符號連結/聯結點）或未列於清單的 <code>.mid</code> 檔案，為保護使用者資料將回報錯誤並拒絕重新轉換，不刪除任何項目。</li><li><strong>舊版本建立的無清單資料夾</strong>：不含 <code>.qbdrummap-manifest</code> 的非空資料夾（如舊版本建立者）視為非受管資料夾，於重新轉換時予以拒絕。請將所需檔案移至他處並清空或移除資料夾後再轉換。</li><li><strong>手動取代同名檔案的限制</strong>：由於清單僅依檔名追蹤，若您手動將輸出資料夾中的 <code>.mid</code> 檔案取代為清單中同名的其他檔案，仍會被視為受管檔案並在下次重新轉換時覆寫或刪除。請將需保留的檔案備份或移至其他資料夾。</li><li><strong>不同 QBD 檔案共用相同輸出資料夾的注意事項</strong>：從不同 <code>.qbd</code> 專案對同一來源 MIDI 檔案（同一個 <code> Converted</code> 資料夾）執行 Format 0 轉換時，會刪除前一個專案產生的受管 <code>.mid</code> 檔案。請為不同專案使用各自的 MIDI 檔案或資料夾。</li></ul>
+<p>Format 1 會在來源旁寫入單一檔案，命名為來源名稱加上 <code> Converted.mid</code>，內含系統事件軌、各目標套件軌道，以及存在未對應音符時的獨立 <code>#&lt;來源套件&gt;</code> 軌道。既有輸出檔案可能會被覆寫，轉換前請確認目標位置。</p>
+<p>若您的 Cubase 工作流程需要各套件獨立的 MIDI 檔案，請選擇 Format 0 並分別匯入所需檔案。</p>
+</main></body></html>

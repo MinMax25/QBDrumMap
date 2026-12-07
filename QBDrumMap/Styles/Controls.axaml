@@ -1,0 +1,144 @@
+<Styles
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Styles.Resources>
+        <CornerRadius x:Key="PanelCornerRadius">8</CornerRadius>
+        <ControlTheme x:Key="VerticalListHeaderTheme" TargetType="ToggleButton" BasedOn="{StaticResource FluentExpanderToggleButtonRightTheme}">
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border x:Name="ToggleButtonBackground" CornerRadius="{TemplateBinding CornerRadius}" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+                        <Grid RowDefinitions="Auto,*">
+                            <Border x:Name="ExpandCollapseChevronBorder" Width="{DynamicResource ExpanderChevronButtonSize}" Height="{DynamicResource ExpanderChevronButtonSize}" Margin="8" VerticalAlignment="Top" CornerRadius="{DynamicResource ControlCornerRadius}" BorderBrush="{DynamicResource ExpanderChevronBorderBrush}" BorderThickness="{DynamicResource ExpanderChevronBorderThickness}" Background="{DynamicResource ExpanderChevronBackground}">
+                                <Path x:Name="ExpandCollapseChevron" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="50%,50%" Stretch="None" Stroke="{DynamicResource ExpanderChevronForeground}" StrokeThickness="1">
+                                    <Path.RenderTransform><RotateTransform /></Path.RenderTransform>
+                                </Path>
+                            </Border>
+                            <ContentPresenter x:Name="PART_ContentPresenter" Grid.Row="1" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" HorizontalContentAlignment="Center" VerticalContentAlignment="Top" Foreground="{TemplateBinding Foreground}" />
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </ControlTheme>
+    </Styles.Resources>
+
+    <Style Selector="Expander.VerticalList /template/ ToggleButton#ExpanderHeader">
+        <Setter Property="Theme" Value="{StaticResource VerticalListHeaderTheme}" />
+    </Style>
+
+    <Style Selector="Expander">
+        <Setter Property="CornerRadius" Value="{StaticResource PanelCornerRadius}" />
+    </Style>
+
+    <!-- Keep the normal header surface while Fluent dims the disabled text and chevron. -->
+    <Style Selector="Expander /template/ ToggleButton#ExpanderHeader:disabled /template/ Border#ToggleButtonBackground">
+        <Setter Property="Background" Value="{DynamicResource ExpanderHeaderBackground}" />
+    </Style>
+
+    <Style Selector="HeaderedContentControl.GroupBox">
+        <Setter Property="Margin" Value="4,4,4,12" />
+        <Setter Property="Padding" Value="12,4,12,12" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="{DynamicResource QBPanelBackground}" BorderBrush="{DynamicResource QBSubtleBorder}" BorderThickness="1" CornerRadius="{StaticResource PanelCornerRadius}">
+                    <DockPanel>
+                        <ContentPresenter DockPanel.Dock="Top" Margin="16,12,16,4" Content="{TemplateBinding Header}" FontSize="14" FontWeight="SemiBold" />
+                        <ContentPresenter Padding="{TemplateBinding Padding}" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+                    </DockPanel>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+
+    <!-- Button -->
+    <Style Selector="Button">
+        <Setter Property="CornerRadius" Value="5" />
+    </Style>
+    <Style Selector="Button.Action">
+        <Setter Property="Margin" Value="4" />
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.CommandPanel">
+        <Setter Property="Margin" Value="4,0,0,0" />
+        <Setter Property="Width" Value="32" />
+        <Setter Property="Height" Value="32" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+
+    <!-- DataGrid -->
+    <Style Selector="DataGrid.Standard">
+        <Setter Property="Margin" Value="4" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="{DynamicResource QBSubtleBorder}" />
+        <Setter Property="HeadersVisibility" Value="All" />
+        <Setter Property="AutoGenerateColumns" Value="False" />
+        <Setter Property="SelectionMode" Value="Single" />
+        <Setter Property="RowHeaderWidth" Value="24" />
+        <Setter Property="CanUserResizeColumns" Value="True" />
+        <Setter Property="CanUserSortColumns" Value="False" />
+        <Setter Property="GridLinesVisibility" Value="Horizontal" />
+    </Style>
+
+    <!-- Theme-aware group header surface -->
+    <Style Selector="DataGridRowGroupHeader">
+        <Setter Property="Background" Value="{DynamicResource QBGroupRowBackground}" />
+    </Style>
+
+    <!-- Checked-row highlight for Export / Convert MIDI DataGrids (suppresses standard selection highlight) -->
+    <Style Selector="DataGrid.CheckedHighlight DataGridRow">
+        <Setter Property="Tag" Value="{Binding IsChecked, FallbackValue=False}" />
+    </Style>
+    <Style Selector="DataGrid.CheckedHighlight DataGridRow[Tag=True]">
+        <Setter Property="Background" Value="{DynamicResource DataGridRowSelectedBackgroundBrush}" />
+    </Style>
+    <Style Selector="DataGrid.CheckedHighlight DataGridRow:selected /template/ Rectangle#BackgroundRectangle">
+        <Setter Property="Fill" Value="Transparent" />
+        <Setter Property="Opacity" Value="0" />
+    </Style>
+    <Style Selector="DataGrid.CheckedHighlight DataGridRow:selected:focus /template/ Rectangle#BackgroundRectangle">
+        <Setter Property="Fill" Value="Transparent" />
+        <Setter Property="Opacity" Value="0" />
+    </Style>
+    <Style Selector="DataGrid.CheckedHighlight DataGridRow:selected:pointerover /template/ Rectangle#BackgroundRectangle">
+        <Setter Property="Fill" Value="{DynamicResource DataGridRowHoveredBackgroundBrush}" />
+        <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="DataGrid.CheckedHighlight DataGridRow:selected:pointerover:focus /template/ Rectangle#BackgroundRectangle">
+        <Setter Property="Fill" Value="{DynamicResource DataGridRowHoveredBackgroundBrush}" />
+        <Setter Property="Opacity" Value="1" />
+    </Style>
+
+    <Style Selector="Button.Primary">
+        <Setter Property="BorderBrush" Value="{DynamicResource SystemAccentColor}" />
+        <Setter Property="BorderThickness" Value="2" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Border.Tile">
+        <Setter Property="Background" Value="{DynamicResource QBTileBackground}" />
+        <Setter Property="CornerRadius" Value="{StaticResource PanelCornerRadius}" />
+    </Style>
+    <!-- アイコン -->
+    <!-- PathIcon標準は図形の外接矩形へ拡大するため、24x24の設計枠を保って描画する -->
+    <Style Selector="PathIcon.QBIcon">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Viewbox>
+                    <Canvas Width="24" Height="24">
+                        <Path Data="{TemplateBinding Data}" Fill="{TemplateBinding Foreground}" />
+                    </Canvas>
+                </Viewbox>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="PathIcon.PageIcon">
+        <Setter Property="Width" Value="24" />
+        <Setter Property="Height" Value="24" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Margin" Value="8,2,0,0" />
+    </Style>
+
+</Styles>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Moving from earlier versions</title><link rel="stylesheet" href="../content.css"></head>
+<body><main class="container">
+<h1>Moving from earlier versions</h1>
+<p>How to move from the earlier WPF edition to the Avalonia edition 3.0.0. Migration was verified with data from <strong>WPF version 2.1.0</strong>. Compatibility with other versions has not been verified.</p>
+<h2 id="qbd">QBD files</h2>
+<p>QBD files saved by WPF 2.1.0 can be loaded and saved by 3.0.0. A file saved by 3.0.0 was also verified to load and save again in WPF 2.1.0. A file with LF line endings is rewritten with CRLF when saved.</p>
+<p><strong>Backup</strong>: Before opening your QBD files in 3.0.0, copy them to another folder. Use these copies if anything goes wrong.</p>
+<h2 id="settings">Moving settings</h2>
+<p>The settings file <code>Setting.toml</code> is stored in a new location. It is not moved automatically.</p>
+<table><tr><th>Version</th><th>Location</th></tr><tr><td>WPF 2.1.0</td><td>The folder containing the WPF executable</td></tr><tr><td>3.0.0</td><td><code>%APPDATA%\QBDrumMap\Setting.toml</code></td></tr></table>
+<p>You can open <code>%APPDATA%\QBDrumMap</code> by typing it in the File Explorer address bar.</p>
+<ol>
+<li><strong>Close both the old and the new application.</strong> A file copied while the new application is running is overwritten when it closes.</li>
+<li>Copy the old <code>Setting.toml</code> to a separate folder as a backup.</li>
+<li>If <code>%APPDATA%\QBDrumMap</code> already contains <code>Setting.toml</code>, back that up too under another name. Create the folder if it does not exist.</li>
+<li>If you used an additional language, place a language pack that supports 3.0.0 in <code>Languages/&lt;culture-code&gt;/</code> under the new application folder <strong>before starting</strong>. Without it, the language is replaced with English (en-US) and saved that way. Whether WPF language packs work unchanged has not been verified.</li>
+<li>Copy the old <code>Setting.toml</code> into <code>%APPDATA%\QBDrumMap</code>.</li>
+<li>Start the new application and check the items below.</li>
+</ol>
+<p>The Part Name Dictionary is stored in <code>Setting.toml</code>, so these steps carry it over. If the dictionary is empty, the default entries are added.</p>
+<h2 id="recovery">Check and recover</h2>
+<p>After starting, check the theme, Accent Color, Language, Startup Page, Cubase Install Path and Part Name Dictionary on the Setting page. Also confirm that your last file opens and, if needed, the initial export folders.</p>
+<p><strong>Accent Color</strong>: The same 23 color names as the WPF edition are supported. A value that is not in the list, an empty value or a missing value becomes Steel. Whether the colors look the same on screen as in the WPF edition has not been verified.</p>
+<p><strong>Recovery</strong>: Close both applications and put the backed-up <code>Setting.toml</code> files back. If the new application had no settings to back up, rename <code>%APPDATA%\QBDrumMap\Setting.toml</code> and the next start uses the defaults.</p>
+<p>If the settings file is invalid, the application starts with all default settings, saves the original file as a <code>.bak</code> file in the same folder and shows a notice.</p>
+<p><strong>MIDI device settings</strong>: Open Plugin Options on the Plugin page and check that the devices you use are selected and shown as Connected. The MIDI input device and MIDI input fixed pitch are stored in <code>Setting.toml</code>; the MIDI output device and output channel are stored per plugin in the QBD file. If a device is not selected or shows Not Connected, select it again, and save the QBD file after changing the output. The bundled sample <code>DrumMap.qbd</code> has no MIDI output device set.</p>
+<h2 id="limits">What does not carry over</h2>
+<ul><li>The <code>Setting.json</code> of versions 1.x cannot be read by 3.0.0. Configure the Setting page again, including the Part Name Dictionary.</li><li>Behavior with actual MIDI hardware and DAWs after migration has not been verified. Check it in your environment before relying on it for real work.</li></ul>
+</main></body></html>

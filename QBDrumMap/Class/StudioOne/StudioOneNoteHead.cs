@@ -1,12 +1,12 @@
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
-using libQB.ValueConverters;
+
 
 namespace QBDrumMap.Class.StudioOne;
 
 [JsonConverter(typeof(JsonStringEnumConverter<StudioOneNoteHead>))]
-[TypeConverter(typeof(EnumDisplayTypeConverter))]
+
 public enum StudioOneNoteHead
 {
     [Display(Name = "")]

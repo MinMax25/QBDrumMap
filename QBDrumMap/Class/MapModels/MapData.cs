@@ -7,7 +7,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.Unicode;
 using CommunityToolkit.Mvvm.ComponentModel;
-using libQB.Attributes;
+using libQBAvalonia.Attributes;
 
 namespace QBDrumMap.Class.MapModels;
 
@@ -20,7 +20,15 @@ public partial class MapData : ObservableObject
 
     public EventHandler<PropertyChangedEventArgs> EditStateChanged;
 
-    private bool isDirty;
+    private static readonly JsonSerializerOptions SaveJsonOptions = new()
+    {
+        IgnoreReadOnlyFields = true,
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingDefault,
+        Encoder = JavaScriptEncoder.Create(UnicodeRanges.All),
+        WriteIndented = true
+    };
+
+    private string _savedStateJson;
 
     private int lastPluginID;
     private int lastKitID;
@@ -33,7 +41,7 @@ public partial class MapData : ObservableObject
     [JsonIgnore]
     public Exception NotifyError { get; private set; }
 
-    private List<ViewModelBase> EditingList = new();
+    private List<object> EditingList = new();
 
     [ObservableProperty]
     private string appName;
@@ -72,12 +80,22 @@ public partial class MapData : ObservableObject
     }
 
     public MapData()
+        : this(true)
+    {
+    }
+
+    private MapData(bool initializeBaseline)
     {
         AppName = typeof(App).Assembly.GetName().Name;
         ModelVersion = "1.0.0";
 
         HookCollection(Plugins);
         HookCollection(Parts);
+
+        if (initializeBaseline)
+        {
+            _savedStateJson = CreateSaveJson();
+        }
     }
 
     partial void OnPluginsChanged(ObservableCollection<Plugin> value)
@@ -88,19 +106,6 @@ public partial class MapData : ObservableObject
     partial void OnPartsChanged(ObservableCollection<Part> value)
     {
         HookCollection(value);
-    }
-
-    public void RunWithoutDirtyChange(Action action)
-    {
-        bool dirty = isDirty;
-        try
-        {
-            action();
-        }
-        finally
-        {
-            isDirty = dirty;
-        }
     }
 
     private void HookCollection<T>(ObservableCollection<T> collection)
@@ -136,6 +141,11 @@ public partial class MapData : ObservableObject
 
     private void HookModel(object model, bool attach)
     {
+        if (model is ModelBase item)
+        {
+            item.Owner = attach ? this : null;
+        }
+
         if (model is INotifyPropertyChanged notify)
         {
             notify.PropertyChanged -= OnModelPropertyChanged;
@@ -188,17 +198,10 @@ public partial class MapData : ObservableObject
                 HookModel(item, true);
             }
         }
-
-        isDirty = true;
     }
 
     private void OnModelPropertyChanged(object sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(ObservableValidator.HasErrors))
-        {
-            return;
-        }
-
         switch (sender)
         {
             case Plugin plugin when e.PropertyName == nameof(Plugin.Kits):
@@ -211,11 +214,9 @@ public partial class MapData : ObservableObject
                 HookChildren(part.Articulations, true);
                 break;
         }
-
-        isDirty = true;
     }
 
-    public void SetEditState(ViewModelBase sender, bool isEditing)
+    public void SetEditState(object sender, bool isEditing)
     {
         bool stateChanged = false;
 
@@ -277,7 +278,7 @@ public partial class MapData : ObservableObject
 
         ResetIssuedIDs();
 
-        isDirty = false;
+        _savedStateJson = CreateSaveJson();
         NotifyError = null;
         RaiseSafely(Loaded, new DrumMapIOEventArgs(true));
     }
@@ -384,6 +385,20 @@ public partial class MapData : ObservableObject
                 model.ResetValidation();
             }
 
+            // 既存ドキュメントを置換する前に、新データの基準JSON生成が成功することを確認する
+            var staged = new MapData(false);
+            foreach (var plugin in newPlugins)
+            {
+                staged.Plugins.Add(plugin);
+            }
+            foreach (var part in newParts)
+            {
+                staged.Parts.Add(part);
+            }
+            var loadedStateJson = staged.CreateSaveJson();
+            staged.Plugins.Clear();
+            staged.Parts.Clear();
+
             Plugins.Clear();
             Parts.Clear();
 
@@ -398,7 +413,7 @@ public partial class MapData : ObservableObject
             }
 
             ResetIssuedIDs();
-            isDirty = false;
+            _savedStateJson = loadedStateJson;
             LastError = null;
             NotifyError = null;
 
@@ -416,22 +431,11 @@ public partial class MapData : ObservableObject
     public async Task<bool> SaveAsync(string path)
     {
         string tempPath = null;
-        MapData snapshot;
+        string jsonString;
 
         try
         {
-            snapshot = Clone();
-            FixID(snapshot);
-
-            var options = new JsonSerializerOptions
-            {
-                IgnoreReadOnlyFields = true,
-                DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingDefault,
-                Encoder = JavaScriptEncoder.Create(UnicodeRanges.All),
-                WriteIndented = true
-            };
-
-            var jsonString = JsonSerializer.Serialize(snapshot, options);
+            jsonString = CreateSaveJson();
 
             var fullPath = Path.GetFullPath(path);
             tempPath = Path.Combine(Path.GetDirectoryName(fullPath), $".{Path.GetFileName(fullPath)}.{Guid.NewGuid():N}.tmp");
@@ -455,7 +459,7 @@ public partial class MapData : ObservableObject
             return false;
         }
 
-        isDirty = false;
+        _savedStateJson = jsonString;
         LastError = null;
 
         NotifyError = null;
@@ -500,7 +504,7 @@ public partial class MapData : ObservableObject
 
     public MapData Clone()
     {
-        var clone = new MapData();
+        var clone = new MapData(false);
 
         foreach (var plugin in Plugins.OrderBy(x => x.DisplayOrder))
         {
@@ -583,9 +587,25 @@ public partial class MapData : ObservableObject
         return clone;
     }
 
+    private string CreateSaveJson()
+    {
+        var snapshot = Clone();
+        FixID(snapshot);
+        return JsonSerializer.Serialize(snapshot, SaveJsonOptions);
+    }
+
     public bool IsModified()
     {
-        return isDirty;
+        try
+        {
+            var currentJson = CreateSaveJson();
+            return !string.Equals(currentJson, _savedStateJson, StringComparison.Ordinal);
+        }
+        catch (Exception ex)
+        {
+            LastError = ex;
+            throw;
+        }
     }
 
     public bool HasError()

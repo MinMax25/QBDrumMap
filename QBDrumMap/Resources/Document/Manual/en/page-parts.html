@@ -1,46 +1,10 @@
 <!DOCTYPE html>
-
-<html lang="en">
-<head>
-<meta charset="utf-8"/>
-<title>Parts</title>
-<link href="content.css" rel="stylesheet"/>
-</head>
-<body>
-<div class="container">
-<h1>Parts</h1>
-<p>Edit drum parts and articulations.</p>
-<h2 id="parts">Edit drum parts</h2>
-<div class="image-wrapper">
-<img height="40%" src="image/page-parts_pic_2.png" width="40%"/>
-</div>
-<ul>
-<li class="sub-text">Select a part from the parts list. If the part does not exist, add the part.</li>
-<li class="sub-text">Make settings in the articulation list.</li>
-</ul>
-<h2 id="articulationlist">Articulation List Register the articulations used in the</h2>
-<div class="image-wrapper">
-<img height="40%" src="image/page-parts_pic_3.png" width="40%"/>
-</div>
-<p>part.</p>
-<ul>
-<li class="sub-text">Name
-                <ul>
-<li class="sub-text">Enter the articulation name.</li>
-</ul>
-</li>
-<li class="sub-text">Alternative Articulation
-                <ul>
-<li class="sub-text">Use this specified articulation if no articulation is used in the drum map.</li>
-</ul>
-</li>
-</ul>
-<h2 id="score">Score Configure the score display settings for the</h2>
-<p class="sub-text">part. Click the header section of the score to open/close it. If you do not need the drum score function, you can leave the default values ​​as is.</p>
-<div class="image-wrapper">
-<img height="60%" src="image/page-parts_pic_1.png" width="60%"/>
-</div>
-<p class="note">To set the Cubase score, you need to set the Cubase installation destination on the settings screen.</p>
-</div>
-</body>
-</html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Parts and Score</title><link rel="stylesheet" href="../content.css"></head>
+<body><main class="container">
+<h1>Parts and Score</h1>
+<h2 id="parts">Edit parts</h2><ol><li>Open Parts and select a part, or add one with + and enter its name.</li><li>In its Articulations list, add the articulations used by that part and enter their names.</li><li>Use the arrows to arrange the rows. Select a row and use delete to remove it.</li></ol>
+<figure class="image-wrapper"><img src="image/parts-articulations.png" alt="Parts list with Snare selected and its articulations shown"><figcaption>Select a part to edit its articulations.</figcaption></figure>
+<h2 id="articulationlist">Articulations and Complement</h2><p>For an articulation, use the search button in the Complement column to choose an alternative articulation. This helps fill a missing pitch when building an articulation map. The clear button removes that choice. Assign pitches to articulations on the Plugin page. The selection window uses the <a href="page-plugin.html#filter">same filtering rules as the pitch list</a>. Click × in the filter field to show all choices again.</p><h2 id="score">Score</h2><p>Expand Score for the selected part. Set Score Pitch, Color, Note Head and Technique as needed; the adjacent clear buttons reset individual choices. The score preview reflects the selected score settings. If score display is not needed, the defaults can be left unchanged.</p>
+<figure class="image-wrapper"><img src="image/score-cubase.png" alt="Expanded Score panel showing score and Cubase settings for Snare"><figcaption>The expanded Score panel includes Cubase-specific settings.</figcaption></figure>
+<h2 id="cubase">Cubase score settings</h2><p>In the Cubase section choose Instrument Entity ID, Voice, Note Head Set and Technique Entity ID as needed. Set the Cubase installation path in Settings to use the available Cubase score data. The clear buttons remove individual choices.</p><p class="note">The Cubase score display settings support Cubase 14 and later, where the score function switched to the Dorico engine. They have no effect in Cubase 13 and earlier. This condition applies only to the score display settings and does not limit which Cubase versions you can use otherwise.</p>
+</main></body></html>

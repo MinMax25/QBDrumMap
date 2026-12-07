@@ -1,0 +1,241 @@
+<UserControl
+    x:Class="QBDrumMap.Views.Controls.KitPitchesPanel"
+    x:Name="root"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:status="using:libQBAvalonia.Controls"
+    xmlns:loc="using:libQBAvalonia.Localization"
+    xmlns:bh="using:Avalonia.Xaml.Interactivity"
+    xmlns:behaviors="using:libQBAvalonia.Behaviors"
+    xmlns:bhlocal="using:QBDrumMap.Behaviors"
+    xmlns:controls="using:QBDrumMap.Views.Controls">
+    <HeaderedContentControl Classes="GroupBox" Header="{loc:Loc Key=QBDrumMap.Resources.Label_Pitch}" Margin="4">
+        <Grid RowDefinitions="32,Auto,*,Auto">
+            <StackPanel Grid.Row="0" Orientation="Horizontal">
+                <TextBlock
+                    Margin="12,0,0,0"
+                    VerticalAlignment="Center"
+                    FontSize="{StaticResource LargeFontSize}"
+                    Text="{Binding Kit?.Name}" />
+            </StackPanel>
+
+            <Grid Grid.Row="1" RowDefinitions="Auto,Auto" ColumnDefinitions="*,*" IsEnabled="{Binding IsEditing, Converter={StaticResource InverseBool}}">
+                <StackPanel Grid.Row="0" Grid.ColumnSpan="2" Orientation="Horizontal" IsEnabled="{Binding IsCommandEnabled}">
+                    <Button
+                        Classes="CommandPanel"
+                        Command="{Binding MoveTopCommand}"
+                        ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.ButtonMoveTop}">
+                        <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapMoveTopIcon}" Width="18" Height="18" />
+                    </Button>
+                    <Button
+                        Classes="CommandPanel"
+                        Command="{Binding MoveUpCommand}"
+                        ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.ButtonMoveUp}">
+                        <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapMoveUpIcon}" Width="18" Height="18" />
+                    </Button>
+                    <Button
+                        Classes="CommandPanel"
+                        Command="{Binding MoveDownCommand}"
+                        ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.ButtonMoveDown}">
+                        <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapMoveDownIcon}" Width="18" Height="18" />
+                    </Button>
+                    <Button
+                        Classes="CommandPanel"
+                        Command="{Binding MoveBottomCommand}"
+                        ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.ButtonMoveBottom}">
+                        <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapMoveBottomIcon}" Width="18" Height="18" />
+                    </Button>
+                </StackPanel>
+                <TextBox
+                    Grid.Row="1" Grid.Column="0"
+                Margin="4,4,0,0"
+                    MaxLength="128"
+                    Classes="qb-clear-text"
+                    PlaceholderText="{loc:Loc Key=QBDrumMap.Resources.Label_NameFilter}"
+                    Text="{Binding FilterName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBox
+                    Grid.Row="1" Grid.Column="1"
+                Margin="4,4,0,0"
+                    MaxLength="128"
+                    Classes="qb-clear-text"
+                    PlaceholderText="{loc:Loc Key=QBDrumMap.Resources.Label_ArticulationFilter}"
+                    Text="{Binding FilterArticulation, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+            </Grid>
+
+            <Grid Grid.Row="2" RowDefinitions="*,Auto">
+                <DataGrid x:Name="countedGrid"
+                    Classes="Standard"
+                    SelectionMode="Extended"
+                    ItemsSource="{Binding PitchesView}"
+                    CanUserSortColumns="True">
+                    <bh:Interaction.Behaviors>
+                        <bhlocal:PluginDataGridBehavior
+                            IsEditing="{Binding IsEditing}"
+                            IsSorted="{Binding IsSorted}"
+                            SelectedRows="{Binding SelectedPitches}"
+                            SelectedRow="{Binding SelectedPitch}"
+                            DeleteCommand="{Binding ClearSelectedPitchesCommand}" />
+                        <behaviors:ContextMenuBehavior
+                            IsContextMenuEnabled="{Binding IsCommandEnabled}" />
+                    </bh:Interaction.Behaviors>
+                    <DataGrid.ContextMenu>
+                        <ContextMenu IsEnabled="{Binding IsCommandEnabled}">
+                            <MenuItem
+                                Header="{loc:Loc Key=QBDrumMap.Resources.ContextKitPitchesShowArticulationMap}"
+                                Command="{Binding ShowArticulationMapCommand}" />
+                            <Separator />
+                            <MenuItem
+                                Header="{loc:Loc Key=QBDrumMap.Resources.ContextKitPitchesExportStudioOne}"
+                                Command="{Binding ExportStudioOneCommand}" />
+                            <MenuItem
+                                Header="{loc:Loc Key=QBDrumMap.Resources.ContextKitPitchesExportCubase}"
+                                Command="{Binding ExportCubaseCommand}" />
+                            <MenuItem
+                                Header="{loc:Loc Key=QBDrumMap.Resources.ContextKitPitchesExportText}"
+                                Command="{Binding ExportTextCommand}" />
+                            <Separator />
+                            <MenuItem
+                                Header="{loc:Loc Key=QBDrumMap.Resources.ContextKitPitchesImportDrmMap}"
+                                Command="{Binding ImportCommand}" />
+                            <Separator />
+                            <MenuItem
+                                Header="{loc:Loc Key=QBDrumMap.Resources.ContextKitPitchesResetOrdeByPitch}"
+                                Command="{Binding ResetOrdrByPitchCommand}" />
+                            <MenuItem
+                                Header="{loc:Loc Key=QBDrumMap.Resources.ContextKitPitchesCompressForward}"
+                                Command="{Binding CompressForwardCommand}" />
+                            <Separator />
+                            <MenuItem
+                                Header="{loc:Loc Key=QBDrumMap.Resources.ContextKitPitchesCopyArticulation}"
+                                Command="{Binding CopyArticulationCommand}" />
+                            <ComboBox
+                                MinWidth="160"
+                                SelectedItem="{Binding ArticulationSource, Mode=TwoWay}"
+                                ItemsSource="{Binding BaseOnComboSource}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Name}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <Separator />
+                            <MenuItem
+                                Header="{loc:Loc Key=QBDrumMap.Resources.ContextKitPitchesAutoAssignArticulation}"
+                                Command="{Binding AutoAssignArticulationCommand}" />
+                            <Separator />
+                            <MenuItem
+                                Header="{loc:Loc Key=QBDrumMap.Resources.ContextKitPitchesClearArticulationAndSeparator}"
+                                Command="{Binding ClearArticulationAndSeparatorCommand}" />
+                        </ContextMenu>
+                    </DataGrid.ContextMenu>
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Width="34">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <controls:ButtonSound
+                                        CommandParameter="{Binding}"
+                                        NoteOnCommand="{Binding #root.DataContext.SendNoteOnCommand}"
+                                        NoteOffCommand="{Binding #root.DataContext.SendNoteOffCommand}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn
+                            Width="60"
+                            Header="{loc:Loc Key=QBDrumMap.Resources.Label_Pitch}"
+                            Binding="{Binding Pitch}"
+                            IsReadOnly="True" />
+                        <DataGridTextColumn
+                            Width="60"
+                            Header="{loc:Loc Key=QBDrumMap.Resources.Label_Note}"
+                            Binding="{Binding Note}"
+                            IsReadOnly="True" />
+                        <DataGridTextColumn
+                            Width="190"
+                            Header="{loc:Loc Key=QBDrumMap.Resources.Label_Name}"
+                            Binding="{Binding Name, Mode=TwoWay, UpdateSourceTrigger=LostFocus, Converter={StaticResource TrimConverter}}" />
+                        <DataGridTemplateColumn
+                            Header="{loc:Loc Key=QBDrumMap.Resources.Label_Articulation}"
+                            Width="180">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <controls:ButtonArticulation
+                                        IsEnabled="{Binding IsEmpty, Converter={StaticResource InverseBool}}"
+                                        ButtonCommand="{Binding #root.DataContext.SearchArticulationCommand}"
+                                        ClearCommand="{Binding #root.DataContext.ClearArticulationCommand}"
+                                        CommandParameter="{Binding}">
+                                        <controls:ButtonArticulation.LabelText>
+                                            <MultiBinding Converter="{StaticResource GetArticulationNameConverter}">
+                                                <Binding Path="ArticulationID" />
+                                                <Binding />
+                                            </MultiBinding>
+                                        </controls:ButtonArticulation.LabelText>
+                                    </controls:ButtonArticulation>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn
+                            Width="120"
+                            Header="{loc:Loc Key=QBDrumMap.Resources.Label_Separator}">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <ComboBox
+                                        HorizontalAlignment="Stretch"
+                                        Margin="2"
+                                        IsEnabled="{Binding IsEmpty, Converter={StaticResource InverseBool}}"
+                                        SelectedItem="{Binding Separator, Mode=TwoWay}"
+                                        ItemsSource="{Binding #root.DataContext.SeparatorChoices}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+                <status:DataGridStatusBar Grid.Row="1" Grid="{Binding #countedGrid}"
+                                          RowsLabel="{loc:Loc Key=QBDrumMap.Resources.DataGridRows}"
+                                          SelectedLabel="{loc:Loc Key=QBDrumMap.Resources.DataGridSelected}" />
+            </Grid>
+
+            <Expander
+                Grid.Row="3"
+                Margin="4"
+                HorizontalAlignment="Stretch"
+                IsExpanded="{Binding IsExtendedProgramChange, Mode=TwoWay}">
+                <Expander.Header>
+                    <TextBlock Text="Program Change" />
+                </Expander.Header>
+                <StackPanel Orientation="Horizontal" Margin="2">
+                    <StackPanel Orientation="Horizontal" Margin="2">
+                        <Label VerticalContentAlignment="Center" Content="MSB" />
+                        <ComboBox
+                            Width="75"
+                            Margin="4,0,0,0"
+                            SelectedItem="{Binding Kit?.BankSelectMSB, Mode=TwoWay}"
+                            ItemsSource="{Binding ControlValues}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="8,2,2,2">
+                        <Label VerticalContentAlignment="Center" Content="LSB" />
+                        <ComboBox
+                            Width="75"
+                            Margin="4,0,0,0"
+                            SelectedItem="{Binding Kit?.BankSelectLSB, Mode=TwoWay}"
+                            ItemsSource="{Binding ControlValues}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="8,2,2,2">
+                        <Label VerticalContentAlignment="Center" Content="PG" />
+                        <ComboBox
+                            Width="95"
+                            Margin="4,0,0,0"
+                            SelectedValue="{Binding Kit?.ProgramNumber, Mode=TwoWay}"
+                            SelectedValueBinding="{Binding Key}"
+                            ItemsSource="{Binding ProgramNumbers}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Value}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </StackPanel>
+                </StackPanel>
+            </Expander>
+        </Grid>
+    </HeaderedContentControl>
+</UserControl>

@@ -1,0 +1,83 @@
+<Window
+    x:Class="QBDrumMap.Views.ArticulationMapView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:status="using:libQBAvalonia.Controls"
+    xmlns:loc="using:libQBAvalonia.Localization"
+    xmlns:bh="using:Avalonia.Xaml.Interactivity"
+    xmlns:bhqb="using:libQBAvalonia.Behaviors"
+    Title="{loc:Loc Key=QBDrumMap.Resources.Title_ArticulationMap}"
+    Icon="/Resources/QB.ico"
+    WindowStartupLocation="CenterOwner"
+    ShowInTaskbar="False"
+    KeyDown="OnKeyDown"
+    Width="1200"
+    Height="780"
+    Background="{DynamicResource QBWorkspaceBackground}">
+    <Grid Margin="16" RowDefinitions="Auto,*">
+        <StackPanel Grid.Row="0" Margin="0,0,0,8">
+            <DockPanel Margin="2">
+                <Label Width="80" FontSize="20" Content="{loc:Loc Key=QBDrumMap.Resources.Label_Plugin}" />
+                <TextBlock FontSize="20" VerticalAlignment="Center" Text="{Binding Plugin.Name}" />
+            </DockPanel>
+            <DockPanel Margin="2">
+                <Label Width="80" FontSize="20" Content="{loc:Loc Key=QBDrumMap.Resources.Label_Kit}" />
+                <TextBlock FontSize="20" VerticalAlignment="Center" Text="{Binding Kit.Name}" />
+            </DockPanel>
+        </StackPanel>
+        <Grid Grid.Row="1" RowDefinitions="*,Auto">
+            <DataGrid x:Name="countedGrid"
+                Classes="Standard"
+                ItemsSource="{Binding ArticulationMapView}"
+                CanUserSortColumns="True"
+                IsReadOnly="True">
+                <bh:Interaction.Behaviors>
+                    <bhqb:DataGridExtendBehavior SelectedRow="{Binding SelectedRow}" />
+                </bh:Interaction.Behaviors>
+                <DataGrid.Columns>
+                    <DataGridTemplateColumn Header="" Width="40">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Border
+                                    Margin="2"
+                                    Height="10"
+                                    Width="30"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Background="{Binding Converter={StaticResource GetPartColorConverter}}" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn
+                        Width="160"
+                        Header="{loc:Loc Key=QBDrumMap.Resources.Label_Part}"
+                        Binding="{Binding Converter={StaticResource GetPartNameConverter}}"
+                        SortMemberPath="ID" />
+                    <DataGridTextColumn
+                        Width="240"
+                        Header="{loc:Loc Key=QBDrumMap.Resources.Label_Articulation}"
+                        Binding="{Binding Name}" />
+                    <DataGridCheckBoxColumn
+                        Width="50"
+                        Header="{loc:Loc Key=QBDrumMap.Resources.Label_Sub}"
+                        Binding="{Binding IsSub}" />
+                    <DataGridTextColumn
+                        Width="60"
+                        Header="{loc:Loc Key=QBDrumMap.Resources.Label_Pitch}"
+                        Binding="{Binding Pitch}" />
+                    <DataGridTextColumn
+                        Width="60"
+                        Header="{loc:Loc Key=QBDrumMap.Resources.Label_Note}"
+                        Binding="{Binding Note}" />
+                    <DataGridTextColumn
+                        Width="*"
+                        Header="{loc:Loc Key=QBDrumMap.Resources.Label_Pitches}"
+                        Binding="{Binding PitchesText}" />
+                </DataGrid.Columns>
+            </DataGrid>
+            <status:DataGridStatusBar Grid.Row="1" Grid="{Binding #countedGrid}"
+                                      RowsLabel="{loc:Loc Key=QBDrumMap.Resources.DataGridRows}"
+                                      SelectedLabel="{loc:Loc Key=QBDrumMap.Resources.DataGridSelected}" />
+        </Grid>
+    </Grid>
+</Window>

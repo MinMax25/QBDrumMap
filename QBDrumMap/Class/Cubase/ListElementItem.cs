@@ -65,7 +65,7 @@ public abstract class ListElementItem
         return element;
     }
 
-    private string GetTypeName(Type type)
+    private static string GetTypeName(Type type)
     {
         if (type == typeof(int))
         {

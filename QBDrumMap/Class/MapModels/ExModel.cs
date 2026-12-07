@@ -1,45 +1,43 @@
 using System.Collections.ObjectModel;
-using System.ComponentModel;
 using System.Linq.Expressions;
-using System.Windows.Data;
 
 namespace QBDrumMap.Class.MapModels;
 
 public static class ExModel
 {
-    private static readonly PropertyChangedEventArgs EmptyEventArgs = new PropertyChangedEventArgs(string.Empty);
+    public const int NAME_MAX_LENGTH = 64;
 
-    public static int NAME_MAX_LENGTH = 64;
-
-    public static void AddItem<T>(this ObservableCollection<T> source, T value, Expression<Func<T, dynamic>> f)
+    public static void AddItem<T>(this ObservableCollection<T> source, T value, Expression<Func<T, dynamic>> f, Action refreshView = null)
         where T : IHasDisplayOrder
     {
-        source.SuppressNotifications();
-
         f.SetValue(value, int.MaxValue);
 
         source.Add(value);
 
         int count = 1;
-
         foreach (var item in source.OrderBy(f.Compile()).ToArray())
         {
             f.SetValue(item, count++);
         }
 
-        source.SortRefresh(f);
-
-        source.ResumeNotifications();
+        if (refreshView == null)
+        {
+            source.SortRefresh(f);
+        }
+        else
+        {
+            refreshView();
+        }
     }
 
-    public static void MoveTop<T>(this ObservableCollection<T> source, ObservableCollection<T> target, Expression<Func<T, dynamic>> f)
+    public static void MoveTop<T>(this ObservableCollection<T> source, ObservableCollection<T> target, Expression<Func<T, dynamic>> f, Action refreshView = null)
         where T : IHasDisplayOrder
     {
         Reorder(source, target, f, (items, selected) =>
-            items.Where(selected.Contains).Concat(items.Where(x => !selected.Contains(x))).ToList());
+            items.Where(selected.Contains).Concat(items.Where(x => !selected.Contains(x))).ToList(), refreshView);
     }
 
-    public static void MoveUp<T>(this ObservableCollection<T> source, ObservableCollection<T> target, Expression<Func<T, dynamic>> f)
+    public static void MoveUp<T>(this ObservableCollection<T> source, ObservableCollection<T> target, Expression<Func<T, dynamic>> f, Action refreshView = null)
         where T : IHasDisplayOrder
     {
         Reorder(source, target, f, (items, selected) =>
@@ -48,10 +46,10 @@ public static class ExModel
             int index = Math.Max(0, items.TakeWhile(x => !selected.Contains(x)).Count() - 1);
             others.InsertRange(index, items.Where(selected.Contains));
             return others;
-        });
+        }, refreshView);
     }
 
-    public static void MoveDown<T>(this ObservableCollection<T> source, ObservableCollection<T> target, Expression<Func<T, dynamic>> f)
+    public static void MoveDown<T>(this ObservableCollection<T> source, ObservableCollection<T> target, Expression<Func<T, dynamic>> f, Action refreshView = null)
         where T : IHasDisplayOrder
     {
         Reorder(source, target, f, (items, selected) =>
@@ -61,23 +59,29 @@ public static class ExModel
             int index = Math.Min(others.Count, items.Take(lastSelected).Count(x => !selected.Contains(x)) + 1);
             others.InsertRange(index, items.Where(selected.Contains));
             return others;
-        });
+        }, refreshView);
     }
 
-    public static void MoveBottom<T>(this ObservableCollection<T> source, ObservableCollection<T> target, Expression<Func<T, dynamic>> f)
+    public static void MoveBottom<T>(this ObservableCollection<T> source, ObservableCollection<T> target, Expression<Func<T, dynamic>> f, Action refreshView = null)
         where T : IHasDisplayOrder
     {
         Reorder(source, target, f, (items, selected) =>
-            items.Where(x => !selected.Contains(x)).Concat(items.Where(selected.Contains)).ToList());
+            items.Where(x => !selected.Contains(x)).Concat(items.Where(selected.Contains)).ToList(), refreshView);
     }
 
     private static void Reorder<T>(
         ObservableCollection<T> source,
         ObservableCollection<T> target,
         Expression<Func<T, dynamic>> f,
-        Func<List<T>, HashSet<T>, List<T>> arrange)
+        Func<List<T>, HashSet<T>, List<T>> arrange,
+        Action refreshView)
         where T : IHasDisplayOrder
     {
+        if (source == null || target == null)
+        {
+            return;
+        }
+
         var selected = target.Where(source.Contains).ToHashSet();
         if (selected.Count == 0)
         {
@@ -110,29 +114,41 @@ public static class ExModel
             order++;
         }
 
-        source.SortRefresh(f);
+        if (refreshView == null)
+        {
+            source.SortRefresh(f);
+        }
+        else
+        {
+            refreshView();
+        }
     }
 
     public static void SortRefresh<T>(this ObservableCollection<T> source, Expression<Func<T, dynamic>> f)
         where T : IHasDisplayOrder
     {
-        string propertyName = f?.GetPropertyName() ?? nameof(IHasDisplayOrder.DisplayOrder);
+        if (source == null || source.Count <= 1)
+        {
+            return;
+        }
 
-        var sort = CollectionViewSource.GetDefaultView(source);
+        var key = (f ?? (x => x.DisplayOrder)).Compile();
+        var sorted = source
+            .Select((item, index) => new { item, index })
+            .OrderBy(x => key(x.item))
+            .ThenBy(x => x.index)
+            .Select(x => x.item)
+            .ToList();
 
-        sort.SortDescriptions.Clear();
-        sort.SortDescriptions.Add(new SortDescription(propertyName, ListSortDirection.Ascending));
-        sort.Refresh();
-    }
-
-    public static void SuppressNotifications<T>(this ObservableCollection<T> collection)
-    {
-        collection.CollectionChanged -= OnCollectionChanged;
-    }
-
-    public static void ResumeNotifications<T>(this ObservableCollection<T> collection)
-    {
-        collection.CollectionChanged += OnCollectionChanged;
+        for (int targetIndex = 0; targetIndex < sorted.Count; targetIndex++)
+        {
+            var item = sorted[targetIndex];
+            int currentIndex = source.IndexOf(item);
+            if (currentIndex != targetIndex && currentIndex >= 0)
+            {
+                source.Move(currentIndex, targetIndex);
+            }
+        }
     }
 
     private static string GetPropertyName<T>(this Expression<Func<T, dynamic>> f)
@@ -161,9 +177,5 @@ public static class ExModel
     {
         string pn = f.GetPropertyName();
         return typeof(T).GetProperty(pn)?.GetValue(target);
-    }
-
-    private static void OnCollectionChanged(object sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
-    {
     }
 }

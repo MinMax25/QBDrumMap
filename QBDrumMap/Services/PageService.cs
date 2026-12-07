@@ -1,47 +1,136 @@
-using System.Windows.Controls;
+using Avalonia.Controls;
+using libQBAvalonia.Attributes;
+using Microsoft.Extensions.DependencyInjection;
 using QBDrumMap.Contracts.Services;
 
 namespace QBDrumMap.Services;
 
-public class PageService : IPageService
+public sealed class PageService : IPageService, IDisposable
 {
-    private readonly Dictionary<string, Type> _pages = [];
-    private readonly IServiceProvider _serviceProvider;
+    private readonly Dictionary<string, PageRegistration> _pages = [];
+    private readonly IServiceScopeFactory _scopeFactory;
 
-    public PageService(IServiceProvider serviceProvider)
+    private readonly Dictionary<string, PageEntry> _cache = [];
+
+    private readonly Dictionary<Control, IServiceScope> _transient = [];
+
+    private readonly object _gate = new();
+    private bool _disposed;
+
+    private sealed record PageEntry(Control Page, IServiceScope Scope);
+
+    public PageService(IServiceScopeFactory scopeFactory, IEnumerable<PageRegistration> registrations)
     {
-        _serviceProvider = serviceProvider;
-        Configure(App._pages);
+        _scopeFactory = scopeFactory;
+
+        foreach (var item in registrations)
+        {
+            _pages.Add(item.ViewModelType.FullName, item);
+        }
     }
 
     public Type GetPageType(string key)
     {
-        Type pageType;
-        lock (_pages)
+        return GetRegistration(key).ViewType;
+    }
+
+    public PageCacheMode GetCacheMode(string key)
+    {
+        return GetRegistration(key).CacheMode;
+    }
+
+    public Control GetPage(string key)
+    {
+        var registration = GetRegistration(key);
+
+        lock (_gate)
         {
-            if (!_pages.TryGetValue(key, out pageType))
+            ObjectDisposedException.ThrowIf(_disposed, this);
+
+            if (registration.CacheMode == PageCacheMode.Enabled)
             {
-                throw new ArgumentException($"Page not found: {key}. Did you forget to call PageService.Configure?");
+                if (_cache.TryGetValue(key, out var cached))
+                {
+                    return cached.Page;
+                }
+
+                var created = Create(registration);
+                _cache.Add(key, created);
+                return created.Page;
+            }
+
+            var entry = Create(registration);
+            _transient.Add(entry.Page, entry.Scope);
+            return entry.Page;
+        }
+    }
+
+    public void Release(Control page)
+    {
+        if (page == null)
+        {
+            return;
+        }
+
+        IServiceScope scope;
+        lock (_gate)
+        {
+            if (!_transient.Remove(page, out scope))
+            {
+                return;
             }
         }
 
-        return pageType;
+        scope.Dispose();
     }
 
-    public Page GetPage(string key)
+    public void Dispose()
     {
-        var pageType = GetPageType(key);
-        return _serviceProvider.GetService(pageType) as Page;
-    }
-
-    private void Configure(Dictionary<Type, Type> items)
-    {
-        foreach (var item in items)
+        List<IServiceScope> scopes;
+        lock (_gate)
         {
-            lock (_pages)
+            if (_disposed)
             {
-                _pages.Add(item.Key.FullName, item.Value);
+                return;
             }
+
+            _disposed = true;
+            scopes = [.. _cache.Values.Select(e => e.Scope), .. _transient.Values];
+            _cache.Clear();
+            _transient.Clear();
+        }
+
+        foreach (var scope in scopes)
+        {
+            scope.Dispose();
+        }
+    }
+
+    private PageRegistration GetRegistration(string key)
+    {
+        lock (_gate)
+        {
+            if (!_pages.TryGetValue(key, out var registration))
+            {
+                throw new ArgumentException($"Page not found: {key}. Did you forget to add the DIPage attribute?");
+            }
+
+            return registration;
+        }
+    }
+
+    private PageEntry Create(PageRegistration registration)
+    {
+        var scope = _scopeFactory.CreateScope();
+        try
+        {
+            var page = (Control)scope.ServiceProvider.GetRequiredService(registration.ViewType);
+            return new PageEntry(page, scope);
+        }
+        catch
+        {
+            scope.Dispose();
+            throw;
         }
     }
 }

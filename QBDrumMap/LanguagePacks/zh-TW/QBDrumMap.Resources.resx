@@ -1,10 +1,151 @@
-<?xml version="1.0" encoding="utf-8"?>
-<root>
+<?xml version='1.0' encoding='utf-8'?>
+<root xmlns:ns1="urn:schemas-microsoft-com:xml-msdata" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:schema id="root">
+    <xs:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xs:element name="root" ns1:IsDataSet="true">
+      <xs:complexType>
+        <xs:choice maxOccurs="unbounded">
+          <xs:element name="metadata">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="value" type="xsd:string" minOccurs="0" />
+              </xs:sequence>
+              <xs:attribute name="name" use="required" type="xsd:string" />
+              <xs:attribute name="type" type="xsd:string" />
+              <xs:attribute name="mimetype" type="xsd:string" />
+              <xs:attribute ref="xml:space" />
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="assembly">
+            <xs:complexType>
+              <xs:attribute name="alias" type="xsd:string" />
+              <xs:attribute name="name" type="xsd:string" />
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="data">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="value" type="xsd:string" minOccurs="0" ns1:Ordinal="1" />
+                <xs:element name="comment" type="xsd:string" minOccurs="0" ns1:Ordinal="2" />
+              </xs:sequence>
+              <xs:attribute name="name" type="xsd:string" use="required" ns1:Ordinal="1" />
+              <xs:attribute name="type" type="xsd:string" ns1:Ordinal="3" />
+              <xs:attribute name="mimetype" type="xsd:string" ns1:Ordinal="4" />
+              <xs:attribute ref="xml:space" />
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="resheader">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="value" type="xsd:string" minOccurs="0" ns1:Ordinal="1" />
+              </xs:sequence>
+              <xs:attribute name="name" type="xsd:string" use="required" />
+            </xs:complexType>
+          </xs:element>
+        </xs:choice>
+      </xs:complexType>
+    </xs:element>
+  </xs:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
   <data name="MenuHelpAboutCaption" xml:space="preserve">
     <value>關於 {0}</value>
   </data>
+  <data name="File" xml:space="preserve">
+    <value>檔案 (_F)</value>
+  </data>
+  <data name="File_New" xml:space="preserve">
+    <value>新增 (_N)</value>
+  </data>
+  <data name="File_Open" xml:space="preserve">
+    <value>開啟 (_O)</value>
+  </data>
+  <data name="File_Save" xml:space="preserve">
+    <value>儲存 (_S)</value>
+  </data>
+  <data name="File_Close" xml:space="preserve">
+    <value>結束 (_X)</value>
+  </data>
+  <data name="Help" xml:space="preserve">
+    <value>說明 (_H)</value>
+  </data>
+  <data name="Help_Document" xml:space="preserve">
+    <value>操作說明</value>
+  </data>
   <data name="Alert_FileNotFound" xml:space="preserve">
     <value>找不到檔案！</value>
+  </data>
+  <data name="Setting_Notice_FileInvalid" xml:space="preserve">
+    <value>設定檔無效，應用程式已使用預設設定啟動。
+
+設定檔：
+{0}
+
+原檔案已另存為：
+{1}</value>
+  </data>
+  <data name="Setting_Notice_LanguageInvalid" xml:space="preserve">
+    <value>已儲存的語言設定「{0}」無效，因此改用英文 (en-US)。其他設定未變更。</value>
+  </data>
+  <data name="Language_Notice_LanguageUnavailable" xml:space="preserve">
+    <value>已儲存的語言「{0}」無法使用，因此改用英文 (en-US)。其他設定未變更。</value>
+  </data>
+  <data name="Language_Notice_LanguagePackDisabled" xml:space="preserve">
+    <value>已儲存的語言「{0}」所屬語言套件無法載入，因此改用英文 (en-US)。其他設定未變更。</value>
+  </data>
+  <data name="Language_Notice_PackErrors" xml:space="preserve">
+    <value>部分語言套件無效，未能載入。應用程式已正常啟動。檔案未被修改，請檢查並修正。</value>
+  </data>
+  <data name="Language_Notice_PackErrorItem" xml:space="preserve">
+    <value>語言：{0}
+檔案：{1}
+原因：{2}</value>
+  </data>
+  <data name="Setting_Error_ReadFailed" xml:space="preserve">
+    <value>無法讀取設定檔，應用程式無法啟動。檔案未被修改。
+
+設定檔：
+{0}
+
+原因：
+{1}</value>
+  </data>
+  <data name="Setting_Error_BackupFailed" xml:space="preserve">
+    <value>設定檔無效且無法建立備份，應用程式無法啟動。檔案未被修改。
+
+設定檔：
+{0}
+
+原因：
+{1}</value>
+  </data>
+  <data name="Startup_Error_Failed" xml:space="preserve">
+    <value>發生未預期的錯誤，應用程式無法啟動。
+
+原因：
+{0}</value>
+  </data>
+  <data name="Setting_Error_SaveFailed" xml:space="preserve">
+    <value>無法儲存設定。先前的設定檔未被修改。
+
+設定檔：
+{0}
+
+原因：
+{1}</value>
+  </data>
+  <data name="Alert_AlreadyRunning" xml:space="preserve">
+    <value>應用程式已在執行中。</value>
   </data>
   <data name="Setting_PageTitle" xml:space="preserve">
     <value>設定</value>
@@ -52,37 +193,154 @@
     <value>內建語言</value>
   </data>
   <data name="LanguagePacks" xml:space="preserve">
-    <value>語言包</value>
+    <value>語言套件</value>
   </data>
-  <data name="Menu_File" xml:space="preserve">
-    <value>檔案 (_F)</value>
+  <data name="DuplicateNaem" xml:space="preserve">
+    <value>'{0}' 已在使用中！</value>
   </data>
-  <data name="Menu_File_New" xml:space="preserve">
-    <value>新增 (_N)</value>
+  <data name="LenghtLessLThan" xml:space="preserve">
+    <value>{0} 名稱不得超過 {1} 個字元</value>
   </data>
-  <data name="Menu_File_Open" xml:space="preserve">
-    <value>開啟 (_O)</value>
+  <data name="LengthBetween" xml:space="preserve">
+    <value>{0} 名稱必須至少為 {1} 且不超過 {2} 個字元</value>
   </data>
-  <data name="Menu_File_Save" xml:space="preserve">
-    <value>儲存 (_S)</value>
+  <data name="Confirm_UnsavedChanges" xml:space="preserve">
+    <value>有尚未儲存的變更。是否在繼續之前儲存？</value>
   </data>
-  <data name="Menu_File_Close" xml:space="preserve">
-    <value>結束 (_X)</value>
+  <data name="Confirm_DiscardChanges" xml:space="preserve">
+    <value>要捨棄未儲存的變更嗎？</value>
   </data>
-  <data name="Menu_Help" xml:space="preserve">
-    <value>說明 (_H)</value>
+  <data name="Confirm_SaveHasError" xml:space="preserve">
+    <value>請修正錯誤後再儲存。</value>
   </data>
-  <data name="Menu_Help_Document" xml:space="preserve">
-    <value>操作說明</value>
+  <data name="Error_FileIO" xml:space="preserve">
+    <value>檔案讀寫錯誤</value>
+  </data>
+  <data name="Error_ExportFailed" xml:space="preserve">
+    <value>匯出失敗。</value>
+  </data>
+  <data name="Error_InvalidOutputPath" xml:space="preserve">
+    <value>輸出路徑無效或無法安全存取。</value>
+  </data>
+  <data name="Parts_Title" xml:space="preserve">
+    <value>部件</value>
+  </data>
+  <data name="Parts_Add" xml:space="preserve">
+    <value>新增部件</value>
+  </data>
+  <data name="Parts_Name" xml:space="preserve">
+    <value>名稱</value>
+  </data>
+  <data name="Title_ArticulationsPage" xml:space="preserve">
+    <value>奏法</value>
+  </data>
+  <data name="ButtonAdd" xml:space="preserve">
+    <value>新增</value>
+  </data>
+  <data name="ButtonMoveTop" xml:space="preserve">
+    <value>移至頂部</value>
+  </data>
+  <data name="ButtonMoveUp" xml:space="preserve">
+    <value>上移</value>
+  </data>
+  <data name="ButtonMoveDown" xml:space="preserve">
+    <value>下移</value>
+  </data>
+  <data name="ButtonMoveBottom" xml:space="preserve">
+    <value>移至底部</value>
+  </data>
+  <data name="Title_Command_Delete" xml:space="preserve">
+    <value>刪除</value>
+  </data>
+  <data name="Message_Command_Delete" xml:space="preserve">
+    <value>刪除{0}：{1}？</value>
+  </data>
+  <data name="Message_Command_Clear" xml:space="preserve">
+    <value>清除 {0}？</value>
   </data>
   <data name="Title_PluginPage" xml:space="preserve">
     <value>外掛</value>
   </data>
-  <data name="Title_PartsPage" xml:space="preserve">
-    <value>部件</value>
+  <data name="SoundCheckVelocity" xml:space="preserve">
+    <value>試聽力度</value>
   </data>
-  <data name="Title_ArticulationsPage" xml:space="preserve">
-    <value>奏法</value>
+  <data name="Setting_MidiInDevice" xml:space="preserve">
+    <value>MIDI 輸入裝置</value>
+  </data>
+  <data name="Setting_MidiInFixedPitch" xml:space="preserve">
+    <value>MIDI 輸入固定音高</value>
+  </data>
+  <data name="Setting_MidiOutDevice" xml:space="preserve">
+    <value>MIDI 輸出裝置</value>
+  </data>
+  <data name="Setting_MidiOutChannel" xml:space="preserve">
+    <value>MIDI 輸出通道</value>
+  </data>
+  <data name="ContextKitPitchesShowArticulationMap" xml:space="preserve">
+    <value>顯示奏法對應</value>
+  </data>
+  <data name="ContextKitPitchesImportDrmMap" xml:space="preserve">
+    <value>匯入鼓組對應</value>
+  </data>
+  <data name="ContextKitPitchesResetOrdeByPitch" xml:space="preserve">
+    <value>按音高升序排列</value>
+  </data>
+  <data name="ContextKitPitchesCompressForward" xml:space="preserve">
+    <value>將有名稱的音高移到前面</value>
+  </data>
+  <data name="ContextKitPitchesCopyArticulation" xml:space="preserve">
+    <value>複製奏法</value>
+  </data>
+  <data name="ContextKitPitchesAutoAssignArticulation" xml:space="preserve">
+    <value>自動指派奏法</value>
+  </data>
+  <data name="ContextKitPitchesClearArticulationAndSeparator" xml:space="preserve">
+    <value>清除奏法和分隔符號</value>
+  </data>
+  <data name="ContextKitPitchesArticulationSourceIsEmpty" xml:space="preserve">
+    <value>請選擇要複製奏法的來源套件。</value>
+  </data>
+  <data name="ArticulationAutomaticFill" xml:space="preserve">
+    <value>要將選取的奏法指派給所有同名音高嗎？</value>
+  </data>
+  <data name="AutoAssignArticulationConfirm" xml:space="preserve">
+    <value>要根據鼓組對應資料自動指派此套件的奏法嗎？</value>
+  </data>
+  <data name="AutoAssignArticulationResult" xml:space="preserve">
+    <value>已為 {0} 個音高指派奏法。已略過 {1} 個音高（找不到可靠的對應項目）。</value>
+  </data>
+  <data name="ClearArticulationAndSeparatorConfirm" xml:space="preserve">
+    <value>要清除此套件中所有音高的奏法和分隔符號嗎？</value>
+  </data>
+  <data name="CompressForward" xml:space="preserve">
+    <value>將有名稱的音高移到前面</value>
+  </data>
+  <data name="CompressForwardConfirm" xml:space="preserve">
+    <value>要將沒有名稱的列移到最後嗎？</value>
+  </data>
+  <data name="ResetOrderByPitch" xml:space="preserve">
+    <value>按音高升序排列</value>
+  </data>
+  <data name="ResetOrderByPitchConfirm" xml:space="preserve">
+    <value>要按音高升序排列各列嗎？</value>
+  </data>
+  <data name="PasteConfirm" xml:space="preserve">
+    <value>要貼上來源套件的奏法和分隔符號嗎？</value>
+  </data>
+  <data name="ImportDrumMap" xml:space="preserve">
+    <value>匯入 DrumMap</value>
+  </data>
+  <data name="ButtonImport" xml:space="preserve">
+    <value>匯入</value>
+  </data>
+  <data name="Title_ExportFormat" xml:space="preserve">
+    <value>匯出 {0}</value>
+  </data>
+  <data name="Message_ProcessComplete" xml:space="preserve">
+    <value>程序已完成。</value>
+  </data>
+  <data name="Error_QBDrummerTooManyArticulations" xml:space="preserve">
+    <value>QB Drummer 的 CSV 最多支援 {0} 個奏法。</value>
   </data>
   <data name="Title_ExportPage" xml:space="preserve">
     <value>匯出</value>
@@ -96,185 +354,32 @@
   <data name="Setting_UseArticulationWhenExporting" xml:space="preserve">
     <value>匯出時使用奏法</value>
   </data>
-  <data name="ArticulationAutomaticFill" xml:space="preserve">
-    <value>您想自動設定發音嗎？</value>
+  <data name="Setting_StartUpPage" xml:space="preserve">
+    <value>啟動頁</value>
   </data>
-  <data name="AutoAssignArticulationConfirm" xml:space="preserve">
-    <value>根據地圖資料自動為該套件分配關節？已分配</value>
-  </data>
-  <data name="AutoAssignArticulationResult" xml:space="preserve">
-    <value>{0} 節距。跳過 {1} 音調（未找到置信匹配）。</value>
-  </data>
-  <data name="ButtonAdd" xml:space="preserve">
-    <value>新增</value>
-  </data>
-  <data name="ButtonImport" xml:space="preserve">
-    <value>匯入</value>
-  </data>
-  <data name="ButtonMoveBottom" xml:space="preserve">
-    <value>移至底部</value>
-  </data>
-  <data name="ButtonMoveDown" xml:space="preserve">
-    <value>下移</value>
-  </data>
-  <data name="ButtonMoveTop" xml:space="preserve">
-    <value>移至頂部</value>
-  </data>
-  <data name="ButtonMoveUp" xml:space="preserve">
-    <value>上移</value>
-  </data>
-  <data name="ButtonOpenFile" xml:space="preserve">
-    <value>開啟檔案</value>
-  </data>
-  <data name="ButtonSearch" xml:space="preserve">
-    <value>搜尋</value>
-  </data>
-  <data name="ClearArticulationAndSeparatorConfirm" xml:space="preserve">
-    <value>您確定要清除此套件中所有音高的發音和分隔符嗎？</value>
-  </data>
-  <data name="CompressForward" xml:space="preserve">
-    <value>向前壓縮</value>
-  </data>
-  <data name="CompressForwardConfirm" xml:space="preserve">
-    <value>將空白行填回去？</value>
-  </data>
-  <data name="ConfiramAutomaticInterpolation" xml:space="preserve">
-    <value>您想要自動插值嗎？</value>
-  </data>
-  <data name="ConfirmAutoFill" xml:space="preserve">
-    <value>將相同的值設定為相同的名稱？</value>
-  </data>
-  <data name="ContextKitPitchesArticulationSourceIsEmpty" xml:space="preserve">
-    <value>選擇運音法源套件</value>
-  </data>
-  <data name="ContextKitPitchesAutoAssignArticulation" xml:space="preserve">
-    <value>自動分配運音法</value>
-  </data>
-  <data name="ContextKitPitchesClearArticulationAndSeparator" xml:space="preserve">
-    <value>清除運音法和分隔符</value>
-  </data>
-  <data name="ContextKitPitchesCompressForward" xml:space="preserve">
-    <value>向前壓縮</value>
-  </data>
-  <data name="ContextKitPitchesCopyArticulation" xml:space="preserve">
-    <value>複製運音法</value>
-  </data>
-  <data name="ContextKitPitchesCopyTextToClibBoard" xml:space="preserve">
-    <value>將文字複製到剪貼簿</value>
-  </data>
-  <data name="ContextKitPitchesImportDrmMap" xml:space="preserve">
-    <value>匯入鼓對映</value>
-  </data>
-  <data name="ContextKitPitchesPasteTextFromClibBoard" xml:space="preserve">
-    <value>從剪貼簿貼上文字</value>
-  </data>
-  <data name="ContextKitPitchesResetOrdeByPitch" xml:space="preserve">
-    <value>按音高重置順序</value>
-  </data>
-  <data name="ContextKitPitchesShowArticulationMap" xml:space="preserve">
-    <value>顯示發音圖</value>
-  </data>
-  <data name="CopyTextClipToClipBoardComplete" xml:space="preserve">
-    <value>複製到剪貼簿</value>
-  </data>
-  <data name="DialogAutomaticFill" xml:space="preserve">
-    <value>自動填充</value>
-  </data>
-  <data name="DuplicateNaem" xml:space="preserve">
-    <value>'{0}' 已在使用中！</value>
-  </data>
-  <data name="ImportDrumMap" xml:space="preserve">
-    <value>匯入 DrumMap</value>
-  </data>
-  <data name="IncorrectMIDIData" xml:space="preserve">
-    <value>MIDI 資料不正確！</value>
-  </data>
-  <data name="LenghtLessLThan" xml:space="preserve">
-    <value>{0} 名稱不得超過 {1} 個字元</value>
-  </data>
-  <data name="LengthBetween" xml:space="preserve">
-    <value>{0} 名稱必須至少為 {1} 且不超過 {2} 個字元</value>
-  </data>
-  <data name="MIDIError" xml:space="preserve">
-    <value>MIDI 資料處理期間發生錯誤</value>
-  </data>
-  <data name="PasteComplete" xml:space="preserve">
-    <value>貼上完成！</value>
-  </data>
-  <data name="PasteConfirm" xml:space="preserve">
-    <value>您確定要執行貼上嗎？</value>
-  </data>
-  <data name="ResetOrderByPitch" xml:space="preserve">
-    <value>按音高重置訂單</value>
-  </data>
-  <data name="ResetOrderByPitchConfirm" xml:space="preserve">
-    <value>我可以按音高排序嗎？</value>
-  </data>
-  <data name="SelectCubaseInstallPath" xml:space="preserve">
-    <value>選擇 Cubase 安裝路徑</value>
-  </data>
-  <data name="Setting_ConvertMIDIFormat" xml:space="preserve">
-    <value>轉換 MIDI 格式</value>
+  <data name="Setting_IsOpenTheLastFileOpened" xml:space="preserve">
+    <value>啟動時開啟上次開啟的檔案</value>
   </data>
   <data name="Setting_CubaseInstallPath" xml:space="preserve">
     <value>Cubase 安裝路徑</value>
   </data>
-  <data name="Setting_ExportCubaseBaseOnDefaultPath" xml:space="preserve">
-    <value>匯出 Cubase Base 預設路徑</value>
+  <data name="SelectCubaseInstallPath" xml:space="preserve">
+    <value>選擇 Cubase 安裝路徑</value>
   </data>
-  <data name="Setting_ExportCubaseDefaultPath" xml:space="preserve">
-    <value>匯出 Cubase 預設路徑</value>
+  <data name="ButtonReset" xml:space="preserve">
+    <value>重設</value>
   </data>
-  <data name="Setting_ExportNoteMapperDefaultPath" xml:space="preserve">
-    <value>匯出音符對映器預設路徑</value>
+  <data name="Title_Command_Reset" xml:space="preserve">
+    <value>重設</value>
   </data>
-  <data name="Setting_ExportQBDrummerDefaultPath" xml:space="preserve">
-    <value>匯出 QB Drummer 預設路徑</value>
-  </data>
-  <data name="Setting_ExportStudioOneDefaultPath" xml:space="preserve">
-    <value>匯出 Studio One 預設路徑</value>
-  </data>
-  <data name="Setting_ExportTextDefaultPath" xml:space="preserve">
-    <value>匯出文字預設路徑</value>
-  </data>
-  <data name="Setting_IsOpenTheLastFileOpened" xml:space="preserve">
-    <value>開啟最後一個開啟的檔案</value>
-  </data>
-  <data name="Setting_LastImportFilePath" xml:space="preserve">
-    <value>上次匯入檔案路徑</value>
-  </data>
-  <data name="Setting_LastOpenedFilePath" xml:space="preserve">
-    <value>上次開啟檔案路徑</value>
-  </data>
-  <data name="Setting_MidiInDevice" xml:space="preserve">
-    <value>MIDI 輸入裝置</value>
-  </data>
-  <data name="Setting_MidiInFixedPitch" xml:space="preserve">
-    <value>MIDI 輸入固定音調</value>
-  </data>
-  <data name="Setting_MidiOutChannel" xml:space="preserve">
-    <value>MIDI 輸出通道</value>
-  </data>
-  <data name="Setting_MidiOutDevice" xml:space="preserve">
-    <value>MIDI 輸出裝置</value>
-  </data>
-  <data name="SoundCheckVelocity" xml:space="preserve">
-    <value>聲音檢查速度</value>
-  </data>
-  <data name="Confirm_NewFile" xml:space="preserve">
-    <value>放棄當前資料並建立新檔案？</value>
-  </data>
-  <data name="Error_FileIO" xml:space="preserve">
-    <value>檔案讀寫錯誤</value>
-  </data>
-  <data name="Title_ExportFormat" xml:space="preserve">
-    <value>匯出 {0}</value>
+  <data name="Message_Command_Reset" xml:space="preserve">
+    <value>要將{0}重設為預設值嗎？變更內容將會遺失。</value>
   </data>
   <data name="Title_ConvertBaseOnKit" xml:space="preserve">
-    <value>轉換 Base On Kit = '{0}'</value>
+    <value>轉換（基準套件：'{0}'）</value>
   </data>
-  <data name="Confirm_UnsavedChanges" xml:space="preserve">
-    <value>有尚未儲存的變更。是否在繼續之前儲存？</value>
+  <data name="MIDIError" xml:space="preserve">
+    <value>MIDI 資料處理期間發生錯誤</value>
   </data>
   <data name="Button_Save" xml:space="preserve">
     <value>儲存</value>
@@ -282,46 +387,190 @@
   <data name="Button_DontSave" xml:space="preserve">
     <value>不儲存</value>
   </data>
-  <data name="Busy_Saving" xml:space="preserve">
-    <value>正在儲存…</value>
+  <data name="Button_UnsavedCancel" xml:space="preserve">
+    <value>取消</value>
   </data>
-  <data name="Busy_Loading" xml:space="preserve">
-    <value>正在載入…</value>
+  <data name="DataGridRows" xml:space="preserve">
+    <value>列數</value>
   </data>
-  <data name="Error_QBDrummerTooManyArticulations" xml:space="preserve">
-    <value>QB Drummer 的 CSV 最多支援 {0} 個奏法。</value>
+  <data name="DataGridSelected" xml:space="preserve">
+    <value>已選擇</value>
   </data>
-  <data name="Confirm_SaveHasError" xml:space="preserve">
-    <value>資料有錯誤，無法儲存。</value>
+  <data name="DataGridChecked" xml:space="preserve">
+    <value>已勾選</value>
   </data>
-  <data name="Confirm_ApplicationCloseWithTheChanges" xml:space="preserve">
-    <value>有未儲存的更改。關閉應用程式？</value>
+  <data name="ButtonSelectAll" xml:space="preserve">
+    <value>全選</value>
   </data>
-  <data name="Confirm_ApplicationClose" xml:space="preserve">
-    <value>關閉應用程式？</value>
+  <data name="ButtonClearAll" xml:space="preserve">
+    <value>全部取消</value>
   </data>
-  <data name="Message_Command_Clear" xml:space="preserve">
-    <value>清除 {0}？</value>
+  <data name="ButtonSelectRange" xml:space="preserve">
+    <value>範圍選擇</value>
   </data>
-  <data name="Message_Command_Delete" xml:space="preserve">
-    <value>刪除{0}：{1}？</value>
+  <data name="ButtonExpandAll" xml:space="preserve">
+    <value>全部展開</value>
   </data>
-  <data name="Message_ProcessComplete" xml:space="preserve">
-    <value>程序已完成。</value>
+  <data name="ButtonShrinkAll" xml:space="preserve">
+    <value>全部折疊</value>
   </data>
-  <data name="Title_Command_Delete" xml:space="preserve">
-    <value>刪除</value>
+  <data name="Label_Plugin" xml:space="preserve">
+    <value>外掛</value>
   </data>
-  <data name="Setting_StartUpPage" xml:space="preserve">
-    <value>啟動頁</value>
+  <data name="Label_Kit" xml:space="preserve">
+    <value>套件</value>
   </data>
-  <data name="ButtonReset" xml:space="preserve">
-    <value>重設</value>
+  <data name="Label_Part" xml:space="preserve">
+    <value>部件</value>
   </data>
-  <data name="Message_Command_Reset" xml:space="preserve">
-    <value>要將{0}重設為預設值嗎？變更內容將會遺失。</value>
+  <data name="Label_Articulation" xml:space="preserve">
+    <value>奏法</value>
   </data>
-  <data name="Title_Command_Reset" xml:space="preserve">
-    <value>重設</value>
+  <data name="Label_Articulations" xml:space="preserve">
+    <value>奏法</value>
+  </data>
+  <data name="Label_Pitch" xml:space="preserve">
+    <value>音高</value>
+  </data>
+  <data name="Label_Pitches" xml:space="preserve">
+    <value>音高清單</value>
+  </data>
+  <data name="Label_Note" xml:space="preserve">
+    <value>音符</value>
+  </data>
+  <data name="Label_Name" xml:space="preserve">
+    <value>名稱</value>
+  </data>
+  <data name="Label_Color" xml:space="preserve">
+    <value>顏色</value>
+  </data>
+  <data name="Label_Sub" xml:space="preserve">
+    <value>補間</value>
+  </data>
+  <data name="Label_Complement" xml:space="preserve">
+    <value>補間</value>
+  </data>
+  <data name="Label_Separator" xml:space="preserve">
+    <value>分隔符號</value>
+  </data>
+  <data name="Label_Score" xml:space="preserve">
+    <value>樂譜</value>
+  </data>
+  <data name="Title_ArticulationMap" xml:space="preserve">
+    <value>奏法對應</value>
+  </data>
+  <data name="Label_ArticulationsDrumMapOrder" xml:space="preserve">
+    <value>奏法（鼓組對應順序）</value>
+  </data>
+  <data name="Label_NameFilter" xml:space="preserve">
+    <value>名稱篩選</value>
+  </data>
+  <data name="Label_ArticulationFilter" xml:space="preserve">
+    <value>奏法篩選</value>
+  </data>
+  <data name="ButtonSearch" xml:space="preserve">
+    <value>搜尋</value>
+  </data>
+  <data name="ButtonSelect" xml:space="preserve">
+    <value>選擇</value>
+  </data>
+  <data name="ButtonPlayNote" xml:space="preserve">
+    <value>試聽音符</value>
+  </data>
+  <data name="Label_PluginOptions" xml:space="preserve">
+    <value>外掛選項</value>
+  </data>
+  <data name="Label_InputFixed" xml:space="preserve">
+    <value>固定輸入音高</value>
+  </data>
+  <data name="Label_PluginType" xml:space="preserve">
+    <value>外掛類型</value>
+  </data>
+  <data name="MidiState_Connected" xml:space="preserve">
+    <value>已連線</value>
+  </data>
+  <data name="MidiState_NotConnected" xml:space="preserve">
+    <value>未連線</value>
+  </data>
+  <data name="Setting_Theme" xml:space="preserve">
+    <value>佈景主題</value>
+  </data>
+  <data name="Setting_ThemeLight" xml:space="preserve">
+    <value>淺色</value>
+  </data>
+  <data name="Setting_ThemeDark" xml:space="preserve">
+    <value>深色</value>
+  </data>
+  <data name="Setting_Global" xml:space="preserve">
+    <value>一般</value>
+  </data>
+  <data name="Setting_PartNameDictionary" xml:space="preserve">
+    <value>部件名稱詞典</value>
+  </data>
+  <data name="Setting_CanonicalName" xml:space="preserve">
+    <value>標準名稱</value>
+  </data>
+  <data name="Setting_Aliases" xml:space="preserve">
+    <value>別名（以逗號分隔）</value>
+  </data>
+  <data name="Label_BaseOnKit" xml:space="preserve">
+    <value>基準套件</value>
+  </data>
+  <data name="Label_MidiFile" xml:space="preserve">
+    <value>MIDI 檔案</value>
+  </data>
+  <data name="Label_SelectMidiFile" xml:space="preserve">
+    <value>選擇 MIDI 檔案</value>
+  </data>
+  <data name="Label_ConvertTo" xml:space="preserve">
+    <value>輸出格式</value>
+  </data>
+  <data name="ButtonConvert" xml:space="preserve">
+    <value>轉換</value>
+  </data>
+  <data name="Export_SimpleMap" xml:space="preserve">
+    <value>匯出基本對應</value>
+  </data>
+  <data name="Export_BaseOnMap" xml:space="preserve">
+    <value>依基準套件匯出</value>
+  </data>
+  <data name="Export_Other" xml:space="preserve">
+    <value>其他匯出</value>
+  </data>
+  <data name="Export_Text" xml:space="preserve">
+    <value>文字 (.tsv)</value>
+  </data>
+  <data name="ContextKitPitchesExportStudioOne" xml:space="preserve">
+    <value>匯出為 Studio One 格式</value>
+  </data>
+  <data name="ContextKitPitchesExportCubase" xml:space="preserve">
+    <value>匯出為 Cubase 格式</value>
+  </data>
+  <data name="ContextKitPitchesExportText" xml:space="preserve">
+    <value>匯出文字 (.tsv)</value>
+  </data>
+  <data name="Title_ExportText" xml:space="preserve">
+    <value>文字 .tsv</value>
+  </data>
+  <data name="Title_ExportCubaseBaseOn" xml:space="preserve">
+    <value>Cubase .drm（基準套件：'{0}'）</value>
+  </data>
+  <data name="Title_ExportNoteMapperBaseOn" xml:space="preserve">
+    <value>NoteMapper 範本（基準套件：'{0}'）</value>
+  </data>
+  <data name="Title_ExportQBDrummer" xml:space="preserve">
+    <value>QB Drummer 預設集 .csv</value>
+  </data>
+  <data name="FileType_Midi" xml:space="preserve">
+    <value>MIDI 檔案</value>
+  </data>
+  <data name="FileType_DrumMap" xml:space="preserve">
+    <value>鼓組對應</value>
+  </data>
+  <data name="About_License" xml:space="preserve">
+    <value>授權條款</value>
+  </data>
+  <data name="About_Version" xml:space="preserve">
+    <value>版本 {0}</value>
   </data>
 </root>

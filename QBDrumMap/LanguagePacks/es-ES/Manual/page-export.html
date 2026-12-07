@@ -1,62 +1,12 @@
 <!DOCTYPE html>
-
-<html lang="es">
-<head>
-<meta charset="utf-8"/>
-<title>Exportar</title>
-<link href="content.css" rel="stylesheet"/>
-</head>
-<body>
-<div class="container">
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Exportar</title><link rel="stylesheet" href="../../../Resources/Document/Manual/content.css"></head>
+<body><main class="container">
 <h1>Exportar</h1>
-<p>Exporta el mapa de percusión.</p>
-<div class="image-wrapper">
-<img height="400" src="image/page-export_pic_1.png" width="650"/>
-</div>
-<h2 id="howtouse">Cómo utilizar</h2>
-<p>
-            Seleccione el destino de exportación de la lista de kits en el lado derecho de la pantalla (se pueden realizar múltiples selecciones).
-            Presione el botón de exportación deseado.
-            Seleccione la ubicación de almacenamiento en el cuadro de diálogo de selección de carpeta que aparece.
-            La carpeta seleccionada se registra en el archivo de configuración y se convierte en la carpeta de selección predeterminada la próxima vez que exporte.
-        </p>
-<h3>Usar articulación Si se marca</h3>
-<p>Usar nombre de tono de articulación, el nombre de la articulación se usará preferentemente para el nombre del tono.</p>
-<p>Al exportar un mapa de percusión normal, puede especificar si desea utilizar o no la articulación en Usar articulación al exportar. Si selecciona no utilizar la articulación</p>
-<p>, el contenido mostrado en la lista de tonos se mostrará tal cual. Si selecciona Usar articulación</p>
-<p>, el orden de clasificación estará determinado por la articulación vinculada en lugar del contenido mostrado en la lista de tonos.</p>
-<p>La información de la partitura de batería y la combinación de colores se generarán solo si selecciona Usar articulación. (No hay información de esquema de color para Cubase)</p>
-<h2 id="filename">Acerca del nombre del archivo</h2>
-<p>El nombre del archivo será el nombre del kit. Extensión<em></em>. Si ya existe un archivo con el mismo nombre, se sobrescribirá y reemplazará.</p>
-<p class="note">La lista de tonos para Studio One, el mapa de batería para Cubase y el texto tsv se muestran en la carpeta del nombre del complemento.</p>
-<h2 id="filetype">Tipo de archivo</h2>
-<p>Los archivos que se pueden exportar son los siguientes.</p>
-<ul>
-<li>
-                Mapa de batería normal
-                <ul>
-<li>Lista de tonos para Studio One</li>
-<li>Mapa de batería para Cubase</li>
-</ul>
-</li>
-<li>
-                Mapa de batería mapeado
-                <ul>
-<li>Mapa de batería para Cubase</li>
-<li>Plantilla para Note Mapper</li>
-</ul>
-</li>
-<li>
-                Otros
-                <ul>
-<li>tsv text</li>
-</ul>
-</li>
-</ul>
-<p>Al exportar un mapa de batería mapeado, seleccione el mapa de batería (kit) como fuente.</p>
-<h2 id="qbdrummer">Acerca del CSV para QB Drummer</h2>
-<p>En el CSV para QB Drummer, a cada articulación se le asigna un número secuencial exclusivo del CSV.</p>
-<p class="note">Si cambia la configuración o el orden de las articulaciones del mapa de batería, estos números pueden cambiar, por lo que combinar archivos CSV de antes y después del cambio puede no convertirse correctamente. Después de modificar el mapa de batería, vuelva a exportar el CSV de los kits que utilice.</p>
-</div>
-</body>
-</html>
+<h2 id="howtouse">Cómo usar</h2><ol><li>Abra Exportar y marque uno o más Kits de destino en la lista.</li><li>Para Exportar basado en kit, elija el origen en Kit base.</li><li>Pulse el botón de exportación deseado y seleccione una carpeta de destino.</li></ol><p>Usar nombres de articulación como nombres de nota da preferencia al nombre de la articulación como nombre del tono. Usar articulaciones al exportar controla si la información de articulación determina el orden en un mapa simple; sin ella, se usa el orden de la lista de tonos. La información de partitura y color depende del formato de exportación y del ajuste de articulación.</p>
+<h3>Kits de destino</h3>
+<p>Use la casilla junto a cada Kit para incluirlo. Las filas marcadas se resaltan. La selección normal de filas es independiente de las casillas. Las páginas Exportar y Convertir MIDI mantienen estados de marcado separados.</p>
+<ul><li><strong>Seleccionar todo</strong>: Marca todos los Kits.</li><li><strong>Desmarcar todo</strong>: Desmarca todos los Kits.</li><li><strong>Seleccionar rango</strong>: Marque al menos dos Kits y ejecute este comando para marcar todos los Kits entre la primera y la última fila marcada en orden de lista. El rango puede abarcar varios grupos e incluye Kits en grupos contraídos.</li><li><strong>Expandir todo</strong> y <strong>Contraer todo</strong>: Expande o contrae todos los grupos.</li></ul>
+<p>Pase el puntero sobre los iconos de la barra de herramientas para ver estos nombres, o haga clic derecho en la lista de Kits para los mismos comandos. Debajo de la lista, <strong>Filas</strong> muestra el total de Kits y <strong>Marcados</strong> los incluidos en la operación. Contraer un grupo conserva sus casillas, y los Kits marcados en grupos contraídos siguen procesándose.</p>
+<figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/export.png" alt="Página Exportar con Kits de destino marcados y opciones de exportación visibles"><figcaption>Marque los Kits de destino y elija un formato de exportación.</figcaption></figure>
+<h2 id="filename">Nombres de archivo y sobrescritura</h2><p>Las exportaciones de Studio One, Cubase, REAPER, texto y QB Drummer crean una carpeta por plugin y usan nombres de archivo basados en el kit. Los archivos existentes con el mismo nombre pueden sobrescribirse. Note Mapper escribe <code>Templates.txt</code> en la carpeta elegida. Compruebe el destino antes de exportar. La carpeta elegida se recuerda en la configuración para cada formato.</p><h2 id="filetype">Tipos de archivo</h2><ul><li>Exportar mapa simple: Studio One <code>.pitchlist</code>, Cubase <code>.drm</code> y REAPER <code>.lua</code>.</li><li>Exportar basado en kit: Mapa de batería de Cubase o plantilla de Note Mapper, basados en el kit de origen seleccionado.</li><li>Otra exportación: texto <code>.tsv</code> y preset de QB Drummer <code>.csv</code>.</li></ul><p>QB Drummer asigna números a las articulaciones (hasta 4095). Cambiar la configuración o el orden de las articulaciones puede cambiar esos números; vuelva a exportar todos los kits usados juntos tras esos cambios.</p>
+</main></body></html>

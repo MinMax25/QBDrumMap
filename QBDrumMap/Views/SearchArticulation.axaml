@@ -1,0 +1,69 @@
+<Window
+    x:Class="QBDrumMap.Views.SearchArticulation"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:status="using:libQBAvalonia.Controls"
+    xmlns:bh="using:Avalonia.Xaml.Interactivity"
+    xmlns:bhqb="using:libQBAvalonia.Behaviors"
+    xmlns:loc="using:libQBAvalonia.Localization"
+    Title="{loc:Loc Key=QBDrumMap.Resources.Label_Articulations}"
+    Icon="/Resources/QB.ico"
+    WindowStartupLocation="CenterOwner"
+    CanResize="False"
+    CanMinimize="False"
+    ShowInTaskbar="False"
+    Width="480"
+    Height="600"
+    Background="{DynamicResource QBWorkspaceBackground}">
+    <Grid Margin="16">
+        <DockPanel>
+            <DockPanel DockPanel.Dock="Top" Margin="4">
+                <Label MinWidth="100" VerticalContentAlignment="Center" Content="{loc:Loc Key=QBDrumMap.Resources.Label_Articulation}" />
+                <TextBox
+                    Classes="qb-clear-text"
+                    PlaceholderText="{loc:Loc Key=QBDrumMap.Resources.Label_ArticulationFilter}"
+                    Text="{Binding FilterArticulationName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+            </DockPanel>
+            <Grid RowDefinitions="*,Auto">
+                <DataGrid x:Name="countedGrid"
+                    Classes="Standard"
+                    IsReadOnly="True"
+                    ItemsSource="{Binding Articulations}">
+                    <bh:Interaction.Behaviors>
+                        <bhqb:DataGridExtendBehavior CountsOnly="True" />
+                    </bh:Interaction.Behaviors>
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Width="44">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button
+                                        ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.ButtonSelect}"
+                                        Background="Transparent"
+                                        BorderThickness="0"
+                                        Focusable="False"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        Command="{Binding DataContext.ConfirmArticulationCommand, RelativeSource={RelativeSource FindAncestor, AncestorType=Window}}"
+                                        CommandParameter="{Binding}">
+                                        <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapConfirmSelectionIcon}" Width="16" Height="16" />
+                                    </Button>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn
+                            Width="200"
+                            Header="{loc:Loc Key=QBDrumMap.Resources.Label_Articulation}"
+                            Binding="{Binding Name}" />
+                        <DataGridTextColumn
+                            Width="*"
+                            Header="{loc:Loc Key=QBDrumMap.Resources.Label_Part}"
+                            Binding="{Binding Converter={StaticResource GetPartNameConverter}}" />
+                    </DataGrid.Columns>
+                </DataGrid>
+                <status:DataGridStatusBar Grid.Row="1" Grid="{Binding #countedGrid}"
+                                          RowsLabel="{loc:Loc Key=QBDrumMap.Resources.DataGridRows}"
+                                          SelectedLabel="{loc:Loc Key=QBDrumMap.Resources.DataGridSelected}" />
+            </Grid>
+        </DockPanel>
+    </Grid>
+</Window>

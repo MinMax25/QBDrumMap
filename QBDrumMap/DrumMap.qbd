@@ -21049,7 +21049,7 @@
       "ID": 9,
       "Name": "GM",
       "PluginType": "GM",
-      "MidiOutDevice": "Microsoft GS Wavetable Synth",
+      "MidiOutDevice": "",
       "SoundCheckChannel": "Channel10",
       "Kits": [
         {

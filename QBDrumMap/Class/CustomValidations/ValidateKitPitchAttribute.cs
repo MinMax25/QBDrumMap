@@ -15,7 +15,7 @@ public class ValidateKitPitchAttribute
 
         if (str.Length < 0 || str.Length > ExModel.NAME_MAX_LENGTH)
         {
-            return new ValidationResult(string.Format(App.Text("LenghtLessLThan", Resources.LenghtLessLThan), App.NameText("KitPitch", Name.KitPitch), ExModel.NAME_MAX_LENGTH));
+            return new ValidationResult(string.Format(ValidationText.Get("LenghtLessLThan", "{0} must be at most {1} characters."), ValidationText.Name("KitPitch"), ExModel.NAME_MAX_LENGTH));
         }
 
         return ValidationResult.Success;

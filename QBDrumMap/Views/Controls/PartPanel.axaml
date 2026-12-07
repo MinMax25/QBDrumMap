@@ -1,0 +1,270 @@
+<UserControl
+    x:Class="QBDrumMap.Views.Controls.PartPanel"
+    x:Name="root"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:status="using:libQBAvalonia.Controls"
+    xmlns:loc="using:libQBAvalonia.Localization"
+    xmlns:qb="using:libQBAvalonia.Controls"
+    xmlns:sys="using:System"
+    xmlns:cubase="using:QBDrumMap.Class.Cubase"
+    xmlns:bh="using:Avalonia.Xaml.Interactivity"
+    xmlns:bhlocal="using:QBDrumMap.Behaviors"
+    xmlns:studio="using:QBDrumMap.Class.StudioOne"
+    xmlns:controls="using:QBDrumMap.Views.Controls">
+    <Grid RowDefinitions="32,*,Auto">
+        <StackPanel
+            Grid.Row="0"
+            Orientation="Horizontal">
+            <TextBlock
+                Margin="12,0,0,0"
+                VerticalAlignment="Center"
+                FontSize="{StaticResource LargeFontSize}"
+                Text="{Binding Part?.Name}" />
+        </StackPanel>
+
+        <HeaderedContentControl
+            Grid.Row="1"
+            Classes="GroupBox"
+            Margin="4"
+            Header="{loc:Loc Key=QBDrumMap.Resources.Label_Articulations}">
+            <Grid RowDefinitions="Auto,*">
+                <StackPanel
+                    Grid.Row="0"
+                    Orientation="Horizontal"
+                    IsEnabled="{Binding IsCommandEnabled}">
+                    <Button
+                        Classes="CommandPanel"
+                        Command="{Binding AddCommand}"
+                        ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.ButtonAdd}">
+                        <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapAddIcon}" Width="18" Height="18" />
+                    </Button>
+                    <Button
+                        Classes="CommandPanel"
+                        Command="{Binding MoveTopCommand}"
+                        ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.ButtonMoveTop}">
+                        <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapMoveTopIcon}" Width="18" Height="18" />
+                    </Button>
+                    <Button
+                        Classes="CommandPanel"
+                        Command="{Binding MoveUpCommand}"
+                        ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.ButtonMoveUp}">
+                        <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapMoveUpIcon}" Width="18" Height="18" />
+                    </Button>
+                    <Button
+                        Classes="CommandPanel"
+                        Command="{Binding MoveDownCommand}"
+                        ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.ButtonMoveDown}">
+                        <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapMoveDownIcon}" Width="18" Height="18" />
+                    </Button>
+                    <Button
+                        Classes="CommandPanel"
+                        Command="{Binding MoveBottomCommand}"
+                        ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.ButtonMoveBottom}">
+                        <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapMoveBottomIcon}" Width="18" Height="18" />
+                    </Button>
+                    <Button
+                        Classes="CommandPanel"
+                        Command="{Binding DeleteSelectedArticulationsCommand}"
+                        ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.Title_Command_Delete}">
+                        <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapDeleteIcon}" Width="18" Height="18" />
+                    </Button>
+                </StackPanel>
+                <Grid Grid.Row="1" RowDefinitions="*,Auto">
+                    <DataGrid x:Name="countedGrid"
+                        Classes="Standard"
+                        SelectionMode="Extended"
+                        ItemsSource="{Binding ArticulationsView}">
+                        <bh:Interaction.Behaviors>
+                            <bhlocal:PluginDataGridBehavior
+                                IsEditing="{Binding IsEditing}"
+                                SelectedRows="{Binding SelectedArticulations}"
+                                SelectedRow="{Binding SelectedArticulation}"
+                                DeleteCommand="{Binding DeleteSelectedArticulationsCommand}" />
+                        </bh:Interaction.Behaviors>
+                        <DataGrid.Columns>
+                            <DataGridTextColumn
+                                Width="200"
+                                Header="{loc:Loc Key=QBDrumMap.Resources.Label_Articulation}"
+                                Binding="{Binding Name, Mode=TwoWay, UpdateSourceTrigger=LostFocus, Converter={StaticResource TrimConverter}}" />
+                            <DataGridTemplateColumn
+                                Header="{loc:Loc Key=QBDrumMap.Resources.Label_Complement}"
+                                Width="220">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <controls:ButtonArticulation
+                                            ButtonCommand="{Binding #root.DataContext.SearchComplementCommand}"
+                                            ClearCommand="{Binding #root.DataContext.ClearComplementCommand}"
+                                            CommandParameter="{Binding}">
+                                            <controls:ButtonArticulation.LabelText>
+                                                <MultiBinding Converter="{StaticResource GetArticulationNameConverter}">
+                                                    <Binding Path="Complement" />
+                                                    <Binding />
+                                                </MultiBinding>
+                                            </controls:ButtonArticulation.LabelText>
+                                        </controls:ButtonArticulation>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <status:DataGridStatusBar Grid.Row="1" Grid="{Binding #countedGrid}"
+                                              RowsLabel="{loc:Loc Key=QBDrumMap.Resources.DataGridRows}"
+                                              SelectedLabel="{loc:Loc Key=QBDrumMap.Resources.DataGridSelected}" />
+                </Grid>
+            </Grid>
+        </HeaderedContentControl>
+
+        <Expander
+            Grid.Row="2"
+            Margin="4"
+            HorizontalAlignment="Stretch"
+            IsExpanded="{Binding IsScoreExpanded, Mode=TwoWay}">
+            <Expander.Header>
+                <TextBlock Text="{loc:Loc Key=QBDrumMap.Resources.Label_Score}" />
+            </Expander.Header>
+            <Grid ColumnDefinitions="160,*">
+                <controls:ScorePitchSelector
+                    Grid.Column="0"
+                    ScorePitch="{Binding Part?.ScorePitch, TargetNullValue=0}"
+                    NoteHead="{Binding Part?.NoteHead, TargetNullValue={x:Static studio:StudioOneNoteHead.None}}"
+                    Technique="{Binding Part?.Technique, TargetNullValue={x:Static studio:StudioOneTechnique.None}}" />
+                <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                    <StackPanel Orientation="Horizontal" Margin="2">
+                        <Label Width="120" VerticalContentAlignment="Center" Content="Score Pitch" />
+                        <ComboBox
+                            Width="114"
+                            SelectedValue="{Binding Part?.ScorePitch, Mode=TwoWay, Converter={StaticResource IgnoreNullConvertBackConverter}}"
+                            SelectedValueBinding="{Binding Pitch}"
+                            qb:ComboBoxHelper.IsClearEnabled="True"
+                            qb:ComboBoxHelper.ClearButtonText="{loc:Loc Key=QBDrumMap.Resources.Title_Command_Clear}"
+                            qb:ComboBoxHelper.ClearTarget="SelectedValue"
+                            ItemsSource="{Binding ScoreNotePitches}">
+                            <qb:ComboBoxHelper.ClearValue><x:Int32>0</x:Int32></qb:ComboBoxHelper.ClearValue>
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Note}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" Margin="2">
+                        <Label Width="120" VerticalContentAlignment="Center" Content="{loc:Loc Key=QBDrumMap.Resources.Label_Color}" />
+                        <qb:FlyoutColorPicker
+                            x:Name="PartColorPicker"
+                            Width="90"
+                            Height="28"
+                            HorizontalAlignment="Left"
+                            IsAlphaEnabled="True"
+                            IsAlphaVisible="True"
+                            Color="{Binding SelectedColor, Mode=TwoWay}"
+                            FlyoutOpened="OnColorFlyoutOpened"
+                            FlyoutClosed="OnColorFlyoutClosed" />
+                        <Button
+                            Classes="CommandPanel"
+                            Width="24"
+                            Height="24"
+                            Command="{Binding ClearColorCommand}"
+                            ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.Title_Command_Clear}">
+                            <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapClearIcon}" Width="14" Height="14" />
+                        </Button>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" Margin="2">
+                        <Label Width="120" VerticalContentAlignment="Center" Content="Note Head" />
+                        <ComboBox
+                            Width="164"
+                            SelectedItem="{Binding Part?.NoteHead, Mode=TwoWay}"
+                            qb:ComboBoxHelper.IsClearEnabled="True"
+                            qb:ComboBoxHelper.ClearButtonText="{loc:Loc Key=QBDrumMap.Resources.Title_Command_Clear}"
+                            qb:ComboBoxHelper.ClearValue="{x:Static studio:StudioOneNoteHead.None}"
+                            ItemsSource="{Binding StudioOneNoteHeads}" />
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" Margin="2">
+                        <Label Width="120" VerticalContentAlignment="Center" Content="Technique" />
+                        <ComboBox
+                            Width="164"
+                            SelectedItem="{Binding Part?.Technique, Mode=TwoWay}"
+                            qb:ComboBoxHelper.IsClearEnabled="True"
+                            qb:ComboBoxHelper.ClearButtonText="{loc:Loc Key=QBDrumMap.Resources.Title_Command_Clear}"
+                            qb:ComboBoxHelper.ClearValue="{x:Static studio:StudioOneTechnique.None}"
+                            ItemsSource="{Binding StudioOneTechniques}" />
+                    </StackPanel>
+
+                    <HeaderedContentControl
+                        Classes="GroupBox"
+                        Header="Cubase">
+                        <StackPanel>
+                            <DockPanel Margin="2">
+                                <Label Width="130" VerticalContentAlignment="Center" Content="Instrument Entity ID" />
+                                <ComboBox
+                                    HorizontalAlignment="Stretch"
+                                    SelectedValue="{Binding Part?.InstrumentEntityID, Mode=TwoWay, Converter={StaticResource IgnoreNullConvertBackConverter}}"
+                                    SelectedValueBinding="{Binding Key}"
+                                    qb:ComboBoxHelper.IsClearEnabled="True"
+                                    qb:ComboBoxHelper.ClearButtonText="{loc:Loc Key=QBDrumMap.Resources.Title_Command_Clear}"
+                                    qb:ComboBoxHelper.ClearTarget="SelectedValue"
+                                    qb:ComboBoxHelper.ClearValue="{x:Static sys:String.Empty}"
+                                    ItemsSource="{Binding InstrumentsComboSource}">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Value}" />
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </DockPanel>
+                            <DockPanel Margin="2">
+                                <Label Width="130" VerticalContentAlignment="Center" Content="Voice" />
+                                <ComboBox
+                                    HorizontalAlignment="Stretch"
+                                    SelectedItem="{Binding Part?.Voice, Mode=TwoWay}"
+                                    qb:ComboBoxHelper.IsClearEnabled="True"
+                                    qb:ComboBoxHelper.ClearButtonText="{loc:Loc Key=QBDrumMap.Resources.Title_Command_Clear}"
+                                    qb:ComboBoxHelper.ClearValue="{x:Static cubase:CubaseVoiceType.Up1}"
+                                    ItemsSource="{Binding VoiceTypes}" />
+                            </DockPanel>
+                            <DockPanel Margin="2">
+                                <Label Width="130" VerticalContentAlignment="Center" Content="Note Head Set" />
+                                <ComboBox
+                                    HorizontalAlignment="Stretch"
+                                    SelectedValue="{Binding Part?.NoteHeadSet, Mode=TwoWay, Converter={StaticResource IgnoreNullConvertBackConverter}}"
+                                    SelectedValueBinding="{Binding Key}"
+                                    qb:ComboBoxHelper.IsClearEnabled="True"
+                                    qb:ComboBoxHelper.ClearButtonText="{loc:Loc Key=QBDrumMap.Resources.Title_Command_Clear}"
+                                    qb:ComboBoxHelper.ClearTarget="SelectedValue"
+                                    ItemsSource="{Binding NoteHeadSetComboSource}">
+                                    <qb:ComboBoxHelper.ClearValue><x:Int32>0</x:Int32></qb:ComboBoxHelper.ClearValue>
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Value}" />
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </DockPanel>
+                            <DockPanel Margin="2">
+                                <Label Width="130" VerticalContentAlignment="Center" Content="Technique Entity ID" />
+                                <ComboBox
+                                    HorizontalAlignment="Stretch"
+                                    SelectedValue="{Binding Part?.TechniqueEntityID, Mode=TwoWay, Converter={StaticResource IgnoreNullConvertBackConverter}}"
+                                    SelectedValueBinding="{Binding Key}"
+                                    qb:ComboBoxHelper.IsClearEnabled="True"
+                                    qb:ComboBoxHelper.ClearButtonText="{loc:Loc Key=QBDrumMap.Resources.Title_Command_Clear}"
+                                    qb:ComboBoxHelper.ClearTarget="SelectedValue"
+                                    qb:ComboBoxHelper.ClearValue="{x:Static sys:String.Empty}"
+                                    ItemsSource="{Binding TechniqueComboSource}">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Value}" />
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </DockPanel>
+                        </StackPanel>
+                    </HeaderedContentControl>
+                </StackPanel>
+            </Grid>
+        </Expander>
+    </Grid>
+</UserControl>

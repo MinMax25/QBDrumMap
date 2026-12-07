@@ -1,62 +1,12 @@
 <!DOCTYPE html>
-
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8"/>
-<title>导出</title>
-<link href="content.css" rel="stylesheet"/>
-</head>
-<body>
-<div class="container">
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>导出</title><link rel="stylesheet" href="../../../Resources/Document/Manual/content.css"></head>
+<body><main class="container">
 <h1>导出</h1>
-<p>导出鼓映射。</p>
-<div class="image-wrapper">
-<img height="400" src="image/page-export_pic_1.png" width="650"/>
-</div>
-<h2 id="howtouse">如何使用</h2>
-<p>
-            从屏幕右侧的套件列表中选择导出目标（可以多选），
-            按所需的导出按钮。
-            在出现的文件夹选择对话框中选择存储位置。
-            所选文件夹将记录在设置文件中，并在下次导出时成为默认选择文件夹。
-        </p>
-<h3>使用运音法 如果选中</h3>
-<p>使用运音法音高名称，则音高名称将优先使用运音法名称。</p>
-<p>导出普通鼓映射时，您可以在导出时使用运音中指定是否使用运音。如果您选择不使用</p>
-<p>发音，音调列表中显示的内容将按原样输出。如果您选择使用</p>
-<p>运音，排序顺序将由链接的运音决定，而不是音高列表的显示内容。仅当您选择使用发音时，才会输出</p>
-<p>鼓乐谱信息和配色方案。 （Cubase 没有配色方案信息）</p>
-<h2 id="filename">关于文件名</h2>
-<p>文件名将是套件名称。<em>扩展</em>。如果已存在同名文件，则会覆盖并替换该文件。 Studio One 的</p>
-<p class="note">音高列表、Cubase 的鼓图和 tsv 文本在插件名称文件夹下输出。</p>
-<h2 id="filetype">文件类型</h2>
-<p>可导出的文件如下。</p>
-<ul>
-<li>
-                正常鼓映射
-                <ul>
-<li>Studio One 的音调列表</li>
-<li>Cubase 鼓映射</li>
-</ul>
-</li>
-<li>
-                映射鼓映射
-                <ul>
-<li>Cubase 鼓映射</li>
-<li>音符映射器模板</li>
-</ul>
-</li>
-<li>
-                其他
-                <ul>
-<li>tsv 文本</li>
-</ul>
-</li>
-</ul>
-<p>导出映射鼓映射时，选择鼓映射（套件）作为源。</p>
-<h2 id="qbdrummer">关于 QB Drummer 用 CSV</h2>
-<p>在 QB Drummer 用的 CSV 中，会为每个奏法分配 CSV 专用的连续编号。</p>
-<p class="note">更改鼓映射的奏法构成或排列顺序后，这些编号可能会发生变化，因此将更改前后的 CSV 组合使用可能无法正确转换。更改鼓映射后，请重新导出所用套件的 CSV。</p>
-</div>
-</body>
-</html>
+<h2 id="howtouse">使用方法</h2><ol><li>打开导出页面，在列表中勾选一个或多个目标套件。</li><li>若执行“基于基准套件导出”，请在“基准套件”中选择源套件。</li><li>点击所需的导出按钮并选择目标文件夹。</li></ol><p>“使用奏法名称作为音高名称”会优先以奏法名称作为音高名称。“导出时使用奏法”控制基础映射是否按奏法信息排序；未勾选时按音高列表顺序排序。乐谱与颜色信息取决于导出格式及奏法设置。</p>
+<h3>目标套件</h3>
+<p>勾选每个套件旁的复选框将其纳入操作。已勾选行会高亮显示。普通行选择与复选框相互独立。导出页面和转换 MIDI 页面各自保存独立的勾选状态。</p>
+<ul><li><strong>全选</strong>：勾选所有套件。</li><li><strong>全部取消</strong>：取消勾选所有套件。</li><li><strong>范围选择</strong>：先勾选至少两个套件，执行此命令即可勾选列表顺序中首个与最后一个已勾选行之间的全部套件。范围可跨分组，且包含已折叠分组中的套件。</li><li><strong>全部展开</strong>与<strong>全部折叠</strong>：展开或折叠所有分组。</li></ul>
+<p>将鼠标悬停在工具栏图标上可查看命令名称，也可在套件列表中右键调用相同命令。列表下方的<strong>行数</strong>显示套件总数，<strong>已勾选</strong>显示纳入操作的数量。折叠分组不会丢失勾选状态，已折叠分组中勾选的套件仍会被处理。</p>
+<figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/export.png" alt="已勾选目标套件并显示导出选项的导出页面"><figcaption>勾选目标套件并选择导出格式。</figcaption></figure>
+<h2 id="filename">文件名与覆盖</h2><p>Studio One、Cubase、REAPER、文本和 QB Drummer 导出会为每个插件创建文件夹，并使用基于套件的文件名。同名现有文件可能会被覆盖。Note Mapper 会在所选文件夹中写入 <code>Templates.txt</code>。导出前请确认目标位置。各格式所选文件夹会记录在设置中供下次使用。</p><h2 id="filetype">文件类型</h2><ul><li>导出基础映射：Studio One <code>.pitchlist</code>、Cubase <code>.drm</code> 和 REAPER <code>.lua</code>。</li><li>基于基准套件导出：基于所选源套件的 Cubase 鼓组映射或 Note Mapper 模板。</li><li>其他导出：文本 <code>.tsv</code> 和 QB Drummer 预设 <code>.csv</code>。</li></ul><p>QB Drummer 会为奏法分配编号（最多 4095）。修改奏法配置或顺序可能会改变这些编号；修改后请重新导出所有配合使用的套件。</p>
+</main></body></html>

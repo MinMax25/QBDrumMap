@@ -1,0 +1,36 @@
+<Window
+    x:Class="QBDrumMap.Views.About"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:libQBAvalonia.Localization"
+    xmlns:vm="using:QBDrumMap.ViewModels"
+    x:DataType="vm:AboutViewModel"
+    Title="{Binding Title}" Icon="/Resources/QB.ico"
+    WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+    CanMinimize="False" CanMaximize="False"
+    Width="680" Height="540" MinWidth="460" MinHeight="380"
+    Background="{DynamicResource QBWorkspaceBackground}">
+    <Grid Margin="24" RowDefinitions="Auto,*,Auto" RowSpacing="16">
+        <Grid ColumnDefinitions="72,*" ColumnSpacing="16">
+            <Image Width="64" Height="64" Source="/Resources/QB.ico" />
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                <TextBlock Text="{Binding ApplicationName}" FontSize="22" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding Version}" Foreground="{DynamicResource QBSecondaryText}" />
+                <TextBlock Text="{Binding Copyright}" Foreground="{DynamicResource QBSecondaryText}" />
+            </StackPanel>
+        </Grid>
+        <Border Grid.Row="1" Background="{DynamicResource QBPanelBackground}"
+                BorderBrush="{DynamicResource QBSubtleBorder}" BorderThickness="1" CornerRadius="8" Padding="16">
+            <Grid RowDefinitions="Auto,*" RowSpacing="10">
+                <TextBlock Text="{loc:Loc Key=QBDrumMap.Resources.About_License}" FontSize="14" FontWeight="SemiBold" />
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <TextBlock Text="{Binding License}" TextWrapping="Wrap" />
+                </ScrollViewer>
+            </Grid>
+        </Border>
+        <WrapPanel Grid.Row="2" Orientation="Horizontal">
+            <Button Margin="0,0,24,4" Padding="0" Background="Transparent" BorderThickness="0" Tag="https://github.com/MinMax25/QBDrumMap" Click="OnLinkClicked"><TextBlock Text="Github" TextDecorations="Underline" /></Button>
+            <Button Margin="0,0,0,4" Padding="0" Background="Transparent" BorderThickness="0" Tag="https://www.youtube.com/@minmax23" Click="OnLinkClicked"><TextBlock Text="YouTube" TextDecorations="Underline" /></Button>
+        </WrapPanel>
+    </Grid>
+</Window>

@@ -20,22 +20,16 @@ public class TechniqueVisibilityValue : IElementVisibility
 
     public bool Stac { get; set; }
 
-    public bool[] Values
-    {
-        get
-        {
-            return
-            [
-                Circ,
-                Ccir,
-                Plus,
-                Trm1,
-                Trm2,
-                Trm3,
-                Stac
-            ];
-        }
-    }
+    public bool[] Values =>
+    [
+        Circ,
+        Ccir,
+        Plus,
+        Trm1,
+        Trm2,
+        Trm3,
+        Stac
+    ];
 
     public TechniqueVisibilityValue(
         StudioOneTechnique technique,

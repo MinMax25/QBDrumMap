@@ -1,71 +1,20 @@
 <!DOCTYPE html>
-
-<html lang="en">
-<head>
-<meta charset="utf-8"/>
-<title>Introduction</title>
-<link href="content.css" rel="stylesheet"/>
-</head>
-<body>
-<div class="container">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Introduction</title><link rel="stylesheet" href="../content.css"></head>
+<body><main class="container">
 <h1>Introduction</h1>
-<p>This is a drum map editor used in DAW (Studio One, Cubase).</p>
-<div class="image-wrapper">
-<img height="400" src="image/intoro_pic_1.png" width="650"/>
-</div>
+
+<figure class="image-wrapper"><img src="image/plugin-kit-pitch.png" alt="Plugin page with a plugin, kit and pitch list selected"><figcaption>The Plugin page connects an instrument and kit to its pitch list.</figcaption></figure>
+<h2 id="overview">Overview</h2>
+<p>Built-in drum map editors differ between DAWs in both workflow and features. Using the same drum instrument in multiple DAWs can mean maintaining the same map separately in each one. Drum instruments also differ in their instruments, articulations (playing techniques), and MIDI note assignments, making it difficult to reuse recorded MIDI parts when switching drum instruments.</p>
+<p>QBDrumMap is a drum map management and conversion tool designed to reduce this work. It lets you maintain drum maps independently of your DAW and export files for different DAWs. By linking the notes of different drum instruments to shared parts and articulations, it also helps convert existing MIDI data between them.</p>
+<p>Drum instruments do not always place the same sound on the same MIDI note. A snare hit in one kit, for example, may use a different pitch in another. QBDrumMap lets you describe each kit's pitches and connect corresponding sounds through a shared articulation, such as a snare hit. Once both kits are mapped, Convert MIDI can translate notes from a source kit to checked target kits using those associations.</p>
+<p>A <strong>Plugin</strong> identifies an instrument, a <strong>Kit</strong> holds its map, and each <strong>Pitch</strong> describes a MIDI note in that kit. <strong>Parts</strong> represent instruments such as kick or snare; their <strong>Articulations</strong> describe the ways those instruments are played. Parts also hold score settings. Define these relationships once and maintain them together in a QBD project, then use them across your kits.</p>
+<p>Export creates DAW-specific files, including Studio One pitch lists, Cubase drum maps and REAPER scripts. The Pitch context menu can import Studio One <code>.pitchlist</code>, Cubase <code>.drm</code> and QBDrumMap text <code>.tsv</code> maps; TSV export also makes the map data available to external text editors. See <a href="page-export.html">Export</a> for the available formats and options.</p>
+<p>While editing, use the speaker buttons to send MIDI notes for sound checks through a configured output device. Kit Program Change settings provide MSB, LSB and program values for compatible instruments, reducing the need to switch sounds manually. Availability depends on the connected instrument and MIDI configuration.</p>
+<h3>Development Background</h3>
+<p>For the story behind QBDrumMap and the problems it was created to address, see the note article series <a href="https://note.com/quirky_poppy7602/m/m8d4bb805f654" target="_blank" rel="noopener noreferrer">QBDrumMap Development Story</a> (in Japanese).</p>
 <h2 id="system-requirements">System Requirements</h2>
-<p>Operating environment is Windows OS only. Complies with</p>
-<p>Studio One Pro Windows system requirements.</p>
-<h2 id="purpose">Program Overview</h2>
-<ol>
-<li>
-                Absorbs differences between sound sources
-                <ul>
-<li>
-                        By separating the management of articulation information that can be used common to each sound source, it is possible to unify articulations that were different between sound sources.
-                    </li>
-<li>
-                        By including drum score information in the articulation information, there is no need to set the DAW's score information individually.
-                    </li>
-</ul>
-</li>
-<li>
-                Utilizing common drum maps
-                <ul>
-<li>
-                        The map data managed by this software is managed as a json file that can be converted to "Studio Oe" and "Cubase".
-                    </li>
-<li>
-                        Map data can be imported and exported in TSV format. This allows editing with an external editor (such as Excel).
-                    </li>
-<li>
-                        Previously, map files were edited for each sound source or expansion pack, but with this software, they are centrally managed as one JSON data, making map files easier to maintain.
-                    </li>
-<li>
-                        The file formats that can be imported are the ".pitchlist" file of "Studio One", the ".drm" file of "Cubase", and the ".tsv" file exported by this software.<br/>
-                        *Only the output pitch is imported from the Cubase map.
-                    </li>
-</ul>
-</li>
-<li>
-                Improved convenience
-                <ul>
-<li>
-                        Equipped with a function that allows you to perform a sound check (listening) when creating a drum map.
-                    </li>
-<li>
-                        Program change information for sound sources of various standards such as GM, GM2, GS, and XG can be registered. In addition, since the registered program number and system exclusive data are sent when editing the map, it is possible to work without operating the sound source as much as possible.
-                    </li>
-</ul>
-</li>
-</ol>
-<h2 id="disclaimer">Disclaimer</h2>
-<p>
-            This software is "free software" and may be used free of charge for personal use only.
-            The author or provider assumes no responsibility for any defects in this software or for any damage caused by using this software.
-            Obtain and use the software at your own risk and expense.
-            The provision of this software may be discontinued without notice. The author or provider assumes no responsibility for any loss or damage incurred by users or third parties as a result of termination of this provision.
-        </p>
-</div>
-</body>
-</html>
+<p>This guide covers the Avalonia edition, version 3.0.0. The application is for Windows and uses Windows MIDI APIs for MIDI device connections. It requires Windows (x64) and the .NET 10 Runtime (x64). It is distributed as ZIP files that do not include the .NET runtime. Supported Windows versions follow the operating systems supported by .NET 10. Development and testing are done on Windows 11 (x64); other Windows versions have not been tested.</p>
+<h2 id="disclaimer">License and disclaimer</h2>
+<ul><li>QBDrumMap is free software provided under the MIT License. See Help &gt; About QBDrumMap or <code>Resources/license.txt</code> for the license text.</li><li>Third-party libraries and assets that are bundled or used remain subject to the license terms of their respective owners.</li><li>The author or provider assumes no responsibility for any defects in this software or for any damage caused by using it.</li><li>Obtain and use the software at your own risk and expense.</li><li>The provision of this software may be discontinued without notice. The author or provider assumes no responsibility for any loss or damage incurred by users or third parties as a result.</li></ul>
+</main></body></html>

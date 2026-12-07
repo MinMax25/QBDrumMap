@@ -1,36 +1,16 @@
 <!DOCTYPE html>
-
-<html lang="ko">
-<head>
-<meta charset="utf-8"/>
-<title>MIDI 변환</title>
-<link href="content.css" rel="stylesheet"/>
-</head>
-<body>
-<div class="container">
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MIDI 변환</title><link rel="stylesheet" href="../../../Resources/Document/Manual/content.css"></head>
+<body><main class="container">
 <h1>MIDI 변환</h1>
-<p>MIDI 데이터 (SMF)를 변환합니다.</p>
-<div class="image-wrapper">
-<img height="400" src="image/page-convert_pic_1.png" width="650"/>
-</div>
-<h2 id="howtouse">사용법</h2>
-<p>
-            컨버트 소스 키트를 기본 키트에서 선택합니다.<br/>
-            Target Midi File의 오른쪽에 있는 버튼으로 변환할 파일을 가져옵니다.<br/>
-            혹은, 페이지내에 MIDI 파일을 드래그＆드롭 해도 받아들일 수가 있습니다. (ver 1.0.1 이후)<br/>
-            화면 오른쪽의 키트 리스트에서 컨버트 대상을 선택(복수 선택 가능), 컨버트 버튼을 누릅니다.
-        </p>
-<h2 id="specifications">변환 사양</h2>
-<p>드럼 맵의 아티큘레이션 설정을 기반으로 변환을 수행합니다.</p>
-<p>
-            아티큘레이션이 지정되지 않은 피치는 원래 파일 이름의 시작 부분에 '#'이 붙어 별도의 데이터로 출력됩니다.
-        </p>
-<p class="note">예를 들어, 변환 소스가 GM 맵의 타악기를 포함하는 데이터인 경우와 같이 드럼 파트와 타악기 파트가 분리됩니다.</p>
-<p>변환 출력 파일은 원본 파일과 동일한 폴더에 만들어집니다.</p>
-<p class="note">출력 형식이 Format0이면 원본 파일 이름 +_converted로 폴더를 만든 다음 변환 된 드럼 맵 이름으로 파일을 만듭니다.</p>
-<p class="note">출력 형식이 Format1이면 원본 파일 이름 +_converted로 파일을 만든 다음 변환 된 드럼 맵 이름으로 트랙을 만듭니다.</p>
-<h3>출력 형식 정보</h3>
-<p>Cubase를 사용하는 경우 MIDI 파일의 트랙을 개별적으로 처리 할 수 ​​없으므로 Format0을 사용하는 것이 좋습니다.</p>
-</div>
-</body>
-</html>
+<h2 id="howtouse">사용 방법</h2><ol><li>기준 키트에서 원본 키트를 선택합니다.</li><li>MIDI 파일 선택 옆의 파일 버튼으로 <code>.mid</code> 파일을 고르거나 페이지에 파일을 드롭합니다.</li><li>출력 형식에서 Format0 또는 Format1을 선택하고 하나 이상의 대상 키트를 체크한 뒤 변환을 누릅니다.</li></ol>
+<h3>대상 키트</h3>
+<p>각 키트 옆의 체크박스를 사용해 포함합니다. 체크된 행은 강조 표시됩니다. 일반 행 선택은 체크박스와 독립적입니다. 내보내기 페이지와 MIDI 변환 페이지는 별도의 체크 상태를 유지합니다.</p>
+<ul><li><strong>모두 선택</strong>: 모든 키트를 체크합니다.</li><li><strong>모두 해제</strong>: 모든 키트의 체크를 해제합니다.</li><li><strong>범위 선택</strong>: 두 개 이상의 키트를 체크한 뒤 이 명령을 실행하면 목록 순서상 처음과 마지막 체크된 행 사이의 모든 키트가 체크됩니다. 범위는 여러 그룹에 걸칠 수 있으며 접힌 그룹의 키트도 포함됩니다.</li><li><strong>모두 펼치기</strong> 및 <strong>모두 접기</strong>: 모든 그룹을 펼치거나 접습니다.</li></ul>
+<p>도구 모음 아이콘에 마우스를 올리면 이름을 볼 수 있으며 키트 목록을 우클릭해도 같은 명령을 사용할 수 있습니다. 목록 아래에서 <strong>행</strong>은 전체 키트 수, <strong>체크됨</strong>은 작업에 포함된 수를 표시합니다. 그룹을 접어도 체크 상태는 유지되며 접힌 그룹의 체크된 키트도 정상 처리됩니다.</p>
+<figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/midi-convert.png" alt="기준 키트 선택기, 형식 선택기 및 체크된 대상 키트가 있는 MIDI 변환 페이지"><figcaption>원본 키트, MIDI 파일 및 출력 형식을 선택한 뒤 대상 키트를 체크합니다.</figcaption></figure>
+<h2 id="specifications">변환 사양</h2><p>변환은 원본 키트와 대상 키트의 아티큘레이션 맵을 사용합니다. 매핑된 아티큘레이션이 없는 원본 노트는 원래 피치 그대로 별도 보관되므로, 예를 들어 미할당 퍼커션을 매핑된 드럼 노트와 분리할 수 있습니다. 별도 출력은 <code>#</code> 뒤에 원본 키트 이름이 붙으며 노트 온 이벤트가 있을 때 생성됩니다.</p>
+<p>Format 0은 원본 파일 옆에 원본 이름 뒤에 <code> Converted</code>가 붙은 폴더를 만들고, 체크된 각 대상 키트마다 별도의 <code>.mid</code> 파일을 생성합니다. 매핑되지 않은 노트가 있으면 해당 폴더에 <code>#&lt;원본 키트&gt;.mid</code> 파일로 저장됩니다. 또한 생성된 <code>.mid</code> 파일 이름을 추적하기 위해 <code>.qbdrummap-manifest</code>라는 숨김 매니페스트 파일이 해당 폴더에 직접 기록됩니다.</p>
+<ul><li><strong>안전한 정리 및 재변환 거부</strong>: 대상 폴더가 이미 존재하고 비어 있지 않으면 출력을 다시 생성하기 전에 <code>.qbdrummap-manifest</code>에 나열된 관리 대상 <code>.mid</code> 파일만 삭제합니다. MIDI가 아닌 파일, 하위 폴더, 재분석 지점(심볼릭 링크/정션) 또는 목록에 없는 <code>.mid</code> 파일이 있으면 사용자 데이터를 보호하기 위해 아무것도 삭제하지 않고 오류와 함께 재변환을 거부합니다.</li><li><strong>매니페스트 없이 이전 버전이 만든 폴더</strong>: <code>.qbdrummap-manifest</code>가 없는 비어 있지 않은 폴더(예: 이전 버전이 생성한 폴더)는 비관리 폴더로 간주되어 재변환이 거부됩니다. 필요한 파일을 다른 곳으로 옮긴 뒤 폴더를 비우거나 삭제하고 다시 변환하세요.</li><li><strong>같은 이름의 파일을 수동 교체할 때의 제한</strong>: 매니페스트는 파일 이름만으로 추적하므로 출력 폴더의 <code>.mid</code> 파일을 매니페스트에 등록된 같은 이름의 다른 파일로 수동 교체해도 여전히 관리 대상으로 취급되어 다음 재변환 시 덮어쓰기/삭제됩니다. 보관할 파일은 다른 폴더로 백업하거나 이동하세요.</li><li><strong>서로 다른 QBD 파일에서 같은 출력 폴더를 공유할 때 주의</strong>: 서로 다른 <code>.qbd</code> 프로젝트에서 같은 원본 MIDI 파일(같은 <code> Converted</code> 폴더)에 대해 Format 0 변환을 실행하면 이전 프로젝트가 생성한 관리 대상 <code>.mid</code> 파일이 삭제됩니다. 프로젝트별로 별도의 MIDI 파일이나 폴더를 사용하세요.</li></ul>
+<p>Format 1은 원본 옆에 <code> Converted.mid</code>가 붙은 단일 파일을 기록합니다. 시스템 이벤트 트랙과 각 대상 키트 트랙이 포함되며, 매핑되지 않은 노트가 있으면 별도의 <code>#&lt;원본 키트&gt;</code> 트랙도 포함됩니다. 기존 출력 파일이 덮어씌워질 수 있으므로 변환 전에 대상을 확인하세요.</p>
+<p>Cubase 작업 흐름에서 키트별 개별 MIDI 파일이 필요하면 Format 0을 선택하여 원하는 파일을 개별적으로 가져오세요.</p>
+</main></body></html>

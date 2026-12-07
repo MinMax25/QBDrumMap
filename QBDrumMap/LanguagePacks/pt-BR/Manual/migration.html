@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Migração de versões anteriores</title><link rel="stylesheet" href="../../../Resources/Document/Manual/content.css"></head>
+<body><main class="container">
+<h1>Migração de versões anteriores</h1>
+<p>Como migrar da edição WPF anterior para a edição Avalonia 3.0.0. A migração foi verificada com dados da <strong>versão WPF 2.1.0</strong>. A compatibilidade com outras versões não foi verificada.</p>
+<h2 id="qbd">Arquivos QBD</h2>
+<p>Arquivos QBD salvos pelo WPF 2.1.0 podem ser carregados e salvos pela 3.0.0. Também foi verificado que um arquivo salvo pela 3.0.0 carrega e salva novamente no WPF 2.1.0. Um arquivo com quebras de linha LF é regravado com CRLF ao ser salvo.</p>
+<p><strong>Backup</strong>: Antes de abrir seus arquivos QBD na 3.0.0, copie-os para outra pasta. Use essas cópias se algo der errado.</p>
+<h2 id="settings">Mover configurações</h2>
+<p>O arquivo de configurações <code>Setting.toml</code> fica em um novo local e não é movido automaticamente.</p>
+<table><tr><th>Versão</th><th>Local</th></tr><tr><td>WPF 2.1.0</td><td>A pasta que contém o executável WPF</td></tr><tr><td>3.0.0</td><td><code>%APPDATA%\QBDrumMap\Setting.toml</code></td></tr></table>
+<p>Você pode abrir <code>%APPDATA%\QBDrumMap</code> digitando esse caminho na barra de endereços do Explorador de Arquivos.</p>
+<ol>
+<li><strong>Feche tanto o aplicativo antigo quanto o novo.</strong> Um arquivo copiado enquanto o novo aplicativo está aberto será sobrescrito ao fechá-lo.</li>
+<li>Copie o <code>Setting.toml</code> antigo para outra pasta como backup.</li>
+<li>Se <code>%APPDATA%\QBDrumMap</code> já contiver <code>Setting.toml</code>, faça backup dele também com outro nome. Crie a pasta se ela não existir.</li>
+<li>Se você usava um idioma adicional, coloque um pacote de idioma compatível com a 3.0.0 em <code>Languages/&lt;culture-code&gt;/</code> na pasta do novo aplicativo <strong>antes de iniciar</strong>. Sem ele, o idioma será substituído por inglês (en-US) e salvo assim. Não foi verificado se pacotes de idioma do WPF funcionam sem alterações.</li>
+<li>Copie o <code>Setting.toml</code> antigo para <code>%APPDATA%\QBDrumMap</code>.</li>
+<li>Inicie o novo aplicativo e verifique os itens abaixo.</li>
+</ol>
+<p>O Dicionário de nomes de partes é salvo em <code>Setting.toml</code>, portanto esses passos o mantêm. Se o dicionário estiver vazio, as entradas padrão são adicionadas.</p>
+<h2 id="recovery">Verificação e recuperação</h2>
+<p>Após iniciar, verifique tema, Cor de destaque, Idioma, Página inicial, Caminho de instalação do Cubase e Dicionário de nomes de partes na página Configurações. Confirme também se o último arquivo abre e, se necessário, as pastas iniciais de exportação.</p>
+<p><strong>Cor de destaque</strong>: Os mesmos 23 nomes de cores da edição WPF são suportados. Um valor ausente, vazio ou fora da lista vira Steel. Não foi verificado se as cores têm aparência idêntica na tela em relação à edição WPF.</p>
+<p><strong>Recuperação</strong>: Feche ambos os aplicativos e restaure os arquivos <code>Setting.toml</code> de backup. Se o novo aplicativo não tinha configurações para backup, renomeie <code>%APPDATA%\QBDrumMap\Setting.toml</code> para usar os padrões na próxima inicialização.</p>
+<p>Se o arquivo de configurações for inválido, o aplicativo inicia com todas as configurações padrão, salva o original como <code>.bak</code> na mesma pasta e exibe um aviso.</p>
+<p><strong>Configurações de dispositivos MIDI</strong>: Abra Opções do plugin na página Plugin e verifique se os dispositivos usados estão selecionados e exibidos como Conectado. O dispositivo de entrada MIDI e o tom fixo de entrada MIDI ficam em <code>Setting.toml</code>; o dispositivo de saída MIDI e o canal de saída ficam salvos por plugin no arquivo QBD. Se um dispositivo não estiver selecionado ou mostrar Não conectado, selecione-o novamente e salve o arquivo QBD após alterar a saída. O exemplo incluído <code>DrumMap.qbd</code> não tem dispositivo de saída MIDI definido.</p>
+<h2 id="limits">O que não é transferido</h2>
+<ul><li>O arquivo <code>Setting.json</code> das versões 1.x não pode ser lido pela 3.0.0. Configure novamente a página Configurações, incluindo o Dicionário de nomes de partes.</li><li>O comportamento com hardware MIDI real e DAWs após a migração não foi verificado. Teste no seu ambiente antes de usar em trabalho real.</li></ul>
+</main></body></html>

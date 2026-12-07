@@ -1,178 +1,37 @@
 <!DOCTYPE html>
-<html lang="ja">
-
-<head>
-    <meta charset="UTF-8">
-    <title>プラグイン</title>
-    <link rel="stylesheet" href="content.css">
-</head>
-
-<body>
-    <div class="container">
-        <h1>プラグイン</h1>
-        <p>ドラムマップの編集を行います。</p>
-
-        <h2 id="drummap">ドラムマップの編集</h2>
-        <p>プラグイン、キットの情報を設定します。</p>
-        <div class="image-wrapper">
-            <img src="image/page-plugin_pic_7_.png" />
-        </div>
-        <ul>
-            <li class="sub-text">プラグインリストよりプラグインを選択します。プラグインが無い場合、プラグインを追加します。</li>
-            <li class="sub-text">キットリストよりキットを選択します。キットが無い場合、キットを追加します。</li>
-            <li class="sub-text">ピッチリストでマップ設定を行います。</li>
-        </ul>
-
-        <h2 id="pitchlist">ピッチリスト</h2>
-        <p>VST（ドラム音源）で定義されているドラムマップ情報を設定します。</p>
-        <div class="image-wrapper">
-            <img src="image/page-plugin_pic_8.png" />
-        </div>
-
-        <ul>
-            <li class="sub-text">
-                名称
-                <ul>
-                    <li class="sub-text">ピッチ名を入力します。空白の場合はピッチ未設定となります。</li>
-                </ul>
-            </li>
-            <li class="sub-text">
-                アーティキュレーション
-                <ul>
-                    <li class="sub-text">検索ボタンからアーティキュレーション選択画面を開き、該当するものを選びます。</li>
-                </ul>
-            </li>
-            <li class="sub-text">
-                セパレータ
-                <ul>
-                    <li class="sub-text">コンボボックスより該当するものを選びます。</li>
-                </ul>
-            </li>
-        </ul>
-
-        <h3 id="filter">フィルター</h3>
-        <p>ピッチ名、アーティキュレーション名により絞り込みを行います。</p>
-        <div class="image-wrapper">
-            <img src="image/page-plugin_pic_5.png" width="40%" height="40%" />
-        </div>
-        <p>アスタリスク(*)によるワイルドカード指定ができます。</p>
-        <ul>
-            <li>未指定場合は完全一致</li>
-            <li>キーワードの先頭につけた場合は後方一致</li>
-            <li>キーワードの末尾につけた場合は前方一致</li>
-            <li>キーワードの前後につけた場合は部分一致</li>
-        </ul>
-
-        <h3>ソート</h3>
-        <ul>
-            <li class="sub-text">該当するピッチ行の各項目を入力します。</li>
-            <li class="sub-text">
-                列見出しをクリックで並び順の変更が可能です。
-                <ul>
-                    <li class="sub-text">一回目のクリックで昇順、二回目で降順、三回目で初期状態に戻ります。</li>
-                    <li class="sub-text">ソートされた状態では一部編集機能に制限があります。編集する場合は初期状態に戻してください。</li>
-                </ul>
-            </li>
-        </ul>
-
-        <h2 id="soundcheck">サウンドチェック</h2>
-        <div class="image-wrapper">
-            <img src="image/page-plugin_pic_6.png" />
-        </div>
-        <p>ピッチリスト各行にあるスピーカーアイコンをクリックすると、該当行のノートオン・オフメッセージがMIDIポートに送信されます。</p>
-
-        <h2 id="contextmenu">コンテクストメニュー</h2>
-        <p>ピッチリスト上の右クリックで表示されます。</p>
-        <div class="contextmenu-wrapper">
-            <div class="contextmenu-image">
-                <img src="image/page-plugin_pic_2.png" />
-            </div>
-            <ul class="contextmenu-list">
-                <li class="sub-text">アーティキュレーションマップ表示</li>
-                <li class="sub-text">
-                    ドラムマップエクスポート
-                    <ul>
-                        <li class="sub-text">Studio One</li>
-                        <li class="sub-text">Cubase</li>
-                        <li class="sub-text">.tsvテキスト</li>
-                    </ul>
-                </li>
-                <li class="sub-text">ドラムマップインポート (.pitchlist, .drm, .tsv)</li>
-                <li class="sub-text">
-                    ピッチリスト並び替え
-                    <ul>
-                        <li class="sub-text">ピッチ順に並び替え</li>
-                        <li class="sub-text">前方に寄せる</li>
-                    </ul>
-                </li>
-                <li class="sub-text">他のマップからアーティキュレーションをコピーする</li>
-                <li class="sub-text">
-                    アーティキュレーション自動引き当て
-                    <ul>
-                        <li class="sub-text">マップデータのアーティキュレーション（パーツ名辞書、他Kitの設定、類似度マッチング）をもとに、未設定のピッチへアーティキュレーションを自動設定します。</li>
-                        <li class="sub-text">GM/GS/XGプラグインの場合、パーカッション用途の標準ノートは自動設定の対象外となります。</li>
-                        <li class="sub-text">名前はあるがアーティキュレーションが決まらなかったピッチにはSeparatorに「Separate」が設定されます。</li>
-                    </ul>
-                </li>
-                <li class="sub-text">
-                    アーティキュレーションとセパレータをクリア
-                    <ul>
-                        <li class="sub-text">キット内全ピッチのアーティキュレーションとセパレータを未設定の状態に戻します（ピッチ名は変更されません）。</li>
-                    </ul>
-                </li>
-            </ul>
-        </div>
-
-        <h2 id="articulationmap">アーティキュレーションマップ</h2>
-        <p class="sub-text">コンテクストメニューからの呼び出しで表示されます。どのピッチがどのアーティキュレーションに割当たったかをここで確認できます。</p>
-        <div class="image-wrapper">
-            <img src="image/page-plugin_pic_3.png" width="60%" height="60%" alt="アーティキュレーションマップ" />
-        </div>
-        <p class="sub-text">アーティキュレーションに紐づけされたピッチが表示されます。</p>
-        <p class="note">Sub列のチェック付きは自動補間されたピッチです。</p>
-
-
-        <h2 id="options">プラグインオプション</h2>
-        <div class="image-wrapper">
-            <img src="image/page-plugin_pic_9.png" />
-        </div>
-        <ul>
-            <li class="sub-text">
-                Sound Check Velocity
-                <ul>
-                    <li class="sub-text">サウンドチェックボタン押下時に出力されるノートオンのヴェロシティ値を設定します。</li>
-                </ul>
-            </li>
-            <li class="sub-text">
-                Input Fixed
-                <ul>
-                    <li class="sub-text">MIDI In Fixed Pitchを有効にします。</li>
-                </ul>
-            </li>
-            <li class="sub-text">
-                MIDI In Device
-                <ul>
-                    <li class="sub-text">MIDIキーボードが接続されているポートを選択します。不要の場合はブランクを選択してください。使用可能な場合は"Connected"、使用不能な場合は"Not Connected"と表示されます。</li>
-                </ul>
-            </li>
-            <li class="sub-text">
-                MIDI In Fixed Pitch
-                <ul>
-                    <li class="sub-text">
-                        受付するMIDIキーボードのノートオン・オフメッセージのピッチを指定します。<br />
-                        この値を指定し"Input Fixed"を有効にすると、
-                        MIDIキーボードの入力がピッチリストで選択したノートオン・オフメッセージに変換され出力されます。
-                    </li>
-                </ul>
-            </li>
-            <li class="sub-text">
-                MIDI Out Device
-                <ul>
-                    <li class="sub-text">MIDIメッセージの出力先を選択します。使用可能な場合は"Connected"、使用不能な場合は"Not Connected"と表示されます。</li>
-                </ul>
-            </li>
-        </ul>
-    </div>
-</body>
-
-</html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>プラグインとキット</title><link rel="stylesheet" href="../content.css"></head>
+<body><main class="container">
+<h1>プラグインとキット</h1>
+<p>プラグインページでドラムマップを編集します。</p>
+<h2 id="drummap">ドラムマップの編集</h2><ol><li>プラグインリストからプラグインを選択します。なければ追加します。</li><li>キットリストからキットを選択します。なければ追加します。</li><li>ピッチリストでマップを設定します。</li></ol>
+<figure class="image-wrapper"><img src="image/plugin-kit-pitch.png" alt="プラグイン、キット、ピッチの各パネル"><figcaption>プラグインとキットを選択してピッチを編集します。</figcaption></figure>
+<h3>Program Change</h3><p>ピッチリストの下のProgram Changeを開くと、キットごとのMSB、LSB、PGを設定できます。<strong>キットを選択すると、MIDI出力デバイスへ音源のリセットメッセージ（プラグインタイプがGM、GM2、GS、XGの場合はその規格のもの）、バンクセレクト、プログラムチェンジが送られます。</strong>接続中の機器の状態が変わるため注意してください。</p>
+<h2 id="pitchlist">ピッチリスト</h2><p>VSTなどのドラム音源で定義されたマップ情報を設定します。</p>
+<figure class="image-wrapper"><img src="image/pitch-sound-check.png" alt="GMのピッチ名、アーティキュレーション、スピーカーボタン"><figcaption>ピッチリストでMIDIピッチと名前、アーティキュレーションを関連付けます。</figcaption></figure>
+<ul><li>名前：ピッチ名を入力します。空欄の場合はピッチ未設定で、アーティキュレーションとセパレータは設定できません。</li><li>アーティキュレーション：検索ボタンから選択画面を開いて該当する奏法を選びます。同じ名前のピッチが複数ある場合は、まとめて設定するか確認されます。</li><li>セパレータ：コンボボックスから適切な値を選びます。</li></ul>
+<h3 id="filter">フィルター</h3><p>ピッチ名（名前フィルター）とアーティキュレーション名（アーティキュレーションフィルター）で絞り込みます。両方の条件を入力すると、両方に一致する行を表示します。アーティキュレーション名の絞り込み中は未割当のピッチを除外します。</p>
+<figure class="image-wrapper"><img src="image/pitch-filter.png" alt="名前フィルターにワイルドカードを指定して絞り込んだ例"><figcaption>Snareと*Snare*はどちらもSnareを含む名前に一致します。</figcaption></figure>
+<p>大文字と小文字を区別しません。空欄または空白文字のみでそのフィルターを解除します。入力欄の×でも解除できます。絞り込み中は行の移動とコンテキストメニューを使用できません。</p>
+<ul><li><code>snare</code>または<code>*snare*</code>は部分一致。</li><li><code>*snare</code>は後方一致。</li><li><code>snare*</code>は前方一致。</li><li><code>sn*re</code>はsnから始まりreで終わる名前に一致。*は0文字以上に対応します。</li><li><code>*</code>は任意の名前に一致。アーティキュレーションフィルターではアーティキュレーションの割り当てが必要です。</li></ul>
+<p>アーティキュレーションの選択ウィンドウでも同じ検索規則を使います。</p>
+<h3>ソート</h3><p>ピッチ、ノート、名前の列見出しをクリックして並び順を変更します。1回目のクリックで昇順、2回目で降順、3回目で元の並びに戻ります。ソート中は行の移動とコンテキストメニューを使用できません。</p>
+<h2 id="soundcheck">サウンドチェック</h2><p>ピッチリストの各行のスピーカーアイコンを押すと、その行のノートオン・オフメッセージがMIDI出力デバイスへ送られます。</p>
+<figure class="image-wrapper"><img src="image/sound-check-detail.png" alt="ピッチと名前の左側にあるスピーカーボタン"><figcaption>ピッチ行のスピーカーボタンで音を確認します。</figcaption></figure>
+<h2 id="contextmenu">コンテキストメニュー</h2><p>ピッチリスト上で右クリックすると表示されます。</p>
+<figure class="image-wrapper"><img src="image/pitch-context-menu.png" alt="ピッチリストで開いたコンテキストメニュー"><figcaption>右クリックでマップ操作を選びます。</figcaption></figure>
+<ul>
+<li><strong>アーティキュレーションマップ表示</strong></li>
+<li><strong>Studio One形式でエクスポート／Cubase形式でエクスポート／テキスト(.tsv)でエクスポート</strong>：選択中のキットのドラムマップを出力します。</li>
+<li><strong>ドラムマップのインポート</strong>：<code>.pitchlist</code>、<code>.drm</code>、<code>.tsv</code>を読み込みます。</li>
+<li><strong>ピッチの昇順に並び替え</strong></li>
+<li><strong>名前付きを前方に詰める</strong>：名前のあるピッチを先に、空欄のピッチを後に並べます。</li>
+<li><strong>アーティキュレーションのコピー</strong>：下のコンボボックスでコピー元のキットを選んでから実行します。同じピッチ番号のアーティキュレーションとセパレータをコピーします。コピー先で名前が空欄のピッチは、両方とも未設定になります。</li>
+<li><strong>アーティキュレーション自動引き当て</strong>：パーツ名辞書、他のキットの設定、類似度を使って未設定ピッチへ割り当て、結果の件数を表示します。GM/GS/XGのプラグインでは、パーカッション用途の標準ノートは対象外です。名前はあるがアーティキュレーションが決まらないピッチにはセパレータのSeparateが設定されます。</li>
+<li><strong>アーティキュレーションとセパレータをクリア</strong>：キット内の全ピッチを未設定に戻します。ピッチ名は変更しません。</li>
+</ul>
+<h2 id="articulationmap">アーティキュレーションマップ</h2><p>コンテキストメニューから開き、各アーティキュレーションに関連付けられたピッチを確認できます。「補間」列のチェックは自動補間されたピッチを示します。色の列を除く列見出しをクリックすると並べ替えできます。1回目のクリックで昇順、2回目で降順、3回目で元の並びに戻ります。</p>
+<figure class="image-wrapper"><img src="image/articulation-map.png" alt="GM キットのアーティキュレーションマップ"><figcaption>割り当てられたピッチと自動補間されたピッチを確認できます。</figcaption></figure>
+<h2 id="options">プラグインオプション</h2><p>サウンドチェックの前に、受信する音源に合わせて出力先とチャンネルを設定してください。</p>
+<figure class="image-wrapper"><img src="image/plugin-options.png" alt="サウンドチェックとMIDIデバイスの設定"><figcaption>プラグインオプションでMIDI接続とサウンドチェックを設定します。</figcaption></figure>
+<ul><li>サウンドチェックベロシティ：試聴時に送るノートオンのベロシティを設定します。</li><li>入力ピッチ固定：MIDI入力固定ピッチを有効にします。</li><li>プラグインタイプ：音源の種類を指定します。</li><li>MIDI入力デバイス：MIDIキーボードの接続先を選択します。不要なら空欄にします。接続状態は「接続済み」または「未接続」で表示されます。</li><li>MIDI入力固定ピッチ：受け付けるキーボードのピッチを指定します。入力ピッチ固定を有効にすると、その入力はピッチリストで選択したピッチのノートオン・オフに変換して出力されます。</li><li>MIDI出力デバイス：MIDIメッセージの出力先を選びます。接続状態は「接続済み」または「未接続」で表示されます。</li><li>MIDI出力チャンネル：MIDI出力に使うチャンネルを指定します。</li></ul>
+</main></body></html>

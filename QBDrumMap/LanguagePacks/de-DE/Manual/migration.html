@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Umstieg von früheren Versionen</title><link rel="stylesheet" href="../../../Resources/Document/Manual/content.css"></head>
+<body><main class="container">
+<h1>Umstieg von früheren Versionen</h1>
+<p>So wechseln Sie von der früheren WPF-Edition auf die Avalonia-Edition 3.0.0. Die Migration wurde mit Daten aus <strong>WPF-Version 2.1.0</strong> geprüft. Die Kompatibilität mit anderen Versionen wurde nicht geprüft.</p>
+<h2 id="qbd">QBD-Dateien</h2>
+<p>Mit WPF 2.1.0 gespeicherte QBD-Dateien lassen sich in 3.0.0 laden und speichern. Ebenso wurde geprüft, dass eine in 3.0.0 gespeicherte Datei wieder in WPF 2.1.0 geladen und gespeichert werden kann. Eine Datei mit LF-Zeilenumbrüchen wird beim Speichern mit CRLF neu geschrieben.</p>
+<p><strong>Sicherung</strong>: Kopieren Sie Ihre QBD-Dateien vor dem Öffnen in 3.0.0 in einen anderen Ordner. Verwenden Sie diese Kopien, falls Probleme auftreten.</p>
+<h2 id="settings">Einstellungen übernehmen</h2>
+<p>Die Einstellungsdatei <code>Setting.toml</code> wird an einem neuen Speicherort abgelegt. Sie wird nicht automatisch verschoben.</p>
+<table><tr><th>Version</th><th>Speicherort</th></tr><tr><td>WPF 2.1.0</td><td>Der Ordner mit der WPF-Programmdatei</td></tr><tr><td>3.0.0</td><td><code>%APPDATA%\QBDrumMap\Setting.toml</code></td></tr></table>
+<p>Sie können <code>%APPDATA%\QBDrumMap</code> öffnen, indem Sie diesen Pfad in die Adressleiste des Datei-Explorers eingeben.</p>
+<ol>
+<li><strong>Beenden Sie sowohl die alte als auch die neue Anwendung.</strong> Eine Datei, die bei laufender neuer Anwendung kopiert wird, wird beim Beenden überschrieben.</li>
+<li>Kopieren Sie die alte <code>Setting.toml</code> als Sicherung in einen separaten Ordner.</li>
+<li>Falls <code>%APPDATA%\QBDrumMap</code> bereits eine <code>Setting.toml</code> enthält, sichern Sie diese ebenfalls unter einem anderen Namen. Erstellen Sie den Ordner, falls er noch nicht existiert.</li>
+<li>Wenn Sie eine zusätzliche Sprache verwendet haben, legen Sie ein für 3.0.0 geeignetes Sprachpaket <strong>vor dem ersten Start</strong> unter <code>Languages/&lt;culture-code&gt;/</code> im neuen Anwendungsordner ab. Andernfalls wird die Sprache auf Englisch (en-US) zurückgesetzt und so gespeichert. Ob WPF-Sprachpakete unverändert funktionieren, wurde nicht geprüft.</li>
+<li>Kopieren Sie die alte <code>Setting.toml</code> nach <code>%APPDATA%\QBDrumMap</code>.</li>
+<li>Starten Sie die neue Anwendung und prüfen Sie die folgenden Punkte.</li>
+</ol>
+<p>Das Teilenamen-Wörterbuch wird in <code>Setting.toml</code> gespeichert und daher mit diesen Schritten übernommen. Ist das Wörterbuch leer, werden die Standardeinträge ergänzt.</p>
+<h2 id="recovery">Prüfung und Wiederherstellung</h2>
+<p>Prüfen Sie nach dem Start auf der Einstellungsseite Design, Akzentfarbe, Sprache, Startseite, Cubase-Installationspfad und Teilenamen-Wörterbuch. Prüfen Sie außerdem, ob Ihre zuletzt geöffnete Datei geladen wird und bei Bedarf die voreingestellten Exportordner stimmen.</p>
+<p><strong>Akzentfarbe</strong>: Es werden dieselben 23 Farbnamen wie in der WPF-Edition unterstützt. Ein nicht enthaltener, leerer oder fehlender Wert wird auf Steel gesetzt. Ob die Farben auf dem Bildschirm exakt wie in der WPF-Edition aussehen, wurde nicht geprüft.</p>
+<p><strong>Wiederherstellung</strong>: Beenden Sie beide Anwendungen und spielen Sie die gesicherten <code>Setting.toml</code>-Dateien zurück. Falls die neue Anwendung noch keine gesicherten Einstellungen hatte, benennen Sie <code>%APPDATA%\QBDrumMap\Setting.toml</code> um; beim nächsten Start werden die Standardwerte verwendet.</p>
+<p>Ist die Einstellungsdatei ungültig, startet die Anwendung mit allen Standardeinstellungen, sichert die Originaldatei als <code>.bak</code> im selben Ordner und zeigt einen Hinweis an.</p>
+<p><strong>MIDI-Geräteeinstellungen</strong>: Öffnen Sie auf der Plugin-Seite die Plugin-Optionen und prüfen Sie, ob Ihre verwendeten Geräte ausgewählt sind und als „Verbunden“ angezeigt werden. Das MIDI-Eingabegerät und die feste MIDI-Eingangstonhöhe werden in <code>Setting.toml</code> gespeichert; das MIDI-Ausgabegerät und der Ausgabekanal werden je Plugin in der QBD-Datei gespeichert. Ist ein Gerät nicht ausgewählt oder zeigt „Nicht verbunden“, wählen Sie es erneut aus und speichern Sie nach einer Änderung der Ausgabe die QBD-Datei. In der mitgelieferten Beispieldatei <code>DrumMap.qbd</code> ist kein MIDI-Ausgabegerät eingestellt.</p>
+<h2 id="limits">Was nicht übernommen wird</h2>
+<ul><li>Die Datei <code>Setting.json</code> der Versionen 1.x kann von 3.0.0 nicht gelesen werden. Richten Sie die Einstellungsseite einschließlich des Teilenamen-Wörterbuchs neu ein.</li><li>Das Verhalten mit realer MIDI-Hardware und DAWs nach der Migration wurde nicht geprüft. Prüfen Sie es vor dem produktiven Einsatz in Ihrer Umgebung.</li></ul>
+</main></body></html>

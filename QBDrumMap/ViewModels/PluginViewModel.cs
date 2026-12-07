@@ -1,23 +1,25 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.Windows;
-using System.Windows.Data;
+using Avalonia.Collections;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using libQB.Attributes;
-using QBDrumMap.Class;
+using libQBAvalonia.Attributes;
+using libQBAvalonia.DialogServices;
+using libQBAvalonia.Localization;
+using libQBAvalonia.UndoRedo;
 using QBDrumMap.Class.MapModels;
-using QBDrumMap.Class.Services;
 using QBDrumMap.ViewModels.Controls;
 using QBDrumMap.Views;
 
 namespace QBDrumMap.ViewModels;
 
-[DIPage<PluginPage>]
-public partial class PluginViewModel : ViewModelBaseHasContents
+[DIPage<PluginPage>(CacheMode = PageCacheMode.Enabled)]
+public partial class PluginViewModel : ViewModelBase
 {
-    [ObservableProperty]
-    private ICollectionView _pluginsView;
+    private readonly MapData _mapData;
+    private readonly IDialogService _dialog;
+    private readonly IUndoManager _undoManager;
+    private readonly KitPanelFactory _kitPanelFactory;
 
     [ObservableProperty]
     private ObservableCollection<Plugin> _selectedPlugins = new();
@@ -25,168 +27,185 @@ public partial class PluginViewModel : ViewModelBaseHasContents
     [ObservableProperty]
     private Plugin _selectedPlugin;
 
-    public ISettingService Setting
-    {
-        get
-        {
-            return SettingService;
-        }
-    }
+    [ObservableProperty]
+    private bool _isContentEnabled;
 
-    public PluginViewModel(IDIContainer diContainer)
-        : base(diContainer)
-    {
-        Task.Run(InitializeDataAsync);
-        ContentViewModel = App.GetService<KitPanelFactory>()?.Create(null);
+    [ObservableProperty]
+    private KitPanelViewModel _contentViewModel;
 
-        MapData.Loaded += OnMapDataLoaded;
-        MapData.Saved += OnMapDataSaved;
-        MapData.EditStateChanged += OnPropertyChanged;
+    public ObservableCollection<Plugin> Plugins => _mapData.Plugins;
+
+    public DataGridCollectionView PluginsView { get; }
+
+    public PluginViewModel(
+        MapData mapData,
+        IDialogService dialog,
+        IUndoManager undoManager,
+        KitPanelFactory kitPanelFactory)
+    {
+        _mapData = mapData;
+        _dialog = dialog;
+        _undoManager = undoManager;
+        _kitPanelFactory = kitPanelFactory;
+
+        PluginsView = new DataGridCollectionView(Plugins);
+        PluginsView.SortDescriptions.Add(DataGridSortDescription.FromPath(nameof(Plugin.DisplayOrder)));
+        InitializeData();
+        ContentViewModel = _kitPanelFactory.Create(null);
+
+        _mapData.Loaded += OnMapDataLoaded;
+        _mapData.Saved += OnMapDataSaved;
+        _mapData.EditStateChanged += OnMapDataEditStateChanged;
+        PropertyChanged += OnSelfPropertyChanged;
     }
 
     [RelayCommand]
-    private async Task OnDeleteSelectedPlugins()
+    private async Task DeleteSelectedPluginsAsync()
     {
-        if (SelectedPlugins == null || SelectedPlugins.Count == 0)
+        var targets = GetEffectiveSelection().ToArray();
+        if (targets.Length == 0)
         {
             return;
         }
 
-        string names = string.Join("', '", SelectedPlugins.Select(x =>
-        {
-            return x.Name;
-        }));
-
+        string names = string.Join("', '", targets.Select(x => x.Name));
         string message = string.Format(
-            App.Text("Message_Command_Delete"),
-            App.NameText("Plugin", Name.Plugin),
+            Text("Message_Command_Delete", "Delete {0}: {1}?"),
+            NameText("Plugin", "Plugin"),
             names);
 
-        if (await Dialog.ShowConfirmAsync(message, App.Text("Title_Command_Delete")) == false)
+        if (await _dialog.ShowConfirmAsync(message, Text("Title_Command_Delete", "Delete")) != true)
         {
             return;
         }
 
-        foreach (var item in SelectedPlugins.ToArray())
+        foreach (var item in targets)
         {
             item.Kits.Clear();
-            MapData.Plugins.Remove(item);
+            Plugins.Remove(item);
         }
 
         SelectedPlugins.Clear();
         SelectedPlugin = null;
-
-        PluginsView.Refresh();
     }
 
     [RelayCommand]
-    private void OnAdd()
+    private void Add()
     {
-        Plugin plugin = new()
+        int id = _mapData.NewPluginID();
+        string name = $"Plugin{id}";
+        while (Plugins.Any(x => x.Name == name))
         {
-            ID = MapData.NewPluginID()
+            id = _mapData.NewPluginID();
+            name = $"Plugin{id}";
+        }
+
+        var plugin = new Plugin
+        {
+            ID = id,
+            Name = name
         };
-        plugin.Name = $"Plugin{plugin.ID}";
 
-        MapData.Plugins.AddItem(plugin, x => x.DisplayOrder);
-
+        Plugins.AddItem(plugin, x => x.DisplayOrder, PluginsView.Refresh);
         SelectedPlugin = plugin;
     }
 
     [RelayCommand]
-    private void OnMoveTop() => MapData.Plugins.MoveTop(SelectedPlugins, x => x.DisplayOrder);
+    private void MoveTop() => Plugins.MoveTop(GetEffectiveSelection(), x => x.DisplayOrder, PluginsView.Refresh);
 
     [RelayCommand]
-    private void OnMoveUp() => MapData.Plugins.MoveUp(SelectedPlugins, x => x.DisplayOrder);
+    private void MoveUp() => Plugins.MoveUp(GetEffectiveSelection(), x => x.DisplayOrder, PluginsView.Refresh);
 
     [RelayCommand]
-    private void OnMoveDown() => MapData.Plugins.MoveDown(SelectedPlugins, x => x.DisplayOrder);
+    private void MoveDown() => Plugins.MoveDown(GetEffectiveSelection(), x => x.DisplayOrder, PluginsView.Refresh);
 
     [RelayCommand]
-    private void OnMoveBottom() => MapData.Plugins.MoveBottom(SelectedPlugins, x => x.DisplayOrder);
+    private void MoveBottom() => Plugins.MoveBottom(GetEffectiveSelection(), x => x.DisplayOrder, PluginsView.Refresh);
 
-    private void OnPropertyChanged(object sender, PropertyChangedEventArgs e)
+    private ObservableCollection<Plugin> GetEffectiveSelection()
     {
-        switch (e.PropertyName)
+        if (SelectedPlugins != null && SelectedPlugins.Count > 0)
         {
-            case nameof(MapData.EditState):
-                IsCommandEnabled = !MapData.EditState;
-                break;
-            default:
-                break;
+            return SelectedPlugins;
         }
-    }
 
-    private async void OnMapDataLoaded(object sender, RoutedEventArgs e)
-    {
-        await InitializeDataAsync();
-    }
-
-    private async void OnMapDataSaved(object sender, DrumMapIOEventArgs e)
-    {
-        await Application.Current.Dispatcher.InvokeAsync(() =>
+        if (SelectedPlugin != null)
         {
-            PluginsView.Refresh();
-        });
+            return new ObservableCollection<Plugin> { SelectedPlugin };
+        }
+
+        return new ObservableCollection<Plugin>();
     }
 
     partial void OnSelectedPluginChanged(Plugin oldValue, Plugin newValue)
     {
         oldValue?.UnregisterUndoManager();
-        newValue?.RegisterUndoManager(UndoManager);
+        newValue?.RegisterUndoManager(_undoManager);
 
-        IsCommandEnabled = !MapData.EditState;
+        IsCommandEnabled = !_mapData.EditState;
         IsContentEnabled = newValue != null;
 
-        if (newValue != (ContentViewModel as KitPanelViewModel)?.Plugin)
+        if (newValue != ContentViewModel?.Plugin)
         {
             ContentViewModel?.Dispose();
         }
 
-        ContentViewModel = App.GetService<KitPanelFactory>()?.Create(newValue);
+        ContentViewModel = _kitPanelFactory.Create(newValue);
     }
 
-    private async Task InitializeDataAsync()
+    private void OnSelfPropertyChanged(object sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(IsEditing))
+        {
+            _mapData.SetEditState(this, IsEditing);
+        }
+    }
+
+    private void OnMapDataEditStateChanged(object sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(MapData.EditState))
+        {
+            IsCommandEnabled = !_mapData.EditState;
+        }
+    }
+
+    private void OnMapDataLoaded(object sender, DrumMapIOEventArgs e)
+    {
+        InitializeData();
+    }
+
+    private void OnMapDataSaved(object sender, DrumMapIOEventArgs e)
+    {
+        PluginsView.Refresh();
+    }
+
+    private void InitializeData()
     {
         SelectedPlugins.Clear();
+        SelectedPlugin = null;
 
-        var sortedPlugins = await Task.Run(() =>
-        {
-            return MapData.Plugins.OrderBy(x =>
-            {
-                return x.DisplayOrder;
-            }).ToList();
-        });
-
-        await Application.Current.Dispatcher.InvokeAsync(() =>
-        {
-            MapData.RunWithoutDirtyChange(() =>
-            {
-                MapData.Plugins.Clear();
-                foreach (var plugin in sortedPlugins)
-                {
-                    MapData.Plugins.Add(plugin);
-                }
-            });
-
-            PluginsView = CollectionViewSource.GetDefaultView(MapData.Plugins);
-            SelectedPlugin = null;
-
-            MapData.SetEditState(this, false);
-        });
+        _mapData.SetEditState(this, false);
     }
+
+    private static string Text(string key, string fallback)
+        => LocalizationManager.Instance[$"QBDrumMap.Resources.{key}"] ?? fallback;
+
+    private static string NameText(string key, string fallback)
+        => LocalizationManager.Instance[$"QBDrumMap.Name.{key}"] ?? fallback;
 
     protected override void Dispose(bool disposing)
     {
-        base.Dispose(disposing);
-
         if (disposing)
         {
+            _mapData.SetEditState(this, false);
             ContentViewModel?.Dispose();
-            MapData.Loaded -= OnMapDataLoaded;
-            MapData.Saved -= OnMapDataSaved;
-            MapData.EditStateChanged -= OnPropertyChanged;
-            PropertyChanged -= OnPropertyChanged;
+            _mapData.Loaded -= OnMapDataLoaded;
+            _mapData.Saved -= OnMapDataSaved;
+            _mapData.EditStateChanged -= OnMapDataEditStateChanged;
+            PropertyChanged -= OnSelfPropertyChanged;
+            SelectedPlugins.Clear();
         }
+
+        base.Dispose(disposing);
     }
 }

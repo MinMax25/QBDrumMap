@@ -1,72 +1,20 @@
 <!DOCTYPE html>
-
-<html lang="ko">
-<head>
-<meta charset="utf-8"/>
-<title>소개</title>
-<link href="content.css" rel="stylesheet"/>
-</head>
-<body>
-<div class="container">
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>소개</title><link rel="stylesheet" href="../../../Resources/Document/Manual/content.css"></head>
+<body><main class="container">
 <h1>소개</h1>
-<p class="note" lang="en"><strong>Translation notice:</strong> This language pack uses machine translation. Some wording may be unnatural or inaccurate. If anything is unclear, please refer to the English user guide. Translation corrections and suggestions are welcome.</p>
-<p>DAW(Studio One, Cubase)에서 사용하는 드럼 맵 편집기입니다.</p>
-<div class="image-wrapper">
-<img height="400" src="image/intoro_pic_1.png" width="650"/>
-</div>
+<p class="note">이 가이드의 스크린샷은 영어 UI 화면입니다.</p>
+<figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/plugin-kit-pitch.png" alt="플러그인, 키트 및 피치 목록이 선택된 플러그인 페이지"><figcaption>플러그인 페이지에서 악기와 키트를 피치 목록에 연결합니다.</figcaption></figure>
+<h2 id="overview">개요</h2>
+<p>DAW에 내장된 드럼 맵 편집기는 작업 흐름과 기능이 DAW마다 다릅니다. 여러 DAW에서 같은 드럼 악기를 사용하면 각 DAW마다 동일한 맵을 따로 관리해야 할 수 있습니다. 또한 드럼 악기마다 파트, 아티큘레이션(주법), MIDI 노트 배치가 달라 악기를 바꿀 때 기존 MIDI 파트를 재사용하기 어렵습니다.</p>
+<p>QBDrumMap은 이러한 번거로움을 줄이기 위한 드럼 맵 관리 및 변환 도구입니다. DAW와 독립적으로 드럼 맵을 관리하고 여러 DAW용 파일로 내보낼 수 있습니다. 또한 서로 다른 드럼 악기의 노트를 공통 파트와 아티큘레이션에 연결하여 기존 MIDI 데이터를 변환할 수 있습니다.</p>
+<p>드럼 악기마다 같은 소리가 항상 같은 MIDI 노트에 배치되지는 않습니다. 예를 들어 스네어 히트가 다른 키트에서는 다른 피치에 놓일 수 있습니다. QBDrumMap에서는 각 키트의 피치를 정의하고 공통 아티큘레이션을 통해 대응하는 소리를 연결합니다. 두 키트가 모두 매핑되면 MIDI 변환 기능을 통해 원본 키트의 노트를 체크된 대상 키트로 변환할 수 있습니다.</p>
+<p><strong>플러그인</strong>은 악기를, <strong>키트</strong>는 해당 맵을, 각 <strong>피치</strong>는 그 키트의 MIDI 노트를 나타냅니다. <strong>파트</strong>는 킥이나 스네어 같은 악기를 나타내며 <strong>아티큘레이션</strong>은 연주 기법을 정의합니다. 파트에는 악보 설정도 포함됩니다. 이러한 관계를 QBD 프로젝트에 한 번 정의해 두면 여러 키트에서 함께 관리하고 활용할 수 있습니다.</p>
+<p>내보내기 기능으로 Studio One 피치 리스트, Cubase 드럼 맵, REAPER 스크립트 등 DAW별 파일을 생성할 수 있습니다. 피치 컨텍스트 메뉴에서 Studio One <code>.pitchlist</code>, Cubase <code>.drm</code>, QBDrumMap 텍스트 <code>.tsv</code> 맵을 가져올 수 있으며 TSV 내보내기를 통해 외부 텍스트 편집기에서도 편집할 수 있습니다. 사용 가능한 형식과 옵션은 <a href="page-export.html">내보내기</a>를 참조하세요.</p>
+<p>편집 중에는 스피커 버튼을 눌러 설정된 출력 장치로 MIDI 노트를 보내 사운드 체크를 할 수 있습니다. 키트별 Program Change 설정은 호환 악기에 MSB, LSB 및 프로그램 값을 전송하여 수동 전환을 줄여 줍니다. 지원 여부는 연결된 악기와 MIDI 설정에 따라 다릅니다.</p>
+<h3>개발 배경</h3>
+<p>QBDrumMap의 개발 배경과 해결하고자 한 과제는 <a href="https://note.com/quirky_poppy7602/m/m8d4bb805f654" target="_blank" rel="noopener noreferrer">QBDrumMap Development Story</a>(일본어) 연재 기사를 참조하세요.</p>
 <h2 id="system-requirements">시스템 요구 사항</h2>
-<p>운영 환경은 Windows OS 전용입니다.</p>
-<p>Studio One Pro Windows 시스템 요구 사항을 준수합니다.</p>
-<h2 id="purpose">프로그램 개요</h2>
-<ol>
-<li>
-                음원별 차이를 흡수
-                <ul>
-<li>
-                        각 음원 공통으로 사용 가능한 아티큘레이션 정보의 관리를 독립시킴으로써, 음원간에 제대로 된 아티큘레이션을 통일하는 것을 가능하게 합니다.
-                    </li>
-<li>
-                        아티큘레이션 정보에 드럼 스코어 정보를 제공함으로써 DAW의 스코어 정보를 개별적으로 설정하지 않아도 됩니다.
-                    </li>
-</ul>
-</li>
-<li>
-                공통 드럼 맵의 활용
-                <ul>
-<li>
-                        본 소프트웨어로 관리하는 맵 데이터는 "Studio Oe", "Cubase"로의 상호 변환 가능한 형태의 json 파일로서 관리됩니다.
-                    </li>
-<li>
-                        맵 데이터는 TSV 형식을 가져오고 내보낼 수 있습니다. 이렇게하면 외부 편집기 (Excel 등)에서 편집 할 수 있습니다.
-                    </li>
-<li>
-                        종래, 음원이나 확장 팩마다 편집하고 있던 맵 파일은, 본소프트에서는 1개의 json 데이터로서 집중 관리되기 때문에 맵 파일의 보수성이 오릅니다.
-                    </li>
-<li>
-                        가져올 수 있는 파일 형식은 "Studio One"의 ".pitchlist" 파일, "Cubase"의 ".drm" 파일, 본 소프트웨어로 내보낸 ".tsv" 파일입니다.<br/>
-                        ※Cubase의 맵에서는 출력 피치만을 가져옵니다.
-                    </li>
-</ul>
-</li>
-<li>
-                편의성 향상
-                <ul>
-<li>
-                        드럼 맵 작성시에 사운드 체크(시청)를 실시할 수 있는 기능을 갖추고 있습니다.
-                    </li>
-<li>
-                        GM, GM2, GS, XG 등 각 규격의 음원의 프로그램 변경 정보가 등록 가능합니다. 또, 맵 편집시에는 등록된 프로그램№ 및 시스템 익스클루시브 데이터를 송신하기 때문에, 최대한 음원측의 조작을 하지 않고 작업하는 것이 가능합니다.
-                    </li>
-</ul>
-</li>
-</ol>
-<h2 id="disclaimer">면책 조항</h2>
-<p>
-            본 소프트웨어는 「프리 소프트」이며, 개인에서의 이용에 한하여 무상으로 사용 가능하게 합니다.
-            본 소프트웨어는 그 어떠한 고장 또는 본 소프트웨어를 이용하여 발생한 모든 손해에 대해 저자 또는 제공자는 책임을 지지 않습니다.
-            소프트웨어의 취득 및 이용은, 이용자의 자기의 책임과 비용에 의해 실시해 주세요.
-            본 소프트웨어는 예고 없이 제공을 중지할 수 있습니다. 본 제공의 종료에 의해, 이용자 및 제삼자에게 발생한 손실이나 손해에 대해서, 작자 또는 제공자는 일절 책임을 지지 않습니다.
-        </p>
-</div>
-</body>
-</html>
+<p>이 가이드는 Avalonia 에디션 버전 3.0.0을 다룹니다. 본 애플리케이션은 Windows용이며 MIDI 장치 연결에 Windows MIDI API를 사용합니다. Windows(x64)와 .NET 10 런타임(x64)이 필요합니다. 배포는 .NET 런타임을 포함하지 않는 ZIP 파일입니다. 지원 Windows 버전은 .NET 10의 지원 운영 체제를 따릅니다. 개발과 동작 확인은 Windows 11(x64)에서 하며, 다른 Windows 버전에서는 확인하지 않았습니다.</p>
+<h2 id="disclaimer">라이선스 및 면책 조항</h2>
+<ul><li>QBDrumMap은 MIT 라이선스로 제공되는 자유 소프트웨어입니다. 라이선스 전문은 도움말 &gt; QBDrumMap 정보 또는 <code>Resources/license.txt</code>를 참조하세요.</li><li>포함되거나 사용되는 타사 라이브러리 및 자산은 각 권리자의 라이선스 조건을 따릅니다.</li><li>제작자 또는 제공자는 이 소프트웨어의 결함이나 사용으로 인해 발생한 손해에 대해 책임을 지지 않습니다.</li><li>소프트웨어의 입수 및 사용은 사용자 본인의 책임과 비용으로 이루어집니다.</li><li>이 소프트웨어의 제공은 예고 없이 중단될 수 있으며, 제작자 또는 제공자는 이로 인해 사용자나 제3자에게 발생한 손실이나 손해에 대해 책임을 지지 않습니다.</li></ul>
+</main></body></html>

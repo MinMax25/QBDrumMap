@@ -1,70 +1,11 @@
 <!DOCTYPE html>
-<html lang="ja">
-
-<head>
-    <meta charset="UTF-8">
-    <title>エクスポート</title>
-    <link rel="stylesheet" href="content.css">
-</head>
-
-<body>
-    <div class="container">
-        <h1>エクスポート</h1>
-        <p>ドラムマップのエクスポートを行います。</p>
-        <div class="image-wrapper">
-            <img src="image/page-export_pic_1.png" width="650" height="400" />
-        </div>
-
-        <h2 id="howtouse">使い方</h2>
-        <p>
-            画面右のキットリストよりエクスポート対象を選択（複数選択可）、
-            希望するエクスポートボタンを押します。
-            表示されたフォルダ選択ダイアログで格納先を選択します。
-            選択したフォルダは設定ファイルに記録され、次回エクスポートの際に初期選択フォルダとなります。
-        </p>
-
-        <h3>アーティキュレーションの使用</h3>
-        <p>Use Articulation Pitch Nameにチェックがある場合、ピッチ名にはアーティキュレーション名が優先的に使用されます。</p>
-        <p>通常のドラムマップエクスポート時は Use Articulation When Exportingでアーティキュレーションの使用する・しないを指定できます。</p>
-        <p>アーティキュレーションの使用しないを選択した場合、ピッチリストの表示内容がそのまま出力されます。</p>
-        <p>アーティキュレーションの使用するを選択した場合、ピッチリストの表示内容ではなく紐づけされたアーティキュレーションによって並び順が決定されます。</p>
-        <p>ドラムスコア情報や配色はアーティキュレーションの使用するを選択した場合のみ出力されます。（Cubaseの配色情報はありません）</p>
-
-        <h2 id="filename">ファイル名について</h2>
-        <p>ファイル名にはキット名.<em>拡張子</em>となります。すでに同名ファイルが存在する場合は上書き置換されます。</p>
-        <p class="note">Studio One用ピッチリスト、Cubase用ドラムマップ、REAPER用ReaScript（.lua）、tsvテキストはプラグイン名フォルダ配下に出力されます。</p>
-
-        <h2 id="filetype">ファイル種別</h2>
-        <p>エクスポート可能なファイルは以下の通りです。</p>
-        <ul>
-            <li>
-                通常のドラムマップ
-                <ul>
-                    <li>Studio One用ピッチリスト</li>
-                    <li>Cubase用ドラムマップ</li>
-                    <li>REAPER用ReaScript（.lua）</li>
-                </ul>
-            </li>
-            <li>
-                マッピングされたドラムマップ
-                <ul>
-                    <li>Cubase用ドラムマップ</li>
-                    <li>Note Mapper用テンプレート</li>
-                </ul>
-            </li>
-            <li>
-                その他
-                <ul>
-                    <li>tsvテキスト</li>
-                </ul>
-            </li>
-        </ul>
-        <p>マッピングされたドラムマップをエクスポートする場合は元になるドラムマップ（キット）を選択してください。</p>
-
-        <h2 id="qbdrummer">QB Drummer用CSVについて</h2>
-        <p>QB Drummer用のCSVでは、アーティキュレーションにCSV専用の連番を割り当てます。</p>
-        <p class="note">ドラムマップのアーティキュレーション構成や並び順を変更すると、この番号が変わる場合があるため、変更前後のCSVを組み合わせると正しく変換できない可能性があります。ドラムマップ変更後は、使用するキットのCSVを再出力してください。</p>
-    </div>
-</body>
-
-</html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>エクスポート</title><link rel="stylesheet" href="../content.css"></head>
+<body><main class="container">
+<h1>エクスポート</h1>
+<h2 id="howtouse">操作方法</h2><ol><li>エクスポートページを開き、リストで対象キットを1つ以上チェックします。</li><li>「基準キットに基づくエクスポート」の場合は「基準キット」で元になるキットを選択します。</li><li>目的のエクスポートボタンを押し、出力先フォルダーを選びます。</li></ol><p>「アーティキュレーション名をピッチ名として使用」は、ピッチ名にアーティキュレーション名を優先します。「アーティキュレーションに基づいてエクスポート」は、通常のマップ出力時にアーティキュレーション情報を並び順に使用するかを指定します。無効の場合はピッチリスト順です。スコアと色の情報は出力形式と設定によって異なります。</p>
+<h3>対象キットの指定</h3>
+<p>対象に含めるキットは、各行のチェックボックスで指定します。チェック済みの行は強調表示されます。通常の行選択とチェック状態は独立しています。エクスポートとMIDIコンバートは別々にチェック状態を保持します。</p>
+<ul><li><strong>全選択</strong>で、すべてのキットをチェックします。</li><li><strong>全解除</strong>で、すべてのチェックを外します。</li><li><strong>範囲選択</strong>は、キットを2つ以上チェックしてから使います。一覧順で最初と最後のチェック済み行の間を一括でチェックします。グループをまたぐ範囲や、折りたたまれたグループ内のキットも含まれます。</li><li><strong>全展開</strong>と<strong>全折りたたみ</strong>で、すべてのグループを開閉します。</li></ul>
+<p>操作名はツールバーの各アイコンのツールチップに表示されます。キット一覧を右クリックしても同じ操作ができます。一覧下部の<strong>行数</strong>はキットの総数、<strong>チェック</strong>は処理対象のキット数です。グループを折りたたんでもチェック状態は保持され、その中のチェック済みキットも処理されます。</p>
+<figure class="image-wrapper"><img src="image/export.png" alt="対象キットにチェックを入れたエクスポートページ"><figcaption>対象キットをチェックし、出力形式を選びます。</figcaption></figure><h2 id="filename">ファイル名と上書き</h2><p>Studio One、Cubase、REAPER、テキスト、QB Drummerの出力はプラグインごとのフォルダーを作り、キットを基にしたファイル名を使用します。同名ファイルは上書きされる場合があります。Note Mapperは選択フォルダーに<code>Templates.txt</code>を書き出します。出力前に保存先を確認してください。選んだ出力先フォルダーは形式ごとに設定へ記録され、次回の初期フォルダーになります。</p><h2 id="filetype">ファイル形式</h2><ul><li>基本マップのエクスポート：Studio One <code>.pitchlist</code>、Cubase <code>.drm</code>、REAPER <code>.lua</code>。</li><li>基準キットに基づくエクスポート：指定した元のキットに基づくCubaseドラムマップ、またはNote Mapperテンプレート。</li><li>その他のエクスポート：テキスト<code>.tsv</code>、QB Drummerプリセット<code>.csv</code>。</li></ul><p>QB Drummerはアーティキュレーションに番号を付けます（最大4095個）。構成や順序を変えると番号も変わることがあるため、変更後は一緒に使うキットをすべて再出力してください。</p>
+</main></body></html>

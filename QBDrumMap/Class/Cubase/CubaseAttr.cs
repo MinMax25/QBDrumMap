@@ -2,9 +2,9 @@ namespace QBDrumMap.Class.Cubase;
 
 public static class CubaseAttr
 {
-    public static string name = "name";
-    public static string value = "value";
-    public static string type = "type";
-    public static string wide = "wide";
-    public static string Flags = "Flags";
+    public const string name = "name";
+    public const string value = "value";
+    public const string type = "type";
+    public const string wide = "wide";
+    public const string Flags = "Flags";
 }

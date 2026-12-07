@@ -1,0 +1,8 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="QBDrumMap.Controls.CheckedGridStatusBar">
+    <Grid ColumnDefinitions="*,Auto" Margin="6,2" ColumnSpacing="8">
+        <TextBlock x:Name="RowsText" FontSize="12" TextTrimming="CharacterEllipsis" />
+        <TextBlock x:Name="CheckedText" Grid.Column="1" FontSize="12" />
+    </Grid>
+</UserControl>

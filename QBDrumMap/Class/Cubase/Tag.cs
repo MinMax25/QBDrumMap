@@ -2,10 +2,10 @@ namespace QBDrumMap.Class.Cubase;
 
 public static class Tag
 {
-    public static string DrumMap = "DrumMap";
-    public static string list = "list";
-    public static string item = "item";
-    public static string @int = "int";
-    public static string @string = "string";
-    public static string @float = "float";
+    public const string DrumMap = "DrumMap";
+    public const string list = "list";
+    public const string item = "item";
+    public const string @int = "int";
+    public const string @string = "string";
+    public const string @float = "float";
 }

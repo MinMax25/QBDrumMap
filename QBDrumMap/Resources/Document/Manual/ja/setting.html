@@ -1,69 +1,7 @@
-<!-- setting.html -->
 <!DOCTYPE html>
-<html lang="ja">
-
-<head>
-    <meta charset="UTF-8">
-    <title>設定</title>
-    <link rel="stylesheet" href="content.css">
-</head>
-
-<body>
-    <div class="container">
-        <h1>設定</h1>
-        <p>設定ページはハンバーガーメニュー最下部の歯車アイコンクリックで表示されます。</p>
-        <p class="note"><strong>アップデート時の注意：</strong>本バージョンでは設定ファイルの形式をJSONからTOMLへ変更しました。以前のバージョンの設定は自動移行されません。アップデート後は設定を再度行ってください。</p>
-        <div class="image-wrapper">
-            <img src="image/setting_pic_1.png" alt="QB DrumMapの画面イメージ" width="650" height="400" />
-        </div>
-
-        <h2 id="theme">テーマを設定する</h2>
-        <p>次のテーマを選択できます:</p>
-        <ul>
-            <li>Light</li>
-            <li>Dark</li>
-        </ul>
-        <p>さらにアクセントカラーを指定することも可能です。</p>
-
-        <h2 id="language">言語を設定する</h2>
-        <p>Languageコンボボックスより以下を指定できます:</p>
-        <ul>
-            <li>英語・日本語（標準対応）</li>
-            <li>その他の言語：言語パックをアプリケーションフォルダ内の <code>Languages/&lt;culture-code&gt;/</code> に配置すると選択できます。</li>
-        </ul>
-        <p>選択した言語はアプリケーション画面に反映されます。追加言語の有無は、配置されている言語パックによります。</p>
-
-        <h2 id="startup-page">スタートアップページを設定する</h2>
-        <p>Start Up Pageコンボボックスより、起動時に初期表示されるページを指定できます。</p>
-        <p>変更内容は次回プログラム起動時に反映されます。</p>
-
-        <h2 id="load-on-startup">起動時読み込み設定をする</h2>
-        <ul>
-            <li>チェックあり: 最後に開いたファイルが次回起動時に自動で開かれる。</li>
-            <li>チェックなし: 新規画面が表示される。</li>
-        </ul>
-
-        <h2 id="cubase-path">Cubaseのインストール先を設定する</h2>
-        <p>Cubaseのスコア機能を使用する場合はインストール先を指定してください。</p>
-        <p class="note">※ Cubase(ver14以降)をお持ちでない方、またはドラムスコア表示が不要の方は未設定のままで問題ありません。</p>
-
-        <h2 id="part-name-dictionary">パーツ名辞書を設定する</h2>
-        <p>
-            プラグインページの「アーティキュレーション自動引き当て」で使用する、ドラムパーツ名の表記ゆれ辞書を編集します。
-        </p>
-        <div class="image-wrapper">
-            <img src="image/setting_pic_2.png" alt="Part Name Dictionaryの画面イメージ" width="650" height="200" />
-        </div>
-        <ul>
-            <li class="sub-text">Canonical Name：Partページで設定しているパーツ名（正式名称）を入力します。</li>
-            <li class="sub-text">Aliases (comma separated)：Canonical Nameの表記ゆれを、カンマ区切りで入力します（例: "Bass Drum,BD"）。</li>
-            <li class="sub-text">+ボタンで行を追加、選択行でDeleteキー押下により削除します。</li>
-        </ul>
-        <p class="note">
-            この辞書は、ピッチ名からパーツを推測してアーティキュレーションを自動設定する際に使用されます。
-            プラグインによってドラムパーツの呼び方（Kick / Bass Drum / BD等）が異なる場合に登録してください。
-        </p>
-    </div>
-</body>
-
-</html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>設定</title><link rel="stylesheet" href="../content.css"></head>
+<body><main class="container">
+<h1>設定</h1>
+<p>ナビゲーション下部の歯車から設定を開きます。</p><h2 id="theme">テーマと言語</h2><p>テーマのライトまたはダークと、アクセント色（23色）を選択します。英語と日本語は組み込みです。アプリフォルダー内の<code>Languages/&lt;カルチャーコード&gt;/</code>に有効な言語パックを配置すると追加言語を選択できます。利用できる言語はインストール済みのパックによって異なり、翻訳がない項目は組み込みリソースにフォールバックします。</p><figure class="image-wrapper"><img src="image/settings.png" alt="テーマ、起動設定、Cubaseパス、パーツ名辞書を表示した設定ページ"><figcaption>テーマ、全般、パーツ名辞書の設定。</figcaption></figure><h2 id="startup">起動時の設定</h2><p>起動時のページで次回起動時のページ（PluginPage、PartsPage、ArticulationsPage、ExportPage、ConvertMidiPage）を選びます。「起動時に最後に開いたファイルを開く」を有効にすると、前回のファイルが利用可能な場合に起動時に開きます。無効の場合は自動で読み込みません。</p><h2 id="cubase">Cubaseのインストールパス</h2><p>Cubaseのスコア設定を使う場合はインストール先を入力するか、フォルダーボタンから選択します。アプリはこの場所から利用可能なCubaseのスコアデータを参照します。不要な場合は空欄のままで構いません。</p><p class="note">Cubaseのスコア表示指定は、スコア機能がDoricoエンジンに切り替わったCubase 14以降に対応します。Cubase 13以前では無効です。これはスコア表示指定だけの条件で、Cubase全体の対応バージョンを制限するものではありません。</p><h2 id="dictionary">パーツ名辞書</h2><p>パーツ名辞書は、標準名と別表記を対応付け、アーティキュレーションの自動引き当てに利用します。＋で行を追加し、「標準名」にパーツの標準名、「別表記」に別の呼び方をカンマ区切りで入力します（例：Bass Drum, BD）。削除ボタンで選択行を削除します。初期化ボタンは辞書を初期状態に戻します。追加した内容は失われるため、確認の表示をよく読んで実行してください。</p><figure class="image-wrapper"><img src="image/part-name-dictionary.png" alt="標準名と別名を表示したパーツ名辞書"><figcaption>パーツ名の標準名と別表記を対応付けます。</figcaption></figure>
+<h2 id="storage">設定の保存先</h2><p>設定はアプリの終了時に<code>%APPDATA%\QBDrumMap\Setting.toml</code>へ保存されます。旧版の設定の引き継ぎは<a href="migration.html#settings">設定の移行</a>を参照してください。</p>
+</main></body></html>

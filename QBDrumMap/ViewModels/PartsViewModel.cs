@@ -1,23 +1,25 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.Windows;
-using System.Windows.Data;
+using Avalonia.Collections;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using libQB.Attributes;
-using QBDrumMap.Class;
+using libQBAvalonia.Attributes;
+using libQBAvalonia.DialogServices;
+using libQBAvalonia.Localization;
+using libQBAvalonia.UndoRedo;
 using QBDrumMap.Class.MapModels;
-using QBDrumMap.Class.Services;
 using QBDrumMap.ViewModels.Controls;
 using QBDrumMap.Views;
 
 namespace QBDrumMap.ViewModels;
 
-[DIPage<PartsPage>]
-public partial class PartsViewModel : ViewModelBaseHasContents
+[DIPage<PartsPage>(CacheMode = PageCacheMode.Enabled)]
+public partial class PartsViewModel : ViewModelBase
 {
-    [ObservableProperty]
-    private ICollectionView _partsView;
+    private readonly MapData _mapData;
+    private readonly IDialogService _dialog;
+    private readonly IUndoManager _undoManager;
+    private readonly PartPanelFactory _partPanelFactory;
 
     [ObservableProperty]
     private ObservableCollection<Part> _selectedParts = new();
@@ -25,151 +27,203 @@ public partial class PartsViewModel : ViewModelBaseHasContents
     [ObservableProperty]
     private Part _selectedPart;
 
-    public PartsViewModel(IDIContainer diContainer)
-        : base(diContainer)
-    {
-        Task.Run(InitializeDataAsync);
-        ContentViewModel = App.GetService<PartPanelFactory>()?.Create(null);
+    [ObservableProperty]
+    private bool _isContentEnabled;
 
-        MapData.Loaded += OnMapDataLoaded;
-        MapData.Saved += OnMapDataSaved;
-        MapData.EditStateChanged += OnPropertyChanged;
-        PropertyChanged += OnPropertyChanged;
+    [ObservableProperty]
+    private PartPanelViewModel _contentViewModel;
+
+    public ObservableCollection<Part> Parts => _mapData.Parts;
+
+    public DataGridCollectionView PartsView { get; }
+
+    public PartsViewModel(
+        MapData mapData,
+        IDialogService dialog,
+        IUndoManager undoManager,
+        PartPanelFactory partPanelFactory)
+    {
+        _mapData = mapData;
+        _dialog = dialog;
+        _undoManager = undoManager;
+        _partPanelFactory = partPanelFactory;
+
+        PartsView = new DataGridCollectionView(Parts);
+        PartsView.SortDescriptions.Add(DataGridSortDescription.FromPath(nameof(Part.DisplayOrder)));
+        InitializeData();
+        ContentViewModel = _partPanelFactory.Create(null);
+
+        _mapData.Loaded += OnMapDataLoaded;
+        _mapData.Saved += OnMapDataSaved;
+        _mapData.EditStateChanged += OnMapDataEditStateChanged;
+        PropertyChanged += OnSelfPropertyChanged;
     }
 
     [RelayCommand]
-    private void OnAdd()
+    private void Add() => AddPart();
+
+    [RelayCommand]
+    private void AddPart()
     {
-        Part drumPart = new()
+        int id = _mapData.NewPartID();
+        string name = $"Part{id}";
+        while (Parts.Any(part => part.Name == name))
         {
-            ID = MapData.NewPartID()
+            id = _mapData.NewPartID();
+            name = $"Part{id}";
+        }
+
+        var part = new Part
+        {
+            ID = id,
+            Name = name
         };
-        drumPart.Name = $"Part{drumPart.ID}";
 
-        MapData.Parts.AddItem(drumPart, x => x.DisplayOrder);
-
-        SelectedPart = drumPart;
+        Parts.AddItem(part, x => x.DisplayOrder, PartsView.Refresh);
+        SelectedPart = part;
     }
 
     [RelayCommand]
-    private void OnMoveTop() => MapData.Parts.MoveTop(SelectedParts, x => x.DisplayOrder);
+    private void MoveTop() => Parts.MoveTop(GetEffectiveSelection(), x => x.DisplayOrder, PartsView.Refresh);
 
     [RelayCommand]
-    private void OnMoveUp() => MapData.Parts.MoveUp(SelectedParts, x => x.DisplayOrder);
+    private void MoveUp() => Parts.MoveUp(GetEffectiveSelection(), x => x.DisplayOrder, PartsView.Refresh);
 
     [RelayCommand]
-    private void OnMoveDown() => MapData.Parts.MoveDown(SelectedParts, x => x.DisplayOrder);
+    private void MoveDown() => Parts.MoveDown(GetEffectiveSelection(), x => x.DisplayOrder, PartsView.Refresh);
 
     [RelayCommand]
-    private void OnMoveBottom() => MapData.Parts.MoveBottom(SelectedParts, x => x.DisplayOrder);
+    private void MoveBottom() => Parts.MoveBottom(GetEffectiveSelection(), x => x.DisplayOrder, PartsView.Refresh);
 
     [RelayCommand]
-    private async Task OnDeleteSelectedParts()
+    private async Task DeleteSelectedPartsAsync()
     {
-        if (SelectedParts == null || SelectedParts.Count == 0)
+        var targets = GetEffectiveSelection().ToArray();
+        if (targets.Length == 0)
         {
             return;
         }
 
-        string names = string.Join(", ", SelectedParts.Select(x => x.Name));
+        string names = string.Join(", ", targets.Select(x => x.Name));
         string message = string.Format(
-            App.Text("Message_Command_Delete"),
-            App.NameText("Part", Name.Part),
+            Text("Message_Command_Delete", "Delete {0}: {1}?"),
+            NameText("Part", "Part"),
             names);
 
-        if (await Dialog.ShowConfirmAsync(message, App.Text("Title_Command_Delete")) == false)
+        if (await _dialog.ShowConfirmAsync(message, Text("Title_Command_Delete", "Delete")) != true)
         {
             return;
         }
 
-        foreach (var p in SelectedParts.ToArray())
+        foreach (var part in targets)
         {
-            p.Articulations.Clear();
-            MapData.Parts.Remove(p);
+            foreach (var articulation in part.Articulations.ToArray())
+            {
+                var targetPitches = _mapData.Plugins
+                    .SelectMany(x => x.Kits)
+                    .SelectMany(x => x.Pitches)
+                    .Where(x => x.ArticulationID == articulation.ID)
+                    .ToArray();
+
+                foreach (var kitPitch in targetPitches)
+                {
+                    kitPitch.ArticulationID = 0;
+                }
+            }
+
+            part.Articulations.Clear();
+            Parts.Remove(part);
         }
 
         SelectedParts.Clear();
         SelectedPart = null;
-
-        PartsView.Refresh();
     }
 
-    private void OnPropertyChanged(object sender, PropertyChangedEventArgs e)
+    private ObservableCollection<Part> GetEffectiveSelection()
     {
-        switch (e.PropertyName)
+        if (SelectedParts != null && SelectedParts.Count > 0)
         {
-            case nameof(MapData.EditState):
-                IsCommandEnabled = !MapData.EditState;
-                break;
-            default:
-                break;
+            return SelectedParts;
         }
-    }
 
-    private async void OnMapDataLoaded(object sender, RoutedEventArgs e)
-    {
-        await InitializeDataAsync();
-    }
-
-    private async void OnMapDataSaved(object sender, DrumMapIOEventArgs e)
-    {
-        await Application.Current.Dispatcher.InvokeAsync(() =>
+        if (SelectedPart != null)
         {
-            PartsView.Refresh();
-        });
+            return new ObservableCollection<Part> { SelectedPart };
+        }
+
+        return new ObservableCollection<Part>();
     }
 
     partial void OnSelectedPartChanged(Part oldValue, Part newValue)
     {
         oldValue?.UnregisterUndoManager();
-        newValue?.RegisterUndoManager(UndoManager);
+        newValue?.RegisterUndoManager(_undoManager);
 
-        IsCommandEnabled = !MapData.EditState;
+        IsCommandEnabled = !_mapData.EditState;
         IsContentEnabled = SelectedPart != null;
 
-        if (SelectedPart != (ContentViewModel as PartPanelViewModel)?.Part)
+        if (SelectedPart != ContentViewModel?.Part)
         {
             ContentViewModel?.Dispose();
         }
 
-        ContentViewModel = App.GetService<PartPanelFactory>()?.Create(SelectedPart);
+        ContentViewModel = _partPanelFactory.Create(SelectedPart);
     }
 
-    private async Task InitializeDataAsync()
+    private void OnSelfPropertyChanged(object sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(IsEditing))
+        {
+            _mapData.SetEditState(this, IsEditing);
+        }
+    }
+
+    private void OnMapDataEditStateChanged(object sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(MapData.EditState))
+        {
+            IsCommandEnabled = !_mapData.EditState;
+        }
+    }
+
+    private void OnMapDataLoaded(object sender, DrumMapIOEventArgs e)
+    {
+        InitializeData();
+    }
+
+    private void OnMapDataSaved(object sender, DrumMapIOEventArgs e)
+    {
+        PartsView.Refresh();
+    }
+
+    private void InitializeData()
     {
         SelectedParts.Clear();
+        SelectedPart = null;
 
-        var parts = MapData.Parts.OrderBy(x => x.DisplayOrder).ToList();
-
-        await Application.Current.Dispatcher.InvokeAsync(() =>
-        {
-            MapData.RunWithoutDirtyChange(() =>
-            {
-                MapData.Parts.Clear();
-                foreach (var part in parts)
-                {
-                    MapData.Parts.Add(part);
-                }
-            });
-
-            PartsView = CollectionViewSource.GetDefaultView(MapData.Parts);
-            MapData.SetEditState(this, false);
-        });
+        _mapData.SetEditState(this, false);
     }
+
+    private static string Text(string key, string fallback)
+        => LocalizationManager.Instance[$"QBDrumMap.Resources.{key}"] ?? fallback;
+
+    private static string NameText(string key, string fallback)
+        => LocalizationManager.Instance[$"QBDrumMap.Name.{key}"] ?? fallback;
 
     protected override void Dispose(bool disposing)
     {
-        base.Dispose(disposing);
-
         if (disposing)
         {
-            MapData.Loaded -= OnMapDataLoaded;
-            MapData.Saved -= OnMapDataSaved;
-            MapData.EditStateChanged -= OnPropertyChanged;
-            PropertyChanged -= OnPropertyChanged;
+            _mapData.SetEditState(this, false);
+            _mapData.Loaded -= OnMapDataLoaded;
+            _mapData.Saved -= OnMapDataSaved;
+            _mapData.EditStateChanged -= OnMapDataEditStateChanged;
+            PropertyChanged -= OnSelfPropertyChanged;
 
             ContentViewModel?.Dispose();
             SelectedParts.Clear();
         }
+
+        base.Dispose(disposing);
     }
 }

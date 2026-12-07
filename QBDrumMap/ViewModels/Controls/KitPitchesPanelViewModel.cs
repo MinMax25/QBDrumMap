@@ -1,35 +1,44 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.IO;
-using System.Windows;
-using System.Windows.Data;
+using Avalonia.Collections;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using libQB.Attributes;
-using QBDrumMap.Class;
+using libQBAvalonia.Attributes;
+using libQBAvalonia.DialogServices;
+using libQBAvalonia.Localization;
+using libQBAvalonia.UndoRedo;
+using libQBAvalonia.WindowServices;
 using QBDrumMap.Class.Cubase;
-using QBDrumMap.Class.Extensions;
 using QBDrumMap.Class.MapModels;
-using QBDrumMap.Class.Services;
 using QBDrumMap.Class.StudioOne;
+using QBDrumMap.Contracts.Services;
+using QBDrumMap.Extensions;
+using QBDrumMap.Utilities;
 using QBDrumMap.Views;
 using QBDrumMap.Views.Controls;
 
 namespace QBDrumMap.ViewModels.Controls;
 
-[DIUserControl<KitPitchesPanel>]
 public partial class KitPitchesPanelViewModel : ViewModelBase
 {
-    private bool _sameKit;
+    private readonly MapData _mapData;
+    private readonly IDialogService _dialog;
+    private readonly IWindowService _windowService;
+    private readonly IUndoManager _undoManager;
+    private readonly ISettingService _settingService;
+    private readonly IMidiService _midiService;
+    private readonly bool _sameKit;
 
     [ObservableProperty]
-    private bool _isSorted = false;
+    private bool _isSorted;
 
     [ObservableProperty]
     private Kit _kit;
 
     [ObservableProperty]
-    private ICollectionView _pitchesView;
+    private DataGridCollectionView _pitchesView;
 
     [ObservableProperty]
     private string _filterName = string.Empty;
@@ -46,119 +55,103 @@ public partial class KitPitchesPanelViewModel : ViewModelBase
     [ObservableProperty]
     private Kit _articulationSource;
 
-    [ObservableProperty]
-    private bool _isCommandEnabled;
-
-    public ISettingService Setting
+    public bool IsExtendedProgramChange
     {
-        get
+        get => _settingService.IsExtendedProgramChange;
+        set
         {
-            return SettingService;
+            if (_settingService.IsExtendedProgramChange != value)
+            {
+                _settingService.IsExtendedProgramChange = value;
+                OnPropertyChanged();
+            }
         }
     }
 
-    public IMidiService MIDI
-    {
-        get
-        {
-            return App.GetService<IMidiService>();
-        }
-    }
+    public IReadOnlyList<int> ControlValues => UtilMap.ControlValues;
 
-    public IEnumerable<Kit> BaseOnComboSource
-    {
-        get
-        {
-            return MapData.Plugins
-                .OrderBy(x =>
-                {
-                    return x.DisplayOrder;
-                })
-                .SelectMany(x =>
-                {
-                    return x.Kits.OrderBy(k =>
-                    {
-                        return k.DisplayOrder;
-                    });
-                })
-                .ToArray();
-        }
-    }
+    public IReadOnlyDictionary<int, string> ProgramNumbers => UtilMap.ProgramNumbers;
 
-    public KitPitchesPanelViewModel(IDIContainer diContainer, Kit kit, bool sameKit)
-        : base(diContainer)
+    public IReadOnlyList<Separator> SeparatorChoices { get; } = Enum.GetValues<Separator>();
+
+    public IEnumerable<Kit> BaseOnComboSource =>
+        _mapData.Plugins
+            .OrderBy(x => x.DisplayOrder)
+            .SelectMany(x => x.Kits.OrderBy(k => k.DisplayOrder))
+            .ToArray();
+
+    public KitPitchesPanelViewModel(
+        MapData mapData,
+        IDialogService dialog,
+        IWindowService windowService,
+        IUndoManager undoManager,
+        ISettingService settingService,
+        IMidiService midiService,
+        Kit kit,
+        bool sameKit)
     {
+        _mapData = mapData;
+        _dialog = dialog;
+        _windowService = windowService;
+        _undoManager = undoManager;
+        _settingService = settingService;
+        _midiService = midiService;
         Kit = kit;
         _sameKit = sameKit;
 
-        Setting.IsExtendedProgramChange &= _sameKit;
+        IsExtendedProgramChange &= _sameKit;
 
         if (Kit != null)
         {
-            var pitches = new ObservableCollection<KitPitch>(Kit.Pitches.OrderBy(x =>
-            {
-                return x.DisplayOrder;
-            }));
-
-            MapData.RunWithoutDirtyChange(() =>
-            {
-                Kit.Pitches.Clear();
-                foreach (var p in pitches)
-                {
-                    Kit.Pitches.Add(p);
-                }
-            });
-        }
-
-        PitchesView = CollectionViewSource.GetDefaultView(Kit?.Pitches);
-        if (PitchesView != null)
-        {
-            PitchesView.Filter = FilterPitches;
+            PitchesView = new DataGridCollectionView(Kit.Pitches);
+            PitchesView.SortDescriptions.Add(DataGridSortDescription.FromPath(nameof(KitPitch.DisplayOrder)));
         }
 
         SetIsCommandEnabled();
 
-        MapData.EditStateChanged += OnPropertyChanged;
-        PropertyChanged += OnPropertyChanged;
+        _mapData.EditStateChanged += OnMapDataEditStateChanged;
+        PropertyChanged += OnSelfPropertyChanged;
 
-        MIDI.MidiThruEnabled = (Kit != null);
+        _midiService.MidiThruEnabled = Kit != null;
     }
 
     [RelayCommand]
-    private void OnSendNoteOn(object value)
+    private void SendNoteOn(object value)
     {
-        if (value is not KitPitch pitch)
+        if (value is KitPitch pitch)
         {
-            return;
+            _midiService.SendNoteOn(pitch.Pitch);
         }
-        MIDI.SendNoteOn(pitch.Pitch);
     }
 
     [RelayCommand]
-    private void OnSendNoteOff(object value)
+    private void SendNoteOff(object value)
     {
-        if (value is not KitPitch pitch)
+        if (value is KitPitch pitch)
         {
-            return;
+            _midiService.SendNoteOff(pitch.Pitch);
         }
-        MIDI.SendNoteOff(pitch.Pitch);
     }
 
     [RelayCommand]
-    private async Task OnClearSelectedPitches()
+    private async Task ClearSelectedPitchesAsync()
     {
-        if (SelectedPitches.Count == 0)
+        var targets = GetEffectiveSelection().ToArray();
+        if (targets.Length == 0)
         {
             return;
         }
 
-        string message = string.Format(App.Text("Message_Command_Clear"), App.NameText("KitPitch", Name.KitPitch));
-        if (await Dialog.ShowConfirmAsync(message, App.Text("Title_Command_Clear")) == false)
+        string message = string.Format(
+            Text("Message_Command_Clear", "Clear {0}?"),
+            NameText("KitPitch", "Pitch"));
+
+        if (await _dialog.ShowConfirmAsync(message, Text("Title_Command_Clear", "Clear")) != true)
         {
             return;
         }
 
-        foreach (var item in SelectedPitches)
+        foreach (var item in targets)
         {
             item.Name = null;
             item.ArticulationID = 0;
@@ -167,15 +160,18 @@ public partial class KitPitchesPanelViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private async Task OnClearArticulation(object value)
+    private async Task ClearArticulationAsync(object value)
     {
         if (value is not KitPitch pitch)
         {
             return;
         }
 
-        string message = string.Format(App.Text("Message_Command_Clear"), App.NameText("Articulation", Name.Articulation));
-        if (await Dialog.ShowConfirmAsync(message, App.Text("Title_Command_Clear")) == false)
+        string message = string.Format(
+            Text("Message_Command_Clear", "Clear {0}?"),
+            NameText("Articulation", "Articulation"));
+
+        if (await _dialog.ShowConfirmAsync(message, Text("Title_Command_Clear", "Clear")) != true)
         {
             return;
         }
@@ -184,23 +180,31 @@ public partial class KitPitchesPanelViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private async Task OnImport()
+    private async Task ImportAsync()
     {
-        string filter = "Drum Map|*.pitchlist;*.drm;*.tsv";
-        string path = await Dialog.ShowOpenFileDialog(App.Text("ImportDrumMap", Resources.ImportDrumMap), filter, Setting.LastImportFilePath);
-
-        if (path == null)
+        if (Kit == null)
         {
             return;
         }
 
-        Setting.LastImportFilePath = path;
-        await TryIOFunction(
-            App.Text("ButtonImport", "Import"),
+        string filter = $"{Text("FileType_DrumMap", "Drum Map")} (*.pitchlist;*.drm;*.tsv)|*.pitchlist;*.drm;*.tsv";
+        string path = await _dialog.ShowOpenFileDialog(
+            Text("ImportDrumMap", "Import DrumMap"),
+            filter,
+            _settingService.LastImportFilePath);
+
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            return;
+        }
+
+        _settingService.LastImportFilePath = path;
+        await TryIOFunctionAsync(
+            Text("ButtonImport", "Import"),
             () =>
             {
                 string extension = Path.GetExtension(path);
-                switch (extension)
+                switch (extension.ToLowerInvariant())
                 {
                     case ".pitchlist":
                         ImportPitchlist(path);
@@ -212,94 +216,82 @@ public partial class KitPitchesPanelViewModel : ViewModelBase
                         ImportTSVText(path);
                         break;
                     default:
-                        throw new ArgumentException("File Extention is Invalid!");
+                        throw new ArgumentException("File Extension is Invalid!");
                 }
             },
-            Path.GetFileName(path)
-        );
+            Path.GetFileName(path));
     }
 
     [RelayCommand]
-    private void OnMoveTop() => Kit.Pitches.MoveTop(SelectedPitches, x => x.DisplayOrder);
+    private void MoveTop() => Kit?.Pitches.MoveTop(GetEffectiveSelection(), x => x.DisplayOrder, PitchesView.Refresh);
 
     [RelayCommand]
-    private void OnMoveUp() => Kit.Pitches.MoveUp(SelectedPitches, x => x.DisplayOrder);
+    private void MoveUp() => Kit?.Pitches.MoveUp(GetEffectiveSelection(), x => x.DisplayOrder, PitchesView.Refresh);
 
     [RelayCommand]
-    private void OnMoveDown() => Kit.Pitches.MoveDown(SelectedPitches, x => x.DisplayOrder);
+    private void MoveDown() => Kit?.Pitches.MoveDown(GetEffectiveSelection(), x => x.DisplayOrder, PitchesView.Refresh);
 
     [RelayCommand]
-    private void OnMoveBottom() => Kit.Pitches.MoveBottom(SelectedPitches, x => x.DisplayOrder);
+    private void MoveBottom() => Kit?.Pitches.MoveBottom(GetEffectiveSelection(), x => x.DisplayOrder, PitchesView.Refresh);
 
     [RelayCommand]
-    private void OnSearchArticulation(object value)
+    private async Task SearchArticulationAsync(object value)
     {
-        if (value is not KitPitch pitch)
+        if (value is not KitPitch pitch || Kit == null)
         {
             return;
         }
 
-        WindowService.ShowWindowWithCallback<SearchArticulation, SearchArticulationViewModel, Articulation>(
-            owner: Application.Current.Windows.OfType<Window>().FirstOrDefault(w =>
+        SelectedPitch = pitch;
+
+        Articulation selected = null;
+        await _windowService.ShowWindowWithCallbackAsync<SearchArticulation, SearchArticulationViewModel, Articulation>(
+            resultCallback: result => selected = result);
+
+        if (selected == null)
+        {
+            return;
+        }
+
+        bool hasMany = !string.IsNullOrWhiteSpace(pitch.Name) && Kit.Pitches.Count(x => x.Name == pitch.Name) > 1;
+        string message = Text("ArticulationAutomaticFill", "Do you want to set articulation automatically?");
+
+        if (hasMany && await _dialog.ShowConfirmAsync(message, NameText("Articulation", "Articulation")) == true)
+        {
+            foreach (var kitPitch in Kit.Pitches.Where(x => x.Name == pitch.Name))
             {
-                return w.IsActive;
-            }),
-            resultCallback: async articulation =>
-            {
-                if (articulation == null)
-                {
-                    return;
-                }
-
-                var hasMany = Kit.Pitches.Count(x =>
-                {
-                    return x.Name == pitch.Name;
-                }) > 1;
-
-                string message = App.Text("ArticulationAutomaticFill", Resources.ArticulationAutomaticFill);
-
-                if (hasMany && (await Dialog.ShowConfirmAsync(App.NameText("Articulation", Name.Articulation), message)).GetValueOrDefault())
-                {
-                    foreach (var kitPitch in Kit.Pitches.Where(x =>
-                    {
-                        return x.Name == pitch.Name;
-                    }))
-                    {
-                        kitPitch.ArticulationID = articulation.ID;
-                    }
-                }
-                else
-                {
-                    pitch.ArticulationID = articulation.ID;
-                }
-            });
+                kitPitch.ArticulationID = selected.ID;
+            }
+        }
+        else
+        {
+            pitch.ArticulationID = selected.ID;
+        }
     }
 
     [RelayCommand]
-    private void OnShowArticulationMap()
+    private async Task ShowArticulationMapAsync()
     {
         if (Kit == null)
         {
             return;
         }
 
-        WindowService.ShowWindowWithCallback<ArticulationMapView, ArticulationMapViewModel, object>(
-            parameter: Kit,
-            owner: Application.Current.Windows.OfType<Window>().FirstOrDefault(w =>
-            {
-                return w.IsActive;
-            }));
+        await _windowService.ShowWindowWithCallbackAsync<ArticulationMapView, ArticulationMapViewModel, object>(
+            parameter: Kit);
     }
 
     [RelayCommand]
-    private async Task OnResetOrdrByPitch()
+    private async Task ResetOrdrByPitchAsync()
     {
         if (Kit == null)
         {
             return;
         }
 
-        if (await Dialog.ShowConfirmAsync(App.Text("ResetOrderByPitch", Resources.ResetOrderByPitch), App.Text("ResetOrderByPitchConfirm", Resources.ResetOrderByPitchConfirm)) == false)
+        if (await _dialog.ShowConfirmAsync(
+            Text("ResetOrderByPitchConfirm", "May I sort by pitch?"),
+            Text("ResetOrderByPitch", "Reset Order By Pitch")) != true)
         {
             return;
         }
@@ -309,127 +301,138 @@ public partial class KitPitchesPanelViewModel : ViewModelBase
             kitPitch.DisplayOrder = kitPitch.Pitch + 1;
         }
 
-        Kit.Pitches.SortRefresh(x => x.DisplayOrder);
+        PitchesView.Refresh();
     }
 
     [RelayCommand]
-    private async Task OnCompressForward()
+    private async Task CompressForwardAsync()
     {
         if (Kit == null)
         {
             return;
         }
 
-        if (await Dialog.ShowConfirmAsync(App.Text("CompressForward", Resources.CompressForward), App.Text("CompressForwardConfirm", Resources.CompressForwardConfirm)) == false)
+        if (await _dialog.ShowConfirmAsync(
+            Text("CompressForwardConfirm", "Stuff blank lines back?"),
+            Text("CompressForward", "Compress Forward")) != true)
         {
             return;
         }
 
         int count = 1;
-        var pitches = Kit.Pitches.OrderBy(x =>
-        {
-            return x.DisplayOrder;
-        }).ToArray();
+        var pitches = Kit.Pitches.OrderBy(x => x.DisplayOrder).ToArray();
 
-        foreach (var kitPitch in pitches.Where(x =>
-        {
-            return !string.IsNullOrWhiteSpace(x.Name);
-        }))
+        foreach (var kitPitch in pitches.Where(x => !string.IsNullOrWhiteSpace(x.Name)))
         {
             kitPitch.DisplayOrder = count++;
         }
 
-        foreach (var kitPitch in pitches.Where(x =>
-        {
-            return string.IsNullOrWhiteSpace(x.Name);
-        }))
+        foreach (var kitPitch in pitches.Where(x => string.IsNullOrWhiteSpace(x.Name)))
         {
             kitPitch.DisplayOrder = count++;
         }
 
-        Kit.Pitches.SortRefresh(x => x.DisplayOrder);
+        PitchesView.Refresh();
     }
 
     [RelayCommand]
-    private async Task OnExportStudioOne()
+    private async Task ExportStudioOneAsync()
     {
         if (Kit == null)
         {
             return;
         }
 
-        string title = string.Format(App.Text("Title_ExportFormat", "Export {0}"), "Studio One");
-        var path = await Dialog.ShowSelectFolderDialog(title, Setting.ExportStudioOneDefaultPath);
-
-        if (path == null)
+        string title = string.Format(Text("Title_ExportFormat", "Export {0}"), "Studio One");
+        var path = await _dialog.ShowSelectFolderDialog(title, _settingService.ExportStudioOneDefaultPath);
+        if (string.IsNullOrWhiteSpace(path))
         {
             return;
         }
 
-        Setting.ExportStudioOneDefaultPath = path;
-        var pitchList = MapData.GetStudioOnePitchList(Kit.Name);
-        string filePath = Path.Combine(path, $"{pitchList.Title}.pitchlist");
+        _settingService.ExportStudioOneDefaultPath = path;
+        var pitchList = _mapData.GetStudioOnePitchList(Kit.Name, _settingService.UseArticulationPitchName, _settingService.UseArticulation);
 
-        await TryIOFunction(title, () =>
+        await TryIOFunctionAsync(title, () =>
         {
+            string filePath = ResolveSingleExportFile(path, pitchList.Title, ".pitchlist");
             pitchList.Save(filePath);
-        }, filePath);
+            return filePath;
+        });
     }
 
     [RelayCommand]
-    private async Task OnExportCubase()
+    private async Task ExportCubaseAsync()
     {
         if (Kit == null)
         {
             return;
         }
 
-        string title = string.Format(App.Text("Title_ExportFormat", "Export {0}"), "Cubase");
-        var path = await Dialog.ShowSelectFolderDialog(title, Setting.ExportCubaseDefaultPath);
-
-        if (path == null)
+        string title = string.Format(Text("Title_ExportFormat", "Export {0}"), "Cubase");
+        var path = await _dialog.ShowSelectFolderDialog(title, _settingService.ExportCubaseDefaultPath);
+        if (string.IsNullOrWhiteSpace(path))
         {
             return;
         }
 
-        Setting.ExportCubaseDefaultPath = path;
-        var cubase = MapData.GetCubaseDrumMap(Kit.Name);
-        string filePath = Path.Combine(path, $"{Kit.Name}.drm");
+        _settingService.ExportCubaseDefaultPath = path;
+        var cubase = _mapData.GetCubaseDrumMap(Kit.Name, null, _settingService.UseArticulationPitchName, _settingService.UseArticulation);
 
-        await TryIOFunction(title, () =>
+        await TryIOFunctionAsync(title, () =>
         {
+            string filePath = ResolveSingleExportFile(path, Kit.Name, ".drm");
             cubase.Save(filePath);
-        }, filePath);
+            return filePath;
+        });
     }
 
     [RelayCommand]
-    private async Task OnExportText()
+    private async Task ExportTextAsync()
     {
         if (Kit == null)
         {
             return;
         }
 
-        string title = string.Format(App.Text("Title_ExportFormat", "Export {0}"), ".tsv");
-        var path = await Dialog.ShowSelectFolderDialog(title, Setting.ExportTextDefaultPath);
-
-        if (path == null)
+        string title = string.Format(Text("Title_ExportFormat", "Export {0}"), ".tsv");
+        var path = await _dialog.ShowSelectFolderDialog(title, _settingService.ExportTextDefaultPath);
+        if (string.IsNullOrWhiteSpace(path))
         {
             return;
         }
 
-        Setting.ExportTextDefaultPath = path;
-        var sb = MapData.GetText(Kit.Name);
-        string filePath = Path.Combine(path, $"{Kit.Name}.tsv");
+        _settingService.ExportTextDefaultPath = path;
+        var sb = _mapData.GetText(Kit.Name);
 
-        await TryIOFunction(title, () =>
+        await TryIOFunctionAsync(title, () =>
         {
-            File.WriteAllText(filePath.ToSafeFilePath(), sb.ToString());
-        }, filePath);
+            string filePath = ResolveSingleExportFile(path, Kit.Name, ".tsv");
+            File.WriteAllText(filePath, sb.ToString());
+            return filePath;
+        });
+    }
+
+    private string ResolveSingleExportFile(string baseDir, string kitName, string extension)
+    {
+        var batch = new SafeOutputBatch(baseDir);
+        var orderedKits = _mapData.Plugins
+            .OrderBy(p => p.DisplayOrder)
+            .ThenBy(p => p.ID)
+            .SelectMany(p => p.Kits.OrderBy(k => k.DisplayOrder).ThenBy(k => k.ID))
+            .ToArray();
+
+        batch.ReserveExactFileNames(baseDir, orderedKits.Select(k => k.Name), extension);
+        foreach (var modelKit in orderedKits)
+        {
+            batch.ResolveFile(baseDir, modelKit.Name, extension, checkFileSystem: false);
+        }
+
+        return batch.ResolveFile(baseDir, kitName, extension, checkFileSystem: true);
     }
 
     [RelayCommand]
-    private async Task OnCopyArticulation()
+    private async Task CopyArticulationAsync()
     {
         if (Kit == null)
         {
@@ -438,59 +441,80 @@ public partial class KitPitchesPanelViewModel : ViewModelBase
 
         if (ArticulationSource == null)
         {
-            await Dialog.ShowErrorAsync(App.Text("ContextKitPitchesCopyArticulation", Resources.ContextKitPitchesCopyArticulation), App.Text("ContextKitPitchesArticulationSourceIsEmpty", Resources.ContextKitPitchesArticulationSourceIsEmpty));
+            await _dialog.ShowErrorAsync(
+                Text("ContextKitPitchesArticulationSourceIsEmpty", "Select Articulation Source Kit"),
+                Text("ContextKitPitchesCopyArticulation", "Copy Articulation"));
             return;
         }
 
-        if (await Dialog.ShowConfirmAsync(App.Text("ContextKitPitchesCopyArticulation", Resources.ContextKitPitchesCopyArticulation), App.Text("PasteConfirm", Resources.PasteConfirm)) == false)
+        if (await _dialog.ShowConfirmAsync(
+            Text("PasteConfirm", "Are you sure you want to run the paste?"),
+            Text("ContextKitPitchesCopyArticulation", "Copy Articulation")) != true)
         {
             return;
         }
 
         foreach (var pitch in Enumerable.Range(0, 128))
         {
-            if (!string.IsNullOrWhiteSpace(Kit.Pitches[pitch].Name))
+            var destPitch = Kit.Pitches.FirstOrDefault(x => x.Pitch == pitch);
+            var srcPitch = ArticulationSource.Pitches.FirstOrDefault(x => x.Pitch == pitch);
+            if (destPitch == null || srcPitch == null)
             {
-                Kit.Pitches[pitch].ArticulationID = ArticulationSource.Pitches[pitch].ArticulationID;
-                Kit.Pitches[pitch].Separator = ArticulationSource.Pitches[pitch].Separator;
+                continue;
+            }
+
+            if (!string.IsNullOrWhiteSpace(destPitch.Name))
+            {
+                destPitch.ArticulationID = srcPitch.ArticulationID;
+                destPitch.Separator = srcPitch.Separator;
             }
             else
             {
-                Kit.Pitches[pitch].ArticulationID = 0;
-                Kit.Pitches[pitch].Separator = Separator.None;
+                destPitch.ArticulationID = 0;
+                destPitch.Separator = Separator.None;
             }
         }
     }
 
     [RelayCommand]
-    private async Task OnAutoAssignArticulation()
+    private async Task AutoAssignArticulationAsync()
     {
         if (Kit == null)
         {
             return;
         }
 
-        if (await Dialog.ShowConfirmAsync(App.Text("ContextKitPitchesAutoAssignArticulation", Resources.ContextKitPitchesAutoAssignArticulation), App.Text("AutoAssignArticulationConfirm", Resources.AutoAssignArticulationConfirm)) == false)
+        if (await _dialog.ShowConfirmAsync(
+            Text("AutoAssignArticulationConfirm", "Automatically assign articulations for this kit based on the map data?"),
+            Text("ContextKitPitchesAutoAssignArticulation", "Auto Assign Articulation")) != true)
         {
             return;
         }
 
-        var (assignedCount, skippedCount) = MapData.AutoAssignArticulations(Kit, Setting.PartNameDictionary);
+        var dictionary = _settingService.PartNameDictionary is { Count: > 0 }
+            ? (IEnumerable<PartNameAlias>)_settingService.PartNameDictionary
+            : PartNameAlias.DefaultEntries;
+        var (assignedCount, skippedCount) = _mapData.AutoAssignArticulations(Kit, dictionary);
 
-        await Dialog.ShowInformationAsync(
-            string.Format(App.Text("AutoAssignArticulationResult", Resources.AutoAssignArticulationResult), assignedCount, skippedCount),
-            App.Text("ContextKitPitchesAutoAssignArticulation", Resources.ContextKitPitchesAutoAssignArticulation));
+        await _dialog.ShowInformationAsync(
+            string.Format(
+                Text("AutoAssignArticulationResult", "{0} pitch(es) assigned. {1} pitch(es) skipped (no confident match found)."),
+                assignedCount,
+                skippedCount),
+            Text("ContextKitPitchesAutoAssignArticulation", "Auto Assign Articulation"));
     }
 
     [RelayCommand]
-    private async Task OnClearArticulationAndSeparator()
+    private async Task ClearArticulationAndSeparatorAsync()
     {
         if (Kit == null)
         {
             return;
         }
 
-        if (await Dialog.ShowConfirmAsync(App.Text("ContextKitPitchesClearArticulationAndSeparator", Resources.ContextKitPitchesClearArticulationAndSeparator), App.Text("ClearArticulationAndSeparatorConfirm", Resources.ClearArticulationAndSeparatorConfirm)) == false)
+        if (await _dialog.ShowConfirmAsync(
+            Text("ClearArticulationAndSeparatorConfirm", "Are you sure you want to clear the articulation and separator for all pitches in this kit?"),
+            Text("ContextKitPitchesClearArticulationAndSeparator", "Clear Articulation And Separator")) != true)
         {
             return;
         }
@@ -502,39 +526,87 @@ public partial class KitPitchesPanelViewModel : ViewModelBase
         }
     }
 
+    private ObservableCollection<KitPitch> GetEffectiveSelection()
+    {
+        if (SelectedPitches != null && SelectedPitches.Count > 0)
+        {
+            return SelectedPitches;
+        }
+
+        if (SelectedPitch != null)
+        {
+            return new ObservableCollection<KitPitch> { SelectedPitch };
+        }
+
+        return new ObservableCollection<KitPitch>();
+    }
+
     partial void OnSelectedPitchChanged(KitPitch oldValue, KitPitch newValue)
     {
         oldValue?.UnregisterUndoManager();
-        newValue?.RegisterUndoManager(UndoManager);
+        newValue?.RegisterUndoManager(_undoManager);
 
-        if (MIDI.MidiInFixedPitch > 0)
+        if (_midiService.MidiInFixedPitch > 0)
         {
-            MIDI.SetSoundCheckPitch(newValue?.Pitch ?? -1);
+            _midiService.SetSoundCheckPitch(newValue?.Pitch ?? -1);
         }
     }
 
-    private void OnPropertyChanged(object sender, PropertyChangedEventArgs e)
+    private void OnSelfPropertyChanged(object sender, PropertyChangedEventArgs e)
     {
         switch (e.PropertyName)
         {
+            case nameof(IsEditing):
+                _mapData.SetEditState(this, IsEditing);
+                break;
             case nameof(FilterName):
             case nameof(FilterArticulation):
                 SetIsCommandEnabled();
-                PitchesView?.Refresh();
+                RefreshPitchFilter();
                 break;
             case nameof(IsSorted):
-            case nameof(MapData.EditState):
+                if (!IsSorted && PitchesView != null && PitchesView.SortDescriptions.Count == 0)
+                {
+                    PitchesView.SortDescriptions.Add(DataGridSortDescription.FromPath(nameof(KitPitch.DisplayOrder)));
+                }
                 SetIsCommandEnabled();
                 break;
+        }
+    }
+
+    private void OnMapDataEditStateChanged(object sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(MapData.EditState))
+        {
+            SetIsCommandEnabled();
         }
     }
 
     private void SetIsCommandEnabled()
     {
         IsCommandEnabled =
-            !IsSorted && !MapData.EditState
-            && string.IsNullOrWhiteSpace(FilterName)
-            && string.IsNullOrWhiteSpace(FilterArticulation);
+            !IsSorted && !_mapData.EditState
+            && !HasActivePitchFilter;
+    }
+
+    private bool HasActivePitchFilter => TextFilter.IsActive(FilterName) || TextFilter.IsActive(FilterArticulation);
+
+    private void RefreshPitchFilter()
+    {
+        if (PitchesView == null)
+        {
+            return;
+        }
+
+        Func<object, bool> filter = HasActivePitchFilter ? FilterPitches : null;
+        if (PitchesView.Filter != filter)
+        {
+            PitchesView.Filter = filter;
+        }
+        else if (filter != null)
+        {
+            PitchesView.Refresh();
+        }
     }
 
     private bool FilterPitches(object obj)
@@ -544,26 +616,21 @@ public partial class KitPitchesPanelViewModel : ViewModelBase
             return true;
         }
 
-        bool result = true;
-
-        if (!string.IsNullOrEmpty(FilterName))
+        if (!TextFilter.Matches(kitPitch.Name, FilterName))
         {
-            result &= kitPitch.Name.Like(FilterName);
+            return false;
         }
 
-        if (!string.IsNullOrEmpty(FilterArticulation))
+        if (!TextFilter.IsActive(FilterArticulation))
         {
-            var articulation = MapData.Articulations.FirstOrDefault(a =>
-            {
-                return a.ID == kitPitch.ArticulationID;
-            });
-            result &= (articulation != null && articulation.Name.Like(FilterArticulation));
+            return true;
         }
 
-        return result;
+        var articulation = _mapData.Articulations.FirstOrDefault(a => a.ID == kitPitch.ArticulationID);
+        return articulation != null && TextFilter.Matches(articulation.Name, FilterArticulation);
     }
 
-    private void ImportPitchlist(string path)
+    public void ImportPitchlist(string path)
     {
         if (Kit == null)
         {
@@ -572,19 +639,16 @@ public partial class KitPitchesPanelViewModel : ViewModelBase
 
         if (StudioOne.Load(path) is not PitchList pitchlist)
         {
-            throw new Exception();
+            throw new InvalidDataException("Invalid PitchList file.");
         }
 
-        Kit.Name = Microsoft.VisualBasic.Strings.Left(pitchlist.Title, ExModel.NAME_MAX_LENGTH);
+        Kit.Name = TruncateName(pitchlist.Title);
 
         foreach (var item in Kit.Pitches.ToArray())
         {
-            if (pitchlist.Items.FirstOrDefault(x =>
+            if (pitchlist.Items.FirstOrDefault(x => x.Pitch == item.Pitch) is PitchName pitchName)
             {
-                return x.Pitch == item.Pitch;
-            }) is PitchName pitchName)
-            {
-                item.Name = Microsoft.VisualBasic.Strings.Left(pitchName.Name, ExModel.NAME_MAX_LENGTH);
+                item.Name = TruncateName(pitchName.Name);
                 item.ArticulationID = 0;
                 item.Separator = Separator.None;
                 item.DisplayOrder = pitchlist.Items.IndexOf(pitchName) + 1;
@@ -599,18 +663,15 @@ public partial class KitPitchesPanelViewModel : ViewModelBase
         }
 
         int i = 1;
-        foreach (var kitPitch in Kit.Pitches.OrderBy(x =>
-        {
-            return x.DisplayOrder;
-        }).ToArray())
+        foreach (var kitPitch in Kit.Pitches.OrderBy(x => x.DisplayOrder).ToArray())
         {
             kitPitch.DisplayOrder = i++;
         }
 
-        Kit.Pitches.SortRefresh(x => x.DisplayOrder);
+        PitchesView.Refresh();
     }
 
-    private void ImportDrm(string path)
+    public void ImportDrm(string path)
     {
         if (Kit == null)
         {
@@ -619,19 +680,16 @@ public partial class KitPitchesPanelViewModel : ViewModelBase
 
         if (CubaseDrumMap.Load(path) is not CubaseDrumMap drm)
         {
-            throw new Exception();
+            throw new InvalidDataException("Invalid Cubase DrumMap file.");
         }
 
-        Kit.Name = Microsoft.VisualBasic.Strings.Left(drm.Name, ExModel.NAME_MAX_LENGTH);
+        Kit.Name = TruncateName(drm.Name);
 
         foreach (var item in Kit.Pitches.ToArray())
         {
-            if (drm.Map.Items.FirstOrDefault(x =>
+            if (drm.Map.Items.FirstOrDefault(x => x.INote == item.Pitch) is MapItem mi)
             {
-                return x.INote == item.Pitch;
-            }) is MapItem mi)
-            {
-                item.Name = Microsoft.VisualBasic.Strings.Left(mi.Name, ExModel.NAME_MAX_LENGTH);
+                item.Name = TruncateName(mi.Name);
                 item.ArticulationID = 0;
                 item.Separator = Separator.None;
                 item.DisplayOrder = drm.Order.IndexOf(item.Pitch) + 1;
@@ -646,37 +704,34 @@ public partial class KitPitchesPanelViewModel : ViewModelBase
         }
 
         int i = 1;
-        foreach (var kitPitch in Kit.Pitches.OrderBy(x =>
-        {
-            return x.DisplayOrder;
-        }).ToArray())
+        foreach (var kitPitch in Kit.Pitches.OrderBy(x => x.DisplayOrder).ToArray())
         {
             kitPitch.DisplayOrder = i++;
         }
 
-        Kit.Pitches.SortRefresh(x => x.DisplayOrder);
+        PitchesView.Refresh();
     }
 
-    private void ImportTSVText(string path)
+    public void ImportTSVText(string path)
     {
         if (Kit == null)
         {
             return;
         }
 
-        Kit.Name = Microsoft.VisualBasic.Strings.Left(Path.GetFileNameWithoutExtension(path), ExModel.NAME_MAX_LENGTH);
+        Kit.Name = TruncateName(Path.GetFileNameWithoutExtension(path));
         var text = File.ReadAllText(path);
-        var lines = text.Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
+        var lines = text.Split(new[] { "\r\n", "\n" }, StringSplitOptions.RemoveEmptyEntries);
 
         if (lines.Length == 0)
         {
-            throw new Exception();
+            throw new InvalidDataException("TSV file is empty.");
         }
 
         var header = lines[0].Split('\t');
         if (!header.SequenceEqual(new[] { "Pitch", "Note", "Name", "Articulation", "Separator" }))
         {
-            throw new Exception();
+            throw new InvalidDataException("Invalid TSV header.");
         }
 
         foreach (var kitPitch in Kit.Pitches.ToArray())
@@ -690,15 +745,15 @@ public partial class KitPitchesPanelViewModel : ViewModelBase
             var items = line.Split('\t');
             if (items.Length != 5)
             {
-                throw new Exception();
+                throw new InvalidDataException("Invalid TSV column count.");
             }
 
             if (!int.TryParse(items[0], out int pitch))
             {
-                throw new Exception();
+                throw new InvalidDataException("Invalid Pitch value in TSV.");
             }
 
-            var name = Microsoft.VisualBasic.Strings.Left(items[2], ExModel.NAME_MAX_LENGTH);
+            var name = TruncateName(items[2]);
             var articulationName = items[3];
             var separatorName = items[4];
 
@@ -709,13 +764,7 @@ public partial class KitPitchesPanelViewModel : ViewModelBase
             }
 
             int articulationID = 0;
-            if (MapData.Parts.SelectMany(a =>
-            {
-                return a.Articulations;
-            }).FirstOrDefault(a =>
-            {
-                return a.Name == articulationName;
-            }) is Articulation articulation)
+            if (_mapData.Parts.SelectMany(a => a.Articulations).FirstOrDefault(a => a.Name == articulationName) is Articulation articulation)
             {
                 articulationID = articulation.ID;
             }
@@ -726,12 +775,9 @@ public partial class KitPitchesPanelViewModel : ViewModelBase
                 separator = sep;
             }
 
-            if (Kit.Pitches.FirstOrDefault(x =>
+            if (Kit.Pitches.FirstOrDefault(x => x.Pitch == pitch) is not KitPitch targetPitch)
             {
-                return x.Pitch == pitch;
-            }) is not KitPitch targetPitch)
-            {
-                throw new Exception();
+                throw new InvalidDataException($"Pitch {pitch} not found in kit.");
             }
 
             targetPitch.Name = name;
@@ -741,40 +787,69 @@ public partial class KitPitchesPanelViewModel : ViewModelBase
         }
 
         order = 1;
-        foreach (var kitPitch in Kit.Pitches.OrderBy(x =>
-        {
-            return x.DisplayOrder;
-        }).ThenBy(x =>
-        {
-            return x.Pitch;
-        }).ToArray())
+        foreach (var kitPitch in Kit.Pitches.OrderBy(x => x.DisplayOrder).ThenBy(x => x.Pitch).ToArray())
         {
             kitPitch.DisplayOrder = order++;
         }
 
-        Kit.Pitches.SortRefresh(x => x.DisplayOrder);
+        PitchesView.Refresh();
     }
 
-    protected async Task TryIOFunction(string title, Action action, string filePath)
+    private static string TruncateName(string value)
+    {
+        if (string.IsNullOrEmpty(value))
+        {
+            return string.Empty;
+        }
+
+        return value.Length <= ExModel.NAME_MAX_LENGTH ? value : value.Substring(0, ExModel.NAME_MAX_LENGTH);
+    }
+
+    private async Task TryIOFunctionAsync(string title, Action action, string filePath)
+    {
+        await TryIOFunctionAsync(title, () =>
+        {
+            action.Invoke();
+            return filePath;
+        });
+    }
+
+    private async Task TryIOFunctionAsync(string title, Func<string> action)
     {
         try
         {
-            action.Invoke();
-            await Dialog.ShowInformationAsync(Path.GetFileName(filePath.ToSafeFilePath()) ?? App.Text("Message_ProcessComplete"), title);
+            string resolvedPath = action.Invoke();
+            await _dialog.ShowInformationAsync(
+                Path.GetFileName(resolvedPath) ?? Text("Message_ProcessComplete", "Process completed."),
+                title);
         }
         catch (Exception ex)
         {
-            await Dialog.ShowErrorAsync(ex.Message, title);
+            Trace.TraceError($"[KitPitchesPanelViewModel] {title}: {ex}");
+            Debug.WriteLine($"[KitPitchesPanelViewModel] {title}: {ex}");
+            string userMessage = ex is SafeOutputPathException
+                ? Text("Error_InvalidOutputPath", "The output path is invalid or cannot be accessed safely.")
+                : Text("Error_FileIO", "File IO Error");
+            await _dialog.ShowErrorAsync(userMessage, title);
         }
     }
 
+    private static string Text(string key, string fallback)
+        => LocalizationManager.Instance[$"QBDrumMap.Resources.{key}"] ?? fallback;
+
+    private static string NameText(string key, string fallback)
+        => LocalizationManager.Instance[$"QBDrumMap.Name.{key}"] ?? fallback;
+
     protected override void Dispose(bool disposing)
     {
-        base.Dispose(disposing);
         if (disposing)
         {
-            MapData.EditStateChanged -= OnPropertyChanged;
-            PropertyChanged -= OnPropertyChanged;
+            _mapData.SetEditState(this, false);
+            _mapData.EditStateChanged -= OnMapDataEditStateChanged;
+            PropertyChanged -= OnSelfPropertyChanged;
+            SelectedPitch?.UnregisterUndoManager();
         }
+
+        base.Dispose(disposing);
     }
 }

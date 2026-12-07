@@ -1,62 +1,12 @@
 <!DOCTYPE html>
-
-<html lang="de">
-<head>
-<meta charset="utf-8"/>
-<title>Export</title>
-<link href="content.css" rel="stylesheet"/>
-</head>
-<body>
-<div class="container">
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Export</title><link rel="stylesheet" href="../../../Resources/Document/Manual/content.css"></head>
+<body><main class="container">
 <h1>Export</h1>
-<p>Exportiert die Drum-Map.</p>
-<div class="image-wrapper">
-<img height="400" src="image/page-export_pic_1.png" width="650"/>
-</div>
-<h2 id="howtouse">So verwenden Sie</h2>
-<p>
-            Wählen Sie das Exportziel aus der Kit-Liste auf der rechten Seite des Bildschirms aus (Mehrfachauswahl möglich).
-            Drücken Sie den gewünschten Export-Button.
-            Wählen Sie im erscheinenden Ordnerauswahldialog den Speicherort aus.
-            Der ausgewählte Ordner wird in der Einstellungsdatei aufgezeichnet und wird beim nächsten Export zum Standardauswahlordner.
-        </p>
-<h3>Artikulation verwenden Wenn</h3>
-<p>Tonhöhennamen der Artikulation verwenden aktiviert ist, wird der Artikulationsname bevorzugt als Tonhöhenname verwendet.</p>
-<p>Beim Exportieren einer normalen Drum-Map können Sie unter „Artikulation beim Exportieren verwenden“ angeben, ob Artikulation verwendet werden soll oder nicht. Wenn Sie die</p>
-<p>-Artikulation nicht verwenden, werden die in der Tonhöhenliste angezeigten Inhalte unverändert ausgegeben. Wenn Sie</p>
-<p>-Artikulation verwenden auswählen, wird die Sortierreihenfolge durch die verknüpfte Artikulation und nicht durch den angezeigten Inhalt der Tonhöhenliste bestimmt.</p>
-<p>Drum-Score-Informationen und Farbschema werden nur ausgegeben, wenn Sie Artikulation verwenden auswählen. (Es gibt keine Informationen zum Farbschema für Cubase)</p>
-<h2 id="filename">Über den Dateinamen</h2>
-<p>Der Dateiname ist der Kit-Name.<em>Erweiterung</em>. Existiert bereits eine Datei mit demselben Namen, wird diese überschrieben und ersetzt.</p>
-<p class="note">Pitch-Liste für Studio One, Drum-Map für Cubase und TSV-Text werden im Plug-In-Namensordner ausgegeben.</p>
-<h2 id="filetype">Dateityp</h2>
-<p>Folgende Dateien können exportiert werden.</p>
-<ul>
-<li>
-                Normale Drum-Map
-                <ul>
-<li>Pitch-Liste für Studio One</li>
-<li>Drum-Map für Cubase</li>
-</ul>
-</li>
-<li>
-                Zugeordnete Drum-Map
-                <ul>
-<li>Drum-Map für Cubase</li>
-<li>Vorlage für Note Mapper</li>
-</ul>
-</li>
-<li>
-                Sonstiges
-                <ul>
-<li>tsv-Text</li>
-</ul>
-</li>
-</ul>
-<p>Wählen Sie beim Exportieren einer gemappten Drum-Map die zu erstellende Drum-Map (Kit) aus die Quelle.</p>
-<h2 id="qbdrummer">Hinweis zum CSV für QB Drummer</h2>
-<p>Im CSV für QB Drummer wird jeder Artikulation eine eigene fortlaufende CSV-Nummer zugewiesen.</p>
-<p class="note">Wenn Sie die Artikulationsstruktur oder die Reihenfolge der Drum-Map ändern, können sich diese Nummern ändern. Die Kombination von CSV-Dateien vor und nach einer Änderung kann daher möglicherweise nicht korrekt konvertiert werden. Exportieren Sie nach einer Änderung der Drum-Map das CSV der verwendeten Kits erneut.</p>
-</div>
-</body>
-</html>
+<h2 id="howtouse">Verwendung</h2><ol><li>Öffnen Sie „Export“ und markieren Sie ein oder mehrere Ziel-Kits in der Liste.</li><li>Für „Export basierend auf Kit“ wählen Sie die Quelle unter „Basis-Kit“.</li><li>Wählen Sie die gewünschte Export-Schaltfläche und geben Sie einen Zielordner an.</li></ol><p>„Artikulationsnamen als Tonhöhennamen verwenden“ bevorzugt den Artikulationsnamen als Tonhöhennamen. „Artikulationen beim Exportieren verwenden“ steuert, ob Artikulationsinformationen die Reihenfolge einer einfachen Map bestimmen. Ohne diese Option gilt die Reihenfolge der Tonhöhenliste. Partitur- und Farbinformationen hängen vom Exportformat und der Artikulationseinstellung ab.</p>
+<h3>Ziel-Kits</h3>
+<p>Verwenden Sie das Kontrollkästchen neben jedem Kit, um es einzuschließen. Markierte Zeilen werden hervorgehoben. Die normale Zeilenauswahl ist unabhängig von den Kontrollkästchen. Die Seiten Export und MIDI konvertieren speichern getrennte Markierungszustände.</p>
+<ul><li><strong>Alle auswählen</strong>: Markiert jedes Kit.</li><li><strong>Alle aufheben</strong>: Hebt alle Markierungen auf.</li><li><strong>Bereich auswählen</strong>: Markieren Sie mindestens zwei Kits und führen Sie diesen Befehl aus, um alle Kits zwischen der ersten und letzten markierten Zeile in Listenreihenfolge zu markieren. Der Bereich kann Gruppen überspannen und schließt Kits in eingeklappten Gruppen ein.</li><li><strong>Alle erweitern</strong> und <strong>Alle einklappen</strong>: Erweitert oder klappt alle Gruppen ein.</li></ul>
+<p>Fahren Sie mit der Maus über die Symbole der Werkzeugleiste, um diese Namen zu sehen, oder klicken Sie mit der rechten Maustaste auf die Kit-Liste für dieselben Befehle. Unter der Liste zeigt <strong>Zeilen</strong> die Gesamtzahl der Kits und <strong>Markiert</strong> die einbezogene Anzahl. Beim Einklappen einer Gruppe bleiben ihre Häkchen erhalten. Markierte Kits in eingeklappten Gruppen werden weiterhin verarbeitet.</p>
+<figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/export.png" alt="Export-Seite mit markierten Ziel-Kits und sichtbaren Exportoptionen"><figcaption>Markieren Sie die Ziel-Kits und wählen Sie ein Exportformat.</figcaption></figure>
+<h2 id="filename">Dateinamen und Überschreiben</h2><p>Exporte für Studio One, Cubase, REAPER, Text und QB Drummer legen für jedes Plugin einen Ordner an und verwenden kitbasierte Dateinamen. Vorhandene Dateien gleichen Namens können überschrieben werden. Note Mapper schreibt <code>Templates.txt</code> in den gewählten Ordner. Prüfen Sie das Ziel vor dem Export. Der gewählte Ordner wird je Format in den Einstellungen gemerkt und beim nächsten Mal vorgeschlagen.</p><h2 id="filetype">Dateitypen</h2><ul><li>Einfache Map exportieren: Studio One <code>.pitchlist</code>, Cubase <code>.drm</code> und REAPER <code>.lua</code>.</li><li>Export basierend auf Kit: Cubase-Drum-Map oder Note Mapper-Vorlage auf Basis des gewählten Quell-Kits.</li><li>Sonstiger Export: Text <code>.tsv</code> und QB Drummer-Preset <code>.csv</code>.</li></ul><p>QB Drummer weist Artikulationen Nummern zu (bis zu 4095). Änderungen an Artikulationskonfiguration oder -reihenfolge können diese Nummern verändern; exportieren Sie nach solchen Änderungen alle gemeinsam genutzten Kits erneut.</p>
+</main></body></html>

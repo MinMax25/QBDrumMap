@@ -1,46 +1,10 @@
 <!DOCTYPE html>
-
-<html lang="de">
-<head>
-<meta charset="utf-8"/>
-<title>Parts</title>
-<link href="content.css" rel="stylesheet"/>
-</head>
-<body>
-<div class="container">
-<h1>Parts</h1>
-<p>Drum-Parts und Artikulationen bearbeiten.</p>
-<h2 id="parts">Drum-Parts bearbeiten</h2>
-<div class="image-wrapper">
-<img height="40%" src="image/page-parts_pic_2.png" width="40%"/>
-</div>
-<ul>
-<li class="sub-text">Wählen Sie einen Part aus der Parts-Liste aus. Wenn das Teil nicht vorhanden ist, fügen Sie es hinzu.</li>
-<li class="sub-text">Nehmen Sie Einstellungen in der Artikulationsliste vor.</li>
-</ul>
-<h2 id="articulationlist">Artikulationsliste Registrieren Sie die im</h2>
-<div class="image-wrapper">
-<img height="40%" src="image/page-parts_pic_3.png" width="40%"/>
-</div>
-<p>-Teil verwendeten Artikulationen.</p>
-<ul>
-<li class="sub-text">Name
-                <ul>
-<li class="sub-text">Geben Sie den Artikulationsnamen ein.</li>
-</ul>
-</li>
-<li class="sub-text">Alternative Artikulation
-                <ul>
-<li class="sub-text">Verwenden Sie diese angegebene Artikulation, wenn in der Drum-Map keine Artikulation verwendet wird.</li>
-</ul>
-</li>
-</ul>
-<h2 id="score">Score Stellen Sie die Score-Anzeige für den</h2>
-<p class="sub-text">-Teil ein. Klicken Sie auf den Kopfbereich der Partitur, um sie zu öffnen/schließen. Wenn Sie die Drum-Score-Funktion nicht benötigen, können Sie die Standardwerte unverändert lassen.</p>
-<div class="image-wrapper">
-<img height="60%" src="image/page-parts_pic_1.png" width="60%"/>
-</div>
-<p class="note">Um die Cubase-Partitur festzulegen, müssen Sie das Cubase-Installationsziel auf dem Einstellungsbildschirm festlegen.</p>
-</div>
-</body>
-</html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Teile und Partitur</title><link rel="stylesheet" href="../../../Resources/Document/Manual/content.css"></head>
+<body><main class="container">
+<h1>Teile und Partitur</h1>
+<h2 id="parts">Teile bearbeiten</h2><ol><li>Öffnen Sie „Teile“ und wählen Sie einen Teil aus oder fügen Sie mit + einen hinzu und geben dessen Namen ein.</li><li>Fügen Sie in der Artikulationsliste die von diesem Teil verwendeten Artikulationen hinzu und benennen Sie sie.</li><li>Ordnen Sie die Zeilen mit den Pfeilen. Wählen Sie eine Zeile und entfernen Sie sie mit der Löschschaltfläche.</li></ol>
+<figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/parts-articulations.png" alt="Teileliste mit ausgewählter Snare und ihren Artikulationen"><figcaption>Wählen Sie einen Teil aus, um seine Artikulationen zu bearbeiten.</figcaption></figure>
+<h2 id="articulationlist">Artikulationen und Ergänzung</h2><p>Nutzen Sie bei einer Artikulation die Suchschaltfläche in der Spalte Ergänzung, um eine Ersatzartikulation auszuwählen. Dies hilft beim Auffüllen fehlender Tonhöhen beim Erstellen einer Artikulations-Map. Die Schaltfläche zum Leeren entfernt diese Auswahl. Tonhöhen ordnen Sie auf der Plugin-Seite zu. Das Auswahlfenster verwendet <a href="page-plugin.html#filter">dieselben Filterregeln wie die Tonhöhenliste</a>. Klicken Sie im Filterfeld auf ×, um wieder alle Einträge anzuzeigen.</p><h2 id="score">Partitur</h2><p>Klappen Sie „Partitur“ für den ausgewählten Teil auf. Stellen Sie Score Pitch, Farbe, Note Head und Technique nach Bedarf ein; die danebenliegenden Schaltflächen setzen einzelne Auswahlen zurück. Die Partiturvorschau spiegelt die gewählten Einstellungen wider. Wenn keine Partituranzeige benötigt wird, können die Standardwerte unverändert bleiben.</p>
+<figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/score-cubase.png" alt="Aufgeklapptes Partitur-Panel mit Partitur- und Cubase-Einstellungen für Snare"><figcaption>Das aufgeklappte Partitur-Panel enthält Cubase-spezifische Einstellungen.</figcaption></figure>
+<h2 id="cubase">Cubase-Partitureinstellungen</h2><p>Wählen Sie im Bereich Cubase nach Bedarf Instrument Entity ID, Voice, Note Head Set und Technique Entity ID. Legen Sie in den Einstellungen den Cubase-Installationspfad fest, um die verfügbaren Cubase-Partiturdaten zu nutzen. Die Schaltflächen zum Leeren entfernen einzelne Auswahlen.</p><p class="note">Die Cubase-Partituranzeige-Einstellungen unterstützen Cubase 14 und neuer, bei denen die Partiturfunktion auf die Dorico-Engine umgestellt wurde. In Cubase 13 und älter haben sie keine Wirkung. Diese Bedingung gilt nur für die Partituranzeige-Einstellungen und schränkt die nutzbaren Cubase-Versionen im Übrigen nicht ein.</p>
+</main></body></html>

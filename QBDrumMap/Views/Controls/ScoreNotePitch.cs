@@ -1,7 +1,6 @@
 namespace QBDrumMap.Views.Controls;
 
-public class ScoreNotePitch
-(
+public class ScoreNotePitch(
     int pitch = 0,
     string note = "",
     bool line1IsVisible = false,
@@ -10,8 +9,7 @@ public class ScoreNotePitch
     bool line4IsVisible = false,
     bool line5IsVisible = false,
     bool line6IsVisible = false
-)
-    : IElementVisibility
+) : IElementVisibility
 {
     public int Pitch { get; set; } = pitch;
 

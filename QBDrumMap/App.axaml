@@ -1,0 +1,74 @@
+<Application
+    x:Class="QBDrumMap.App"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    RequestedThemeVariant="Dark">
+
+  <Application.Resources>
+    <ResourceDictionary>
+      <x:Double x:Key="DataGridSortIconMinWidth">12</x:Double>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="QBWorkspaceBackground" Color="#1B1E24" />
+          <SolidColorBrush x:Key="TextControlBackground" Color="#20242B" />
+          <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#30363E" />
+          <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#20242B" />
+          <SolidColorBrush x:Key="ComboBoxBackground" Color="#20242B" />
+          <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="#30363E" />
+          <SolidColorBrush x:Key="ComboBoxBackgroundFocused" Color="#20242B" />
+          <SolidColorBrush x:Key="QBPrimaryText" Color="#E6E8ED" />
+          <SolidColorBrush x:Key="QBSecondaryText" Color="#AFB7C3" />
+          <SolidColorBrush x:Key="QBPanelBackground" Color="#292D33" />
+          <SolidColorBrush x:Key="QBNavPaneBackground" Color="#20242B" />
+          <SolidColorBrush x:Key="QBSubtleBorder" Color="#3B414B" />
+          <SolidColorBrush x:Key="QBGroupRowBackground" Color="#30353C" />
+          <SolidColorBrush x:Key="QBTileBackground" Color="#343A42" />
+          <SolidColorBrush x:Key="ExpanderHeaderBackground" Color="#30353C" />
+          <SolidColorBrush x:Key="ExpanderHeaderBackgroundPointerOver" Color="#3B424B" />
+          <SolidColorBrush x:Key="ExpanderHeaderBackgroundPressed" Color="#414952" />
+          <SolidColorBrush x:Key="ExpanderContentBackground" Color="#292D33" />
+          <SolidColorBrush x:Key="ExpanderContentBorderBrush" Color="#414750" />
+          <SolidColorBrush x:Key="DataGridColumnHeaderBackgroundBrush" Color="#30353C" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="QBWorkspaceBackground" Color="#F5F6F8" />
+          <SolidColorBrush x:Key="TextControlBackground" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#F5F6F8" />
+          <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ComboBoxBackground" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="#F5F6F8" />
+          <SolidColorBrush x:Key="ComboBoxBackgroundFocused" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="QBPrimaryText" Color="#252C37" />
+          <SolidColorBrush x:Key="QBSecondaryText" Color="#647285" />
+          <SolidColorBrush x:Key="QBPanelBackground" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="QBNavPaneBackground" Color="#EDF0F4" />
+          <SolidColorBrush x:Key="QBSubtleBorder" Color="#DDE2E9" />
+          <SolidColorBrush x:Key="QBGroupRowBackground" Color="#F0F2F5" />
+          <SolidColorBrush x:Key="QBTileBackground" Color="#F2F4F7" />
+          <SolidColorBrush x:Key="ExpanderHeaderBackground" Color="#F2F4F7" />
+          <SolidColorBrush x:Key="ExpanderHeaderBackgroundPointerOver" Color="#E9ECF0" />
+          <SolidColorBrush x:Key="ExpanderHeaderBackgroundPressed" Color="#E0E4E9" />
+          <SolidColorBrush x:Key="ExpanderContentBackground" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ExpanderContentBorderBrush" Color="#DDE1E6" />
+          <SolidColorBrush x:Key="DataGridColumnHeaderBackgroundBrush" Color="#F2F4F7" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="/Styles/_FontSizes.axaml" />
+        <ResourceInclude Source="/Styles/_Thickness.axaml" />
+        <ResourceInclude Source="/Styles/Converter.axaml" />
+        <ResourceInclude Source="/Styles/QBDrumMapIcons.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme />
+    <StyleInclude Source="avares://libQBAvalonia/Themes/ClearableComboBox.axaml" />
+    <StyleInclude Source="avares://libQBAvalonia/Themes/ClearableTextBox.axaml" />
+    <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
+    <StyleInclude Source="avares://Avalonia.Controls.ColorPicker/Themes/Fluent/Fluent.xaml" />
+    <StyleInclude Source="/Styles/TextBlock.axaml" />
+    <StyleInclude Source="/Styles/Controls.axaml" />
+  </Application.Styles>
+</Application>

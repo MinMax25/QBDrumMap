@@ -2,14 +2,13 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace QBDrumMap.Class.MapModels;
 
-public partial class KitListItem
-    : ViewModelBase
+public partial class KitListItem : ObservableObject
 {
     [ObservableProperty]
     private int pluginID;
 
     [ObservableProperty]
-    private string pluginName;
+    private string pluginName = string.Empty;
 
     [ObservableProperty]
     private int pluginDisplayOrder;
@@ -18,8 +17,11 @@ public partial class KitListItem
     private int kitID;
 
     [ObservableProperty]
-    private string kitName;
+    private string kitName = string.Empty;
 
     [ObservableProperty]
     private int kitDisplayOrder;
+
+    [ObservableProperty]
+    private bool isChecked;
 }

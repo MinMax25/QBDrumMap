@@ -1,13 +1,14 @@
 using System.Collections.ObjectModel;
-using System.Windows.Media;
+using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using ControlzEx.Theming;
-using libQB.Attributes;
-using libQB.Localization;
-using QBDrumMap.Class;
+using libQBAvalonia.Attributes;
+using libQBAvalonia.DialogServices;
+using libQBAvalonia.Localization;
 using QBDrumMap.Class.MapModels;
-using QBDrumMap.Class.Services;
+using QBDrumMap.Contracts.Services;
+using QBDrumMap.Models;
+using QBDrumMap.Services;
 using QBDrumMap.Views;
 
 namespace QBDrumMap.ViewModels;
@@ -15,25 +16,72 @@ namespace QBDrumMap.ViewModels;
 [DIPage<SettingPage>]
 public partial class SettingViewModel : ViewModelBase
 {
+    #region Fields
+
+    private readonly ISettingService _settingService;
+    private readonly IDialogService _dialog;
+
     [ObservableProperty]
     private ObservableCollection<PartNameAlias> _selectedPartNameDictionaryEntries = new();
 
     [ObservableProperty]
     private PartNameAlias _selectedPartNameDictionaryEntry;
 
+    #endregion
+
+    #region Properties
+
     public ISettingService Setting
     {
         get
         {
-            return SettingService;
+            return _settingService;
         }
     }
 
-    public IMidiService MIDI
+    public IReadOnlyList<Pages> StartUpPageChoices { get; } =
+    [
+        Pages.PluginPage,
+        Pages.PartsPage,
+        Pages.ArticulationsPage,
+        Pages.ExportPage,
+        Pages.ConvertMidiPage
+    ];
+
+    public ObservableCollection<PartNameAlias> PartNameDictionary => Setting.PartNameDictionary;
+
+    public string SelectedLanguageCode
     {
         get
         {
-            return App.GetService<IMidiService>();
+            return Setting.Language;
+        }
+        set
+        {
+            if (!string.IsNullOrEmpty(value))
+            {
+                Setting.Language = value;
+            }
+
+            OnPropertyChanged();
+        }
+    }
+
+    public string SelectedAccentColor
+    {
+        get
+        {
+            return Setting.ThemeColor;
+        }
+        set
+        {
+            // 選択欄は画面を離れる際などにnullを書き戻すため、設定へは反映しない
+            if (!string.IsNullOrEmpty(value))
+            {
+                Setting.ThemeColor = value;
+            }
+
+            OnPropertyChanged();
         }
     }
 
@@ -83,7 +131,7 @@ public partial class SettingViewModel : ViewModelBase
             if (builtIn.Count > 0)
             {
                 result.Add(LanguageGroupHeaderItem.BuiltIn);
-                result.AddRange(builtIn!);
+                result.AddRange(builtIn);
             }
 
             if (external.Count > 0)
@@ -96,58 +144,38 @@ public partial class SettingViewModel : ViewModelBase
         }
     }
 
-    public ObservableCollection<PartNameAlias> PartNameDictionary
+    #endregion
+
+    #region ctor
+
+    public SettingViewModel(ISettingService settingService, IDialogService dialog)
     {
-        get
-        {
-            return Setting.PartNameDictionary;
-        }
+        _settingService = settingService;
+        _dialog = dialog;
+        AccentColors = ThemeSelectorService.AccentColors
+            .OrderBy(x => x.Key, StringComparer.Ordinal)
+            .ToDictionary(x => x.Key, x => (Brush)new SolidColorBrush(x.Value));
     }
 
-    public SettingViewModel(IDIContainer diContainer)
-        : base(diContainer)
-    {
-        AccentColors = ThemeManager.Current.Themes
-            .GroupBy(x =>
-            {
-                return x.ColorScheme;
-            })
-            .OrderBy(a =>
-            {
-                return a.Key;
-            })
-            .Select(a =>
-            {
-                return new
-                {
-                    Name = a.Key,
-                    ColorBrush = a.First().ShowcaseBrush
-                };
-            })
-            .ToDictionary(x =>
-            {
-                return x.Name;
-            }, x =>
-            {
-                return x.ColorBrush;
-            });
-    }
+    #endregion
+
+    #region Commands
 
     [RelayCommand]
-    private async Task OnSelectCubaseInstallPath()
+    private async Task SelectCubaseInstallPathAsync()
     {
-        var result = await Dialog.ShowSelectFolderDialog(
-            App.Text("Setting_CubaseInstallPath", Resources.Setting_CubaseInstallPath),
+        var result = await _dialog.ShowSelectFolderDialog(
+            Text("Setting_CubaseInstallPath", "Cubase Install Path"),
             Setting.CubaseInstallPath);
 
-        if (result is string path)
+        if (!string.IsNullOrWhiteSpace(result))
         {
-            Setting.CubaseInstallPath = path;
+            Setting.CubaseInstallPath = result;
         }
     }
 
     [RelayCommand]
-    private void OnAddPartNameDictionaryEntry()
+    private void AddPartNameDictionaryEntry()
     {
         var entry = new PartNameAlias
         {
@@ -160,25 +188,26 @@ public partial class SettingViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private async Task OnDeleteSelectedPartNameDictionaryEntries()
+    private async Task DeleteSelectedPartNameDictionaryEntriesAsync()
     {
-        if (SelectedPartNameDictionaryEntries == null || SelectedPartNameDictionaryEntries.Count == 0)
+        var targets = GetEffectiveSelection().ToArray();
+        if (targets.Length == 0)
         {
             return;
         }
 
-        string names = string.Join(", ", SelectedPartNameDictionaryEntries.Select(x => x.CanonicalName));
+        string names = string.Join(", ", targets.Select(x => x.CanonicalName));
         string message = string.Format(
-            App.Text("Message_Command_Delete"),
-            App.NameText("PartNameAlias", Name.PartNameAlias),
+            Text("Message_Command_Delete", "Delete {0}: {1}?"),
+            NameText("PartNameAlias", "Part Name Alias"),
             names);
 
-        if (await Dialog.ShowConfirmAsync(message, App.Text("Title_Command_Delete")) == false)
+        if (await _dialog.ShowConfirmAsync(message, Text("Title_Command_Delete", "Delete")) != true)
         {
             return;
         }
 
-        foreach (var entry in SelectedPartNameDictionaryEntries.ToArray())
+        foreach (var entry in targets)
         {
             PartNameDictionary.Remove(entry);
         }
@@ -188,13 +217,13 @@ public partial class SettingViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private async Task OnResetPartNameDictionary()
+    private async Task ResetPartNameDictionaryAsync()
     {
         string message = string.Format(
-            App.Text("Message_Command_Reset", Resources.Message_Command_Reset),
-            App.NameText("PartNameAlias", Name.PartNameAlias));
+            Text("Message_Command_Reset", "Reset {0} to its defaults? Your changes will be lost."),
+            NameText("PartNameAlias", "Part Name Alias"));
 
-        if (await Dialog.ShowConfirmAsync(message, App.Text("Title_Command_Reset", Resources.Title_Command_Reset)) == false)
+        if (await _dialog.ShowConfirmAsync(message, Text("Title_Command_Reset", "Reset")) != true)
         {
             return;
         }
@@ -204,13 +233,36 @@ public partial class SettingViewModel : ViewModelBase
         Setting.ResetPartNameDictionary();
     }
 
+    private IReadOnlyList<PartNameAlias> GetEffectiveSelection()
+    {
+        if (SelectedPartNameDictionaryEntries != null && SelectedPartNameDictionaryEntries.Count > 0)
+        {
+            return SelectedPartNameDictionaryEntries.ToList();
+        }
+
+        if (SelectedPartNameDictionaryEntry != null)
+        {
+            return [SelectedPartNameDictionaryEntry];
+        }
+
+        return [];
+    }
+
+    private static string Text(string key, string fallback)
+        => LocalizationManager.Instance[$"QBDrumMap.Resources.{key}"] ?? fallback;
+
+    private static string NameText(string key, string fallback)
+        => LocalizationManager.Instance[$"QBDrumMap.Name.{key}"] ?? fallback;
+
     protected override void Dispose(bool disposing)
     {
-        base.Dispose(disposing);
-
         if (disposing)
         {
             SelectedPartNameDictionaryEntries.Clear();
         }
+
+        base.Dispose(disposing);
     }
+
+    #endregion
 }

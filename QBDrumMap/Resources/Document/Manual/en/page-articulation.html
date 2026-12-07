@@ -1,32 +1,37 @@
 <!DOCTYPE html>
-
-<html lang="en">
-<head>
-<meta charset="utf-8"/>
-<title>Articulation</title>
-<link href="content.css" rel="stylesheet"/>
-</head>
-<body>
-<div class="container">
-<h1>Articulation</h1>
-<p>Set the sorting order when creating a drum map.</p>
-<div class="image-wrapper">
-<img height="400" src="image/page-articulation_pic_1.png" width="650"/>
-</div>
-<h2 id="order">About the display order</h2>
-<h3>If "Use articulations" is checked when exporting the drum map</h3>
-<p>The drum maps will be grouped according to the following rules, and the groups will be sorted in descending order of articulation pitch.</p>
-<ol>
-<li>Articulation is specified but separator is not specified.</li>
-<li>Articulation is not specified and Separate is specified.</li>
-<li>Articulation is specified and Separate is specified.</li>
-<li>articulation is specified and Not Loaded is specified.</li>
-<li>Articulation is specified and Duplicate is specified.</li>
-<li>Articulation is not specified and separator is not specified.</li>
-</ol>
-<p>If there is an undefined minimum pitch between 2. and 3., a separator ("==========") will be automatically interpolated.</p>
-<h3>If "Use articulations" is not checked when exporting the drum map</h3>
-<p>The pitch list order will be applied as is.</p>
-</div>
-</body>
-</html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Articulations</title><link rel="stylesheet" href="../content.css"></head>
+<body><main class="container">
+<h1>Articulations</h1>
+<p>Set the order used when creating drum maps. Open the Articulations page, select a row under Articulations (DrumMap Order) and use the arrow buttons to move it to the top, up, down or to the bottom. The list gathers the articulations defined on the Parts page; edit their names and Complement there.</p>
+<figure class="image-wrapper"><img src="image/articulation-order.png" alt="Articulations list and order buttons"><figcaption>Use the arrow buttons to arrange the articulation order.</figcaption></figure>
+<h2 id="order">Display order</h2>
+<h3>When Use Articulation When Exporting is enabled</h3>
+<p>If the kit has a valid articulation assignment, named pitches are divided into four groups.</p>
+<table>
+<thead><tr><th scope="col">Group</th><th scope="col">Valid articulation</th><th scope="col">Separator</th></tr></thead>
+<tbody>
+<tr><th scope="row">A</th><td>Yes</td><td>Not set</td></tr>
+<tr><th scope="row">B</th><td>No</td><td>Not set</td></tr>
+<tr><th scope="row">C</th><td>Yes</td><td>Set</td></tr>
+<tr><th scope="row">D</th><td>No</td><td>Set</td></tr>
+</tbody>
+</table>
+<table>
+<thead><tr><th scope="col">Group D</th><th scope="col">Group order</th></tr></thead>
+<tbody>
+<tr><th scope="row">When group D has rows</th><td>A → B → divider row (if applicable) → C → D</td></tr>
+<tr><th scope="row">When group D has no rows</th><td>A → divider row (if applicable) → B → C</td></tr>
+</tbody>
+</table>
+<p>A and C follow the drum map order set on the Articulations page. B and D follow the saved Pitch list order, with ties sorted by ascending MIDI number. Within C and D, rows are grouped by separator type in the order Separate, Not Loaded, Duplicate. The same sorting rules apply within each type. Rows with the same drum map order keep their order in the kit.</p>
+<p>If A or D has rows and B or C also has rows, one divider row named <code>==========</code> is inserted. It uses the lowest MIDI number from 0 to 127 that is unused by the named pitches selected for export. If all numbers are in use, the divider row is omitted.</p>
+<h3>When the option is disabled or the kit has no valid assignments</h3>
+<p>If the option is disabled or the kit has no valid articulation assignments, named pitches follow the saved Pitch list order and no automatic divider is inserted. The saved order is independent of temporary sorting by a column heading.</p>
+<h3>Export formats</h3>
+<ul>
+<li><strong>Studio One</strong> — Writes the rows in the order described above.</li>
+<li><strong>Cubase</strong> — A simple map uses the order above, then lists the remaining MIDI numbers in numerical order. A map based on another kit uses the base kit’s order and skips rows with no matching note in the destination, except for input MIDI number 0. This also applies to automatic divider rows.</li>
+<li><strong>REAPER</strong> — The script writes unique MIDI numbers in reverse order to follow REAPER’s ordering convention.</li>
+<li><strong>TSV, NoteMapper, QB Drummer CSV</strong> — These formats use their own ordering and do not insert an automatic divider. TSV writes all pitches in saved order, NoteMapper uses articulation mappings, and QB Drummer CSV uses articulation number order.</li>
+</ul>
+</main></body></html>

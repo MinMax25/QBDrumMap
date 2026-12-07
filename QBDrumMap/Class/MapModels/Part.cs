@@ -58,9 +58,18 @@ public partial class Part : ModelBase, IHasID
         UndoManager?.RegisterPropertyChange(() => ScorePitch, oldValue, newValue);
     }
 
+    private bool _suppressColorUndo;
+
+    public void SetColorPreview(string value)
+    {
+        _suppressColorUndo = true;
+        try { Color = value; }
+        finally { _suppressColorUndo = false; }
+    }
+
     partial void OnColorChanged(string oldValue, string newValue)
     {
-        UndoManager?.RegisterPropertyChange(() => Color, oldValue, newValue);
+        if (!_suppressColorUndo) UndoManager?.RegisterPropertyChange(() => Color, oldValue, newValue);
     }
 
     partial void OnNoteHeadChanged(StudioOneNoteHead oldValue, StudioOneNoteHead newValue)

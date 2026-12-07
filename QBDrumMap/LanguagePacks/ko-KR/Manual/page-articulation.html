@@ -1,32 +1,37 @@
 <!DOCTYPE html>
-
-<html lang="ko">
-<head>
-<meta charset="utf-8"/>
-<title>아티큘레이션</title>
-<link href="content.css" rel="stylesheet"/>
-</head>
-<body>
-<div class="container">
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>아티큘레이션</title><link rel="stylesheet" href="../../../Resources/Document/Manual/content.css"></head>
+<body><main class="container">
 <h1>아티큘레이션</h1>
-<p>드럼 맵을 만들 때 정렬 순서를 설정합니다.</p>
-<div class="image-wrapper">
-<img height="400" src="image/page-articulation_pic_1.png" width="650"/>
-</div>
-<h2 id="order">표시 순서 정보</h2>
-<h3>드럼 맵 내보내기시 "아티큘레이션 사용"을 선택하면</h3>
-<p>다음 규칙으로 그룹화되며 그룹 내에서 아티큘레이션 피치 내림차순으로 정렬됩니다.</p>
-<ol>
-<li>아티큘레이션이 지정되고 구분자가 지정되지 않았습니다.</li>
-<li>아티큘레이션이 지정되지 않고 Separate 지정되었습니다.</li>
-<li>아티큘레이션이 지정되고 Separate 지정되었습니다.</li>
-<li>아티큘레이션이 지정되었으며 Not Loaded 지정되었습니다.</li>
-<li>아티큘레이션이 지정되었으며 Duplicate 지정되었습니다.</li>
-<li>아티큘레이션이 지정되지 않고 구분 기호가 지정되지 않았습니다.</li>
-</ol>
-<p>2.와 3. 사이에 미정의 피치의 최저 피치가 존재하는 경우에는 세퍼레이터("=========")가 자동 보간됩니다.</p>
-<h3>드럼 맵 내보낼 때 "아티큘레이션 사용"을 선택하지 않은 경우</h3>
-<p>피치 목록의 순서가 그대로 적용됩니다.</p>
-</div>
-</body>
-</html>
+<p>드럼 맵 생성 시 사용되는 순서를 설정합니다. 아티큘레이션 페이지를 열고 아티큘레이션(드럼 맵 순서)에서 행을 선택한 뒤 화살표 버튼으로 맨 위, 위, 아래, 맨 아래로 이동합니다. 이 목록은 파트 페이지에 정의된 아티큘레이션을 모아 보여 주며, 이름과 보간 편집은 파트 페이지에서 합니다.</p>
+<figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/articulation-order.png" alt="아티큘레이션 목록 및 순서 버튼"><figcaption>화살표 버튼으로 아티큘레이션 순서를 정렬합니다.</figcaption></figure>
+<h2 id="order">표시 순서</h2>
+<h3>내보낼 때 아티큘레이션 사용이 활성화된 경우</h3>
+<p>키트에 유효한 아티큘레이션이 하나라도 할당되어 있으면 이름이 있는 피치를 네 그룹으로 나눕니다.</p>
+<table>
+<thead><tr><th scope="col">그룹</th><th scope="col">유효한 아티큘레이션</th><th scope="col">구분 기호</th></tr></thead>
+<tbody>
+<tr><th scope="row">A</th><td>있음</td><td>미지정</td></tr>
+<tr><th scope="row">B</th><td>없음</td><td>미지정</td></tr>
+<tr><th scope="row">C</th><td>있음</td><td>지정됨</td></tr>
+<tr><th scope="row">D</th><td>없음</td><td>지정됨</td></tr>
+</tbody>
+</table>
+<table>
+<thead><tr><th scope="col">그룹 D</th><th scope="col">그룹 순서</th></tr></thead>
+<tbody>
+<tr><th scope="row">D 그룹에 행이 있는 경우</th><td>A → B → 구분선(조건을 충족할 때) → C → D</td></tr>
+<tr><th scope="row">D 그룹에 행이 없는 경우</th><td>A → 구분선(조건을 충족할 때) → B → C</td></tr>
+</tbody>
+</table>
+<p>A와 C는 아티큘레이션 페이지에서 설정한 드럼 맵 순서를 따릅니다. B와 D는 피치 목록의 저장 순서를 따르며 순서 값이 같으면 MIDI 번호의 오름차순으로 정렬합니다. C와 D에서는 먼저 구분 기호 유형에 따라 Separate, Not Loaded, Duplicate 순으로 나눈 후, 각 유형 안에서 같은 정렬 규칙을 적용합니다. 드럼 맵 순서 값이 같은 행은 키트 내 순서를 유지합니다.</p>
+<p>A 또는 D에 행이 있고 B 또는 C에도 행이 있으면 <code>==========</code>라는 구분선을 한 행 삽입합니다. 0~127의 MIDI 번호 중 이름이 있는 내보내기 대상 피치가 사용하지 않는 가장 낮은 번호를 사용합니다. 빈 번호가 없으면 구분선을 삽입하지 않습니다.</p>
+<h3>옵션이 비활성화되었거나 유효한 할당이 없는 경우</h3>
+<p>옵션이 비활성화되었거나 키트에 유효한 아티큘레이션 할당이 없으면 이름이 있는 피치를 피치 목록의 저장 순서대로 내보내며 자동 구분선은 삽입하지 않습니다. 열 머리글을 눌러 일시적으로 정렬해도 저장 순서는 바뀌지 않습니다.</p>
+<h3>내보내기 형식별 처리</h3>
+<ul>
+<li><strong>Studio One</strong> — 위에서 설명한 순서대로 행을 내보냅니다.</li>
+<li><strong>Cubase</strong> — 기본 맵은 위 순서로 행을 배치하고 남은 MIDI 번호를 번호순으로 추가합니다. 기준 키트 기반 맵은 기준 키트의 순서를 사용하며 대상 키트에 대응하는 노트가 없는 행은 입력 MIDI 번호가 0인 행을 제외하고 생략합니다. 자동 구분선에도 같은 규칙이 적용됩니다.</li>
+<li><strong>REAPER</strong> — 스크립트는 REAPER의 순서 규칙에 맞춰 MIDI 번호를 중복 없이 역순으로 기록합니다.</li>
+<li><strong>TSV, NoteMapper, QB Drummer CSV</strong> — 이 형식은 각각 다른 순서 규칙을 사용하며 자동 구분선을 삽입하지 않습니다. TSV는 모든 피치를 저장 순서대로 기록하고, NoteMapper는 아티큘레이션 대응 관계를, QB Drummer CSV는 아티큘레이션 번호 순서를 사용합니다.</li>
+</ul>
+</main></body></html>

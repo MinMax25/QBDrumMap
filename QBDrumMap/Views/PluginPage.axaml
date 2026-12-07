@@ -1,0 +1,115 @@
+<UserControl
+    x:Class="QBDrumMap.Views.PluginPage"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:status="using:libQBAvalonia.Controls"
+    xmlns:loc="using:libQBAvalonia.Localization"
+    xmlns:bh="using:Avalonia.Xaml.Interactivity"
+    xmlns:bhlocal="using:QBDrumMap.Behaviors"
+    xmlns:vm="using:QBDrumMap.ViewModels.Controls"
+    xmlns:controls="using:QBDrumMap.Views.Controls">
+    <Grid RowDefinitions="48,*">
+        <StackPanel Grid.Row="0" Margin="{StaticResource MediumLeftMargin}" VerticalAlignment="Center" Orientation="Horizontal">
+            <PathIcon Classes="QBIcon PageIcon" Data="{StaticResource QBDrumMapPluginIcon}" />
+            <TextBlock Classes="PageTitle" Text="{loc:Loc Key=QBDrumMap.Resources.Title_PluginPage}" />
+        </StackPanel>
+        <Grid Grid.Row="1" Margin="{StaticResource PageContentMargin}" ColumnDefinitions="Auto,*">
+            <Expander
+                Grid.Column="0"
+                Margin="4"
+                Classes="VerticalList"
+                MinWidth="0"
+                ExpandDirection="Right"
+                VerticalAlignment="Stretch"
+                IsExpanded="True">
+                <Expander.Header>
+                    <LayoutTransformControl HorizontalAlignment="Center">
+                        <LayoutTransformControl.LayoutTransform>
+                            <RotateTransform Angle="90" />
+                        </LayoutTransformControl.LayoutTransform>
+                        <TextBlock Text="{loc:Loc Key=QBDrumMap.Resources.Title_PluginPage}" />
+                    </LayoutTransformControl>
+                </Expander.Header>
+                <Grid RowDefinitions="Auto,*" Width="260">
+                    <StackPanel
+                        Grid.Row="0"
+                        Orientation="Horizontal"
+                        IsEnabled="{Binding IsCommandEnabled}">
+                        <Button
+                            Classes="CommandPanel"
+                            Command="{Binding AddCommand}"
+                            ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.ButtonAdd}">
+                            <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapAddIcon}" Width="18" Height="18" />
+                        </Button>
+                        <Button
+                            Classes="CommandPanel"
+                            Command="{Binding MoveTopCommand}"
+                            ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.ButtonMoveTop}">
+                            <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapMoveTopIcon}" Width="18" Height="18" />
+                        </Button>
+                        <Button
+                            Classes="CommandPanel"
+                            Command="{Binding MoveUpCommand}"
+                            ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.ButtonMoveUp}">
+                            <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapMoveUpIcon}" Width="18" Height="18" />
+                        </Button>
+                        <Button
+                            Classes="CommandPanel"
+                            Command="{Binding MoveDownCommand}"
+                            ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.ButtonMoveDown}">
+                            <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapMoveDownIcon}" Width="18" Height="18" />
+                        </Button>
+                        <Button
+                            Classes="CommandPanel"
+                            Command="{Binding MoveBottomCommand}"
+                            ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.ButtonMoveBottom}">
+                            <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapMoveBottomIcon}" Width="18" Height="18" />
+                        </Button>
+                        <Button
+                            Classes="CommandPanel"
+                            Command="{Binding DeleteSelectedPluginsCommand}"
+                            ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.Title_Command_Delete}">
+                            <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapDeleteIcon}" Width="18" Height="18" />
+                        </Button>
+                    </StackPanel>
+                    <Grid Grid.Row="1" RowDefinitions="*,Auto">
+                        <DataGrid
+                            x:Name="PluginDataGrid"
+                            Classes="Standard"
+                            SelectionMode="Extended"
+                            ItemsSource="{Binding PluginsView}">
+                            <bh:Interaction.Behaviors>
+                                <bhlocal:PluginDataGridBehavior
+                                    IsEditing="{Binding IsEditing}"
+                                    SelectedRows="{Binding SelectedPlugins}"
+                                    SelectedRow="{Binding SelectedPlugin}"
+                                    DeleteCommand="{Binding DeleteSelectedPluginsCommand}" />
+                            </bh:Interaction.Behaviors>
+                            <DataGrid.Columns>
+                                <DataGridTextColumn
+                                    Header="{loc:Loc Key=QBDrumMap.Resources.Label_Name}"
+                                    Width="*"
+                                    Binding="{Binding Name, Mode=TwoWay, UpdateSourceTrigger=LostFocus, Converter={StaticResource TrimConverter}}" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <status:DataGridStatusBar Grid.Row="1" Grid="{Binding #PluginDataGrid}"
+                                                  RowsLabel="{loc:Loc Key=QBDrumMap.Resources.DataGridRows}"
+                                                  SelectedLabel="{loc:Loc Key=QBDrumMap.Resources.DataGridSelected}" />
+                    </Grid>
+                </Grid>
+            </Expander>
+
+            <Grid Grid.Column="1">
+                <Grid.DataTemplates>
+                    <DataTemplate DataType="{x:Type vm:KitPanelViewModel}">
+                        <controls:KitPanel />
+                    </DataTemplate>
+                </Grid.DataTemplates>
+                <ContentControl
+                    Focusable="False"
+                    IsEnabled="{Binding IsContentEnabled}"
+                    Content="{Binding ContentViewModel}" />
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

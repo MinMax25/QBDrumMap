@@ -1,36 +1,16 @@
 <!DOCTYPE html>
-
-<html lang="en">
-<head>
-<meta charset="utf-8"/>
-<title>MIDI Convert</title>
-<link href="content.css" rel="stylesheet"/>
-</head>
-<body>
-<div class="container">
-<h1>MIDI Convert</h1>
-<p>Converts MIDI data (SMF).</p>
-<div class="image-wrapper">
-<img height="400" src="image/page-convert_pic_1.png" width="650"/>
-</div>
-<h2 id="howtouse">How to use</h2>
-<p>
-            Select the base kit to convert from. Import the file to be converted using the button on the right side of<br/>
-            Target Midi File.<br/>
-            Alternatively, you can import a MIDI file by dragging and dropping it onto the page. (ver 1.0.1 or later)<br/>
-            Select the conversion target from the kit list on the right side of the screen (multiple selections are possible) and press the convert button.
-        </p>
-<h2 id="specifications">Conversion specifications</h2>
-<p>Conversion is performed based on the drum map articulation settings.</p>
-<p>
-            Pitches for which no articulation is specified will be output as separate data with a '#' added to the beginning of the original file name.
-        </p>
-<p class="note">For example, if the conversion source is data that also includes GM map percussion, the drum part and percussion part will be separated.</p>
-<p>The converted output file will be created in the same folder as the original file.</p>
-<p class="note">For Format 0, output is written to a folder named after the original file with " Converted" appended. The folder is deleted and recreated if it already exists, which removes its contents. Move any files you need to keep before converting.</p>
-<p class="note">For Format 1, output is written to a file named after the original file with " Converted.mid" appended, with a track for each target kit.</p>
-<h3>About the output format</h3>
-<p>If you are using Cubase, it is best to use Format 0 since you cannot handle individual tracks in a MIDI file.</p>
-</div>
-</body>
-</html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Convert MIDI</title><link rel="stylesheet" href="../content.css"></head>
+<body><main class="container">
+<h1>Convert MIDI</h1>
+<h2 id="howtouse">How to use</h2><ol><li>Choose the source kit under Base On Kit.</li><li>Use the file button beside Select MIDI File to choose a <code>.mid</code> file, or drop one onto the page.</li><li>Choose Format0 or Format1 under Convert To, check one or more destination Kits, and choose Convert.</li></ol>
+<h3>Target Kits</h3>
+<p>Use the checkbox beside each Kit to include it. Checked rows are highlighted. Ordinary row selection is independent of the checkboxes. The Export and Convert MIDI pages keep separate check states.</p>
+<ul><li><strong>Select All</strong>: Check every Kit.</li><li><strong>Clear All</strong>: Uncheck every Kit.</li><li><strong>Select Range</strong>: Check at least two Kits, then use this command to check every Kit between the first and last checked rows in list order. The range can span groups and includes Kits in collapsed groups.</li><li><strong>Expand All</strong> and <strong>Shrink All</strong>: Expand or collapse all groups.</li></ul>
+<p>Hover over the toolbar icons to see these names, or right-click the Kit list for the same commands. Below the list, <strong>Rows</strong> shows the total Kit count and <strong>Checked</strong> shows the number included in the operation. Collapsing a group preserves its checkboxes. Checked Kits in collapsed groups are still processed.</p>
+<figure class="image-wrapper"><img src="image/midi-convert.png" alt="Convert MIDI page with base kit selector, format selector and checked target Kits"><figcaption>Choose a source Kit, MIDI file and output format, then check the target Kits.</figcaption></figure>
+<h2 id="specifications">Conversion specifications</h2><p>Conversion uses the source and destination kits' articulation maps. Source notes without a mapped articulation are kept separately at their original pitches; for example, unassigned percussion can be separated from mapped drum notes. The separate output is named with a <code>#</code> followed by the source kit name, and is created when it contains note-on events.</p>
+<p>Format 0 creates a separate <code>.mid</code> file for each checked target Kit in a folder beside the source, named after the source with <code> Converted</code> appended. Unmapped notes, when present, go into a separate <code>#&lt;source kit&gt;.mid</code> file in that folder. A hidden manifest file named <code>.qbdrummap-manifest</code> is also written directly in that folder to track the generated <code>.mid</code> filenames.</p>
+<ul><li><strong>Safe cleanup and refusal on reconversion</strong>: If the destination folder already exists and is not empty, only the managed <code>.mid</code> files listed in <code>.qbdrummap-manifest</code> are deleted before regenerating outputs. If any non-MIDI file, subdirectory, reparse point (symbolic link/junction), or unlisted <code>.mid</code> file is present, reconversion is refused with an error without deleting anything to protect user data.</li><li><strong>Folders created by older versions without a manifest</strong>: A non-empty folder without <code>.qbdrummap-manifest</code> (such as one created by an older version) is treated as unmanaged and refused on reconversion. Move any needed files elsewhere and empty or remove the folder before converting again.</li><li><strong>Limitation when manually replacing same-named files</strong>: Because the manifest tracks files by filename only, if you manually replace a <code>.mid</code> file in the output folder with another file of the same name listed in the manifest, it will still be treated as managed and overwritten/deleted on the next reconversion. Back up or move files you want to keep to another folder.</li><li><strong>Caution when sharing the same output folder across different QBD files</strong>: Running Format 0 conversion against the same source MIDI file (the same <code> Converted</code> folder) from different <code>.qbd</code> projects deletes the managed <code>.mid</code> files generated by the previous project. Use separate MIDI files or folders per project.</li></ul>
+<p>Format 1 writes one file beside the source, named after it with <code> Converted.mid</code> appended. It contains a system-event track and a track for each target kit, plus a separate <code>#&lt;source kit&gt;</code> track when unmapped notes are present. Check the destination before converting because an existing output file may be overwritten.</p>
+<p>If your Cubase workflow requires individual MIDI files for each kit, choose Format 0 and import the desired files separately.</p>
+</main></body></html>

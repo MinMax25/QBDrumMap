@@ -1,4 +1,4 @@
-﻿/.vs
+/.vs
 [Bb]in/
 [Oo]bj/
 [Ll]ogs/
@@ -10,10 +10,20 @@
 *.user
 *.userosscache
 *.sln.docstates
-/docs
 /graphify-out
-/.temp/
-**/[Tt]estResults/
-*.coverage
-*.coveragexml
-*.opencover.xml
+
+# Local settings, credentials and build/test output
+[Ss]etting.toml
+.env
+.env.*
+!.env.example
+secrets.json
+*.pfx
+*.p12
+*.pem
+TestResults/
+*.trx
+artifacts/
+*.nupkg
+*.snupkg
+*.csproj.Backup.tmp

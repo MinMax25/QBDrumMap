@@ -1,81 +1,178 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.Windows.Data;
+using Avalonia.Collections;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using libQB.Attributes;
-using QBDrumMap.Class;
+using libQBAvalonia.Attributes;
+using libQBAvalonia.DialogServices;
+using libQBAvalonia.Localization;
+using libQBAvalonia.UndoRedo;
+using QBDrumMap.Class.Enums;
 using QBDrumMap.Class.MapModels;
-using QBDrumMap.Class.Services;
-using QBDrumMap.Views.Controls;
+using QBDrumMap.Contracts.Services;
+using QBDrumMap.Extensions;
 
 namespace QBDrumMap.ViewModels.Controls;
 
-[DIUserControl<KitPanel>]
-public partial class KitPanelViewModel
-    : ViewModelBaseHasContents
+public partial class KitPanelViewModel : ViewModelBase
 {
-    public ISettingService Setting => SettingService;
-
-    public IMidiService MIDI => App.GetService<IMidiService>();
-
-    [ObservableProperty]
-    private Plugin plugin;
-
-    [ObservableProperty]
-    public ICollectionView kitsView;
+    private readonly MapData _mapData;
+    private readonly IDialogService _dialog;
+    private readonly IUndoManager _undoManager;
+    private readonly ISettingService _settingService;
+    private readonly IMidiService _midiService;
+    private readonly KitPitchesPanelFactory _kitPitchesPanelFactory;
+    private bool _sameKit;
 
     [ObservableProperty]
-    private ObservableCollection<Kit> selectedKits = [];
+    private Plugin _plugin;
 
     [ObservableProperty]
-    private Kit selectedKit;
+    private ObservableCollection<Kit> _selectedKits = new();
 
     [ObservableProperty]
-    private bool isExpandedKitList;
+    private Kit _selectedKit;
 
-    private bool SameKit;
+    [ObservableProperty]
+    private bool _isExpandedKitList;
 
-    public KitPanelViewModel(IDIContainer diContainer, Plugin plugin)
-       : base(diContainer)
+    [ObservableProperty]
+    private bool _isContentEnabled;
+
+    [ObservableProperty]
+    private KitPitchesPanelViewModel _contentViewModel;
+
+    public ObservableCollection<Kit> Kits => Plugin?.Kits;
+
+    public DataGridCollectionView KitsView { get; }
+
+    public IReadOnlyList<int> ControlValues => UtilMap.ControlValues;
+
+    public IReadOnlyList<PluginType> KitTypeChoices { get; } = Enum.GetValues<PluginType>();
+
+    public IReadOnlyList<MIDIChannel> MidiChannelChoices { get; } = Enum.GetValues<MIDIChannel>();
+
+    public IReadOnlyDictionary<int, string> NoteNames => UtilMap.NoteNames;
+
+    public ObservableCollection<string> MidiInDevices => _midiService.MidiInDevices;
+
+    public ObservableCollection<string> MidiOutDevices => _midiService.MidiOutDevices;
+
+    public string MidiInDevState => ConnectionText(_midiService.MidiInDevState);
+
+    public string MidiOutDevState => ConnectionText(_midiService.MidiOutDevState);
+
+    public int SoundCheckVelocity
     {
+        get => _midiService.SoundCheckVelocity;
+        set
+        {
+            if (_midiService.SoundCheckVelocity != value)
+            {
+                _midiService.SoundCheckVelocity = value;
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    public bool FixedPitchEnabled
+    {
+        get => _midiService.FixedPitchEnabled;
+        set
+        {
+            if (_midiService.FixedPitchEnabled != value)
+            {
+                _midiService.FixedPitchEnabled = value;
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    public string MidiInDevice
+    {
+        get => _settingService.MidiInDevice;
+        set
+        {
+            string normalized = value ?? string.Empty;
+            if (_settingService.MidiInDevice != normalized)
+            {
+                _settingService.MidiInDevice = normalized;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(MidiInDevState));
+            }
+        }
+    }
+
+    public int MidiInFixedPitch
+    {
+        get => _settingService.MidiInFixedPitch;
+        set
+        {
+            if (_settingService.MidiInFixedPitch != value)
+            {
+                _settingService.MidiInFixedPitch = value;
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    public KitPanelViewModel(
+        MapData mapData,
+        IDialogService dialog,
+        IUndoManager undoManager,
+        ISettingService settingService,
+        IMidiService midiService,
+        KitPitchesPanelFactory kitPitchesPanelFactory,
+        Plugin plugin = null)
+    {
+        _mapData = mapData;
+        _dialog = dialog;
+        _undoManager = undoManager;
+        _settingService = settingService;
+        _midiService = midiService;
+        _kitPitchesPanelFactory = kitPitchesPanelFactory;
         Plugin = plugin;
+
         if (Plugin != null)
         {
-            Plugin.PropertyChanged += Plugin_PropertyChanged;
-            ObservableCollection<Kit> kits = [.. Plugin.Kits.OrderBy(x => x.DisplayOrder)];
-
-            MapData.RunWithoutDirtyChange(() =>
-            {
-                Plugin.Kits.Clear();
-                kits.ToList().ForEach(Plugin.Kits.Add);
-            });
+            Plugin.PropertyChanged += OnPluginPropertyChanged;
+            KitsView = new DataGridCollectionView(Plugin.Kits);
+            KitsView.SortDescriptions.Add(DataGridSortDescription.FromPath(nameof(Kit.DisplayOrder)));
         }
-        MIDI.MidiOutDevice = Plugin?.MidiOutDevice ?? string.Empty;
 
-        KitsView = CollectionViewSource.GetDefaultView(Plugin?.Kits);
-        ContentViewModel = App.GetService<KitPitchesPanelFactory>()?.Create(null, false);
+        _midiService.MidiOutDevice = Plugin?.MidiOutDevice ?? string.Empty;
 
+        ContentViewModel = _kitPitchesPanelFactory.Create(null, false);
         IsExpandedKitList = Plugin != null;
+        IsCommandEnabled = !_mapData.EditState;
 
-        MapData.EditStateChanged += OnPropertyChanged;
-        PropertyChanged += OnPropertyChanged;
+        _midiService.PropertyChanged += OnMidiServicePropertyChanged;
+        _mapData.EditStateChanged += OnMapDataEditStateChanged;
+        PropertyChanged += OnSelfPropertyChanged;
+        LocalizationManager.Instance.PropertyChanged += OnLanguageChanged;
     }
 
     [RelayCommand]
-    private async Task OnDeleteSelectedKits()
+    private async Task DeleteSelectedKitsAsync()
     {
-        if (SelectedKits == null)
+        var targets = GetEffectiveSelection().ToArray();
+        if (targets.Length == 0)
+        {
             return;
-        if (SelectedKits.Count == 0)
-            return;
+        }
 
-        string names = string.Join("', '", SelectedKits.Select(x => x.Name).ToArray());
-        string message = string.Format(App.Text("Message_Command_Delete"), App.NameText("Kit", Name.Kit), names);
-        if (await Dialog.ShowConfirmAsync(message, App.Text("Title_Command_Delete")) == false)
-            return;
+        string names = string.Join("', '", targets.Select(x => x.Name));
+        string message = string.Format(
+            Text("Message_Command_Delete", "Delete {0}: {1}?"),
+            NameText("Kit", "Kit"),
+            names);
 
-        foreach (var k in SelectedKits.ToArray())
+        if (await _dialog.ShowConfirmAsync(message, Text("Title_Command_Delete", "Delete")) != true)
+        {
+            return;
+        }
+
+        foreach (var k in targets)
         {
             k.Pitches.Clear();
             Plugin?.Kits.Remove(k);
@@ -83,97 +180,185 @@ public partial class KitPanelViewModel
 
         SelectedKits.Clear();
         SelectedKit = null;
-
-        KitsView.Refresh();
     }
 
     [RelayCommand]
-    private void OnAdd()
+    private void Add()
     {
         if (Plugin == null)
+        {
             return;
+        }
 
-        Kit kit = new();
+        int count = Plugin.Kits.Count + 1;
+        int id = _mapData.NewKitID();
+        string name = $"{Plugin.Name} Kit{count}";
+        var allKits = _mapData.Plugins.SelectMany(x => x.Kits).ToList();
+        while (allKits.Any(x => x.Name == name))
+        {
+            count++;
+            name = $"{Plugin.Name} Kit{count}";
+        }
 
-        int count = (Plugin?.Kits.Count ?? 1) + 1;
-
-        kit.ID = MapData.NewKitID();
-        kit.Name = $"{Plugin.Name} Kit{count}";
+        var kit = new Kit
+        {
+            ID = id,
+            Name = name
+        };
 
         foreach (var p in Enumerable.Range(0, 128))
         {
-            kit.Pitches.Add(new KitPitch() { Pitch = p, DisplayOrder = p + 1 });
+            kit.Pitches.Add(new KitPitch { Pitch = p, DisplayOrder = p + 1 });
         }
 
-        Plugin?.Kits.AddItem(kit, x => x.DisplayOrder);
-
+        Plugin.Kits.AddItem(kit, x => x.DisplayOrder, KitsView.Refresh);
         SelectedKit = kit;
     }
 
     [RelayCommand]
-    private void OnMoveTop() => Plugin?.Kits.MoveTop(SelectedKits, x => x.DisplayOrder);
+    private void MoveTop() => Plugin?.Kits.MoveTop(GetEffectiveSelection(), x => x.DisplayOrder, KitsView.Refresh);
 
     [RelayCommand]
-    private void OnMoveUp() => Plugin?.Kits.MoveUp(SelectedKits, x => x.DisplayOrder);
+    private void MoveUp() => Plugin?.Kits.MoveUp(GetEffectiveSelection(), x => x.DisplayOrder, KitsView.Refresh);
 
     [RelayCommand]
-    private void OnMoveDown() => Plugin?.Kits.MoveDown(SelectedKits, x => x.DisplayOrder);
+    private void MoveDown() => Plugin?.Kits.MoveDown(GetEffectiveSelection(), x => x.DisplayOrder, KitsView.Refresh);
 
     [RelayCommand]
-    private void OnMoveBottom() => Plugin?.Kits.MoveBottom(SelectedKits, x => x.DisplayOrder);
+    private void MoveBottom() => Plugin?.Kits.MoveBottom(GetEffectiveSelection(), x => x.DisplayOrder, KitsView.Refresh);
 
-    private void OnPropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
+    [RelayCommand]
+    private void ClearMidiInDevice()
     {
-        switch (e.PropertyName)
+        MidiInDevice = string.Empty;
+    }
+
+    [RelayCommand]
+    private void ClearMidiOutDevice()
+    {
+        if (Plugin != null)
         {
-            case nameof(MapData.EditState):
-                IsCommandEnabled = !MapData.EditState;
-                break;
-            default:
-                break;
+            Plugin.MidiOutDevice = string.Empty;
         }
     }
 
-    private void Plugin_PropertyChanged(object sender, PropertyChangedEventArgs e)
+    private ObservableCollection<Kit> GetEffectiveSelection()
     {
-        if (e.PropertyName == nameof(Plugin.MidiOutDevice))
+        if (SelectedKits != null && SelectedKits.Count > 0)
         {
-            MIDI.MidiOutDevice = Plugin?.MidiOutDevice ?? string.Empty;
+            return SelectedKits;
         }
+
+        if (SelectedKit != null)
+        {
+            return new ObservableCollection<Kit> { SelectedKit };
+        }
+
+        return new ObservableCollection<Kit>();
     }
 
     partial void OnSelectedKitChanged(Kit oldValue, Kit newValue)
     {
         oldValue?.UnregisterUndoManager();
-        newValue?.RegisterUndoManager(UndoManager);
+        newValue?.RegisterUndoManager(_undoManager);
 
-        IsCommandEnabled = !MapData.EditState;
+        IsCommandEnabled = !_mapData.EditState;
         IsContentEnabled = SelectedKit != null;
-        if (SelectedKit != (ContentViewModel as KitPitchesPanelViewModel)?.Kit)
+
+        if (SelectedKit != ContentViewModel?.Kit)
         {
             ContentViewModel?.Dispose();
         }
-        ContentViewModel = App.GetService<KitPitchesPanelFactory>()?.Create(SelectedKit, SameKit);
-        SameKit = true;
 
-        if (newValue == null)
-            return;
-        MIDI.SendProgramChange(Plugin, newValue);
+        ContentViewModel = _kitPitchesPanelFactory.Create(SelectedKit, _sameKit);
+        _sameKit = true;
+
+        if (newValue != null)
+        {
+            _midiService.SendProgramChange(Plugin, newValue);
+        }
     }
+
+    private void OnPluginPropertyChanged(object sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(Plugin.MidiOutDevice))
+        {
+            _midiService.MidiOutDevice = Plugin?.MidiOutDevice ?? string.Empty;
+        }
+    }
+
+    private void OnMidiServicePropertyChanged(object sender, PropertyChangedEventArgs e)
+    {
+        switch (e.PropertyName)
+        {
+            case nameof(IMidiService.MidiInDevState):
+                OnPropertyChanged(nameof(MidiInDevState));
+                break;
+            case nameof(IMidiService.MidiOutDevState):
+                OnPropertyChanged(nameof(MidiOutDevState));
+                break;
+            case nameof(IMidiService.SoundCheckVelocity):
+                OnPropertyChanged(nameof(SoundCheckVelocity));
+                break;
+            case nameof(IMidiService.FixedPitchEnabled):
+                OnPropertyChanged(nameof(FixedPitchEnabled));
+                break;
+        }
+    }
+
+    private void OnLanguageChanged(object sender, PropertyChangedEventArgs e)
+    {
+        OnPropertyChanged(nameof(MidiInDevState));
+        OnPropertyChanged(nameof(MidiOutDevState));
+    }
+
+    private void OnSelfPropertyChanged(object sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(IsEditing))
+        {
+            _mapData.SetEditState(this, IsEditing);
+        }
+    }
+
+    private void OnMapDataEditStateChanged(object sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(MapData.EditState))
+        {
+            IsCommandEnabled = !_mapData.EditState;
+        }
+    }
+
+    private static string Text(string key, string fallback)
+        => LocalizationManager.Instance[$"QBDrumMap.Resources.{key}"] ?? fallback;
+
+    private static string NameText(string key, string fallback)
+        => LocalizationManager.Instance[$"QBDrumMap.Name.{key}"] ?? fallback;
+
+    private static string ConnectionText(string state)
+        => state switch
+        {
+            "Connected" => Text("MidiState_Connected", state),
+            "Not Connected" => Text("MidiState_NotConnected", state),
+            _ => state
+        };
 
     protected override void Dispose(bool disposing)
     {
-        base.Dispose(disposing);
         if (disposing)
         {
             if (Plugin != null)
             {
-                Plugin.PropertyChanged -= OnPropertyChanged;
+                Plugin.PropertyChanged -= OnPluginPropertyChanged;
             }
-            if (ContentViewModel != null)
-                ContentViewModel.Dispose();
-            MapData.EditStateChanged -= OnPropertyChanged;
-            PropertyChanged -= OnPropertyChanged;
+            _midiService.PropertyChanged -= OnMidiServicePropertyChanged;
+            LocalizationManager.Instance.PropertyChanged -= OnLanguageChanged;
+            _mapData.SetEditState(this, false);
+            ContentViewModel?.Dispose();
+            _mapData.EditStateChanged -= OnMapDataEditStateChanged;
+            PropertyChanged -= OnSelfPropertyChanged;
+            SelectedKit?.UnregisterUndoManager();
         }
+
+        base.Dispose(disposing);
     }
 }

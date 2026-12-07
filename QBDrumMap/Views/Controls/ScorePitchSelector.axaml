@@ -1,0 +1,85 @@
+<UserControl
+    x:Class="QBDrumMap.Views.Controls.ScorePitchSelector"
+    x:Name="root"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Width="160"
+    Height="200"
+    Background="#2B3038">
+
+    <UserControl.Resources>
+        <SolidColorBrush x:Key="ScoreBrush" Color="White" />
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <Style Selector="Border.Staff">
+            <Setter Property="Canvas.Left" Value="0" />
+            <Setter Property="Width" Value="{Binding #root.Bounds.Width}" />
+            <Setter Property="BorderThickness" Value="0,1,0,0" />
+            <Setter Property="BorderBrush" Value="{StaticResource ScoreBrush}" />
+        </Style>
+        <Style Selector="Border.StaffOutSide">
+            <Setter Property="Width" Value="20" />
+            <Setter Property="Canvas.Left" Value="100" />
+            <Setter Property="BorderThickness" Value="0,1,0,0" />
+            <Setter Property="BorderBrush" Value="{StaticResource ScoreBrush}" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid>
+        <Canvas>
+            <Line Stroke="{StaticResource ScoreBrush}" StrokeThickness="3" StartPoint="30,100" EndPoint="30,120" />
+            <Line Stroke="{StaticResource ScoreBrush}" StrokeThickness="3" StartPoint="36,100" EndPoint="36,120" />
+
+            <Border x:Name="StaffTop1" Classes="StaffOutSide" Canvas.Top="50" />
+            <Border x:Name="StaffTop2" Classes="StaffOutSide" Canvas.Top="60" />
+            <Border x:Name="StaffTop3" Classes="StaffOutSide" Canvas.Top="70" />
+            <Border x:Name="StaffTop4" Classes="StaffOutSide" Canvas.Top="80" />
+
+            <Border Classes="Staff" Canvas.Top="90" />
+            <Border Classes="Staff" Canvas.Top="100" />
+            <Border Classes="Staff" Canvas.Top="110" />
+            <Border Classes="Staff" Canvas.Top="120" />
+            <Border Classes="Staff" Canvas.Top="130" />
+
+            <Border x:Name="StaffTop5" Classes="StaffOutSide" Canvas.Top="140" />
+            <Border x:Name="StaffTop6" Classes="StaffOutSide" Canvas.Top="150" />
+
+            <Canvas x:Name="Note0">
+                <Line Stroke="{StaticResource ScoreBrush}" StrokeThickness="1" StartPoint="16,-2" EndPoint="16,-25" />
+
+                <!-- Note Head -->
+                <Ellipse x:Name="nhNo" Margin="4,-3.5,0,0" Width="12" Height="8" Stroke="{StaticResource ScoreBrush}" StrokeThickness="1" Fill="{StaticResource ScoreBrush}">
+                    <Ellipse.RenderTransform>
+                        <SkewTransform AngleX="0" AngleY="-8" />
+                    </Ellipse.RenderTransform>
+                </Ellipse>
+                <Border x:Name="nhSl" Margin="1,-1,0,0" Width="18" Height="2" VerticalAlignment="Top" BorderBrush="{StaticResource ScoreBrush}" BorderThickness="1">
+                    <Border.RenderTransform>
+                        <RotateTransform Angle="-145" />
+                    </Border.RenderTransform>
+                </Border>
+                <Grid x:Name="nhdX">
+                    <Line Stroke="{StaticResource ScoreBrush}" StrokeThickness="1" StartPoint="8,-3" EndPoint="16,5" />
+                    <Line Stroke="{StaticResource ScoreBrush}" StrokeThickness="1" StartPoint="16,-3" EndPoint="8,5" />
+                </Grid>
+                <Ellipse x:Name="nhCX" Width="12" Height="12" Margin="6,-5,0,0" Stroke="{StaticResource ScoreBrush}" StrokeThickness="1" />
+                <Path x:Name="nhTr" Margin="7,-3,0,0" Width="8" Height="8" Data="M 4,1 L 0,8 L 8,8 Z" Fill="{StaticResource ScoreBrush}" Stretch="Fill" />
+                <Path x:Name="nhDi" Margin="7,-4,0,0" Width="8" Height="8" Data="M 0,4 L 4,8 L 8,4 L 4,0 Z" Fill="{StaticResource ScoreBrush}" Stretch="Fill" />
+
+                <!-- Technique -->
+                <Line x:Name="trm1" Margin="12,-16,0,0" StartPoint="0,4" EndPoint="8,0" Stroke="{StaticResource ScoreBrush}" StrokeThickness="2" />
+                <Line x:Name="trm2" Margin="12,-20,0,0" StartPoint="0,4" EndPoint="8,0" Stroke="{StaticResource ScoreBrush}" StrokeThickness="2" />
+                <Line x:Name="trm3" Margin="12,-12,0,0" StartPoint="0,4" EndPoint="8,0" Stroke="{StaticResource ScoreBrush}" StrokeThickness="2" />
+            </Canvas>
+
+            <Canvas x:Name="Note1">
+                <!-- Technique -->
+                <Ellipse x:Name="circ" Margin="6,-69,0,0" Height="8" Width="8" Stroke="{StaticResource ScoreBrush}" StrokeThickness="1" />
+                <Line x:Name="ccir" Margin="10,-40,0,0" StartPoint="0,0" EndPoint="0,12" Stroke="{StaticResource ScoreBrush}" StrokeThickness="1" />
+                <Line x:Name="plus" Margin="4,-40,0,0" StartPoint="0,6" EndPoint="12,6" Stroke="{StaticResource ScoreBrush}" StrokeThickness="1" />
+                <Ellipse x:Name="stac" Fill="{StaticResource ScoreBrush}" Stroke="{StaticResource ScoreBrush}" StrokeThickness="1" Margin="6,-69,0,0" Height="8" Width="8" />
+            </Canvas>
+        </Canvas>
+    </Grid>
+</UserControl>

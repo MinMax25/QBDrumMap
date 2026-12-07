@@ -1,0 +1,136 @@
+<Window
+    x:Class="QBDrumMap.Views.ShellWindow"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:loc="using:libQBAvalonia.Localization"
+    xmlns:vm="using:QBDrumMap.ViewModels"
+    xmlns:progress="using:libQBAvalonia.ProgressServices"
+    x:DataType="vm:ShellViewModel"
+    mc:Ignorable="d"
+    Title="{Binding Title}"
+    Icon="/Resources/QB.ico"
+    WindowStartupLocation="CenterScreen"
+    MinWidth="840"
+    MinHeight="600"
+    Width="1300"
+    Height="800">
+    <Window.KeyBindings>
+        <KeyBinding Gesture="Ctrl+Z" Command="{Binding UndoCommand}" />
+        <KeyBinding Gesture="Ctrl+Y" Command="{Binding RedoCommand}" />
+    </Window.KeyBindings>
+    <Grid RowDefinitions="Auto,*" Background="{DynamicResource QBWorkspaceBackground}">
+        <Menu Grid.Row="0" IsEnabled="{Binding !IsFileOperationInProgress}" Focusable="False" Background="{DynamicResource QBNavPaneBackground}">
+            <MenuItem Header="{loc:Loc Key=QBDrumMap.Resources.File}">
+                <MenuItem Header="{loc:Loc Key=QBDrumMap.Resources.File_New}" Command="{Binding NewFileCommand}" />
+                <Separator />
+                <MenuItem Header="{loc:Loc Key=QBDrumMap.Resources.File_Open}" Command="{Binding OpenFileCommand}" />
+                <MenuItem Header="{loc:Loc Key=QBDrumMap.Resources.File_Save}" Command="{Binding SaveFileCommand}" />
+                <Separator />
+                <MenuItem Header="{loc:Loc Key=QBDrumMap.Resources.File_Close}" Command="{Binding CloseCommand}" />
+            </MenuItem>
+            <MenuItem Header="{loc:Loc Key=QBDrumMap.Resources.Help}">
+                <MenuItem Header="{loc:Loc Key=QBDrumMap.Resources.Help_Document}" Command="{Binding ShowDocumentCommand}" />
+                <MenuItem Header="{Binding AboutCaption}" Command="{Binding ShowAboutCommand}" />
+            </MenuItem>
+        </Menu>
+
+        <SplitView
+            Grid.Row="1"
+            IsEnabled="{Binding !IsFileOperationInProgress}"
+            DisplayMode="CompactInline"
+            CompactPaneLength="48"
+            OpenPaneLength="240"
+            PaneBackground="{DynamicResource QBNavPaneBackground}"
+            IsPaneOpen="{Binding IsPaneOpen, Mode=TwoWay}">
+            <SplitView.Pane>
+                <Grid RowDefinitions="Auto,*,Auto">
+                    <Grid.Styles>
+                        <Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter, ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter, ListBoxItem:selected:pressed /template/ ContentPresenter#PART_ContentPresenter">
+                            <Setter Property="Background" Value="{DynamicResource QBNavSelectedBackground}" />
+                        </Style>
+                    </Grid.Styles>
+                    <Button
+                        Grid.Row="0"
+                        Width="48"
+                        Height="48"
+                        Padding="0"
+                        HorizontalContentAlignment="Center"
+                        VerticalContentAlignment="Center"
+                        Background="Transparent"
+                        Command="{Binding TogglePaneCommand}">
+                        <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapMenuIcon}" Width="24" Height="24" />
+                    </Button>
+
+                    <ListBox
+                        Grid.Row="1"
+                        Background="Transparent"
+                        ItemsSource="{Binding MenuItems}"
+                        SelectedItem="{Binding SelectedMenuItem, Mode=TwoWay}">
+                        <ListBox.Styles>
+                            <Style Selector="ListBoxItem">
+                                <Setter Property="Padding" Value="0" />
+                                <Setter Property="IsEnabled" Value="{Binding IsItem}" />
+                            </Style>
+                        </ListBox.Styles>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Panel>
+                                    
+                                    <Grid Height="40" ColumnDefinitions="48,*" IsVisible="{Binding IsItem}">
+                                        <PathIcon
+                                            Classes="QBIcon"
+                                            Grid.Column="0"
+                                            Data="{Binding Icon}"
+                                            Width="24"
+                                            Height="24"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            ToolTip.Tip="{Binding Label}" />
+                                        <TextBlock Grid.Column="1" VerticalAlignment="Center" FontSize="14" Text="{Binding Label}" />
+                                    </Grid>
+                                </Panel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <ListBox
+                        Grid.Row="2"
+                        Background="Transparent"
+                        ItemsSource="{Binding OptionMenuItems}"
+                        SelectedItem="{Binding SelectedOptionItem, Mode=TwoWay}">
+                        <ListBox.Styles>
+                            <Style Selector="ListBoxItem">
+                                <Setter Property="Padding" Value="0" />
+                            </Style>
+                        </ListBox.Styles>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Height="40" ColumnDefinitions="48,*">
+                                    <PathIcon
+                                        Classes="QBIcon"
+                                        Grid.Column="0"
+                                        Data="{Binding Icon}"
+                                        Width="24"
+                                        Height="24"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        ToolTip.Tip="{Binding Label}" />
+                                    <TextBlock Grid.Column="1" VerticalAlignment="Center" FontSize="14" Text="{Binding Label}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </SplitView.Pane>
+
+            <!-- 2つの表示領域は同じ領域を共有し、表示中のページがある側だけが見える -->
+            <Grid Background="{DynamicResource QBWorkspaceBackground}">
+                <Panel x:Name="EnabledPageHost" Focusable="False" />
+                <ContentControl x:Name="DisabledPageHost" Focusable="False" />
+            </Grid>
+        </SplitView>
+        <progress:ProgressOverlayHost Grid.RowSpan="2" />
+    </Grid>
+</Window>

@@ -1,0 +1,41 @@
+QBDrumMap language packs - flag image sources
+=============================================
+
+The flag images listed below were obtained from flagcdn.com, the image service of
+Flagpedia (https://flagpedia.net/), and are used without modification (48x36 PNG).
+Retrieved: 2026-12-07.
+
+Terms stated by Flagpedia (checked 2026-12-07): the flag images are in the public domain,
+may be used for commercial and non-commercial purposes, including in software, and
+attribution is not required.
+
+  https://flagpedia.net/about
+  https://flagpedia.net/download
+  https://flagpedia.net/terms
+
+Apart from copyright, the use of national flags may be restricted by the laws of
+individual countries or regions.
+
+File, source URL and SHA-256:
+
+- de-DE/de.png
+  https://flagcdn.com/48x36/de.png
+  d2d728c32602c9e98f390017594923bb98eecc8879272126da64ef69d71bce70
+- es-ES/es.png
+  https://flagcdn.com/48x36/es.png
+  bdd1cad439c16045ed5f1f49d547d2a9d540fcfc6e9633a6984e8ea144ba6d1d
+- fr-FR/fr.png
+  https://flagcdn.com/48x36/fr.png
+  7d6ad89ddebf7533176617457de4cb6b1d5cf0873c18591788d46e8e25220ba1
+- ko-KR/kr.png
+  https://flagcdn.com/48x36/kr.png
+  8b5373c6f914bb876a69476401da217be1672bf249ab39c99ec6ff27c0367205
+- pt-BR/br.png
+  https://flagcdn.com/48x36/br.png
+  270af0da56e9045532fb8893c585cc3215144b1c66a6dbd1cf2e8a4f3acc9f51
+- zh-CN/cn.png
+  https://flagcdn.com/48x36/cn.png
+  baaaac87e2d8252002f000b1ece3f89e50b92a9544e59947a952c19ae30e4d9b
+- zh-TW/tw.png
+  https://flagcdn.com/48x36/tw.png
+  ee6da14038a6adf3aca23ef495d46e7f79986e33c024ad6d2f5a04abba6a0582

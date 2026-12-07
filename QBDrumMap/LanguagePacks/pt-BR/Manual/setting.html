@@ -1,61 +1,10 @@
 <!DOCTYPE html>
-<!-- setting.html -->
-
-<html lang="pt-BR">
-<head>
-<meta charset="utf-8"/>
-<title>Configurações</title>
-<link href="content.css" rel="stylesheet"/>
-</head>
-<body>
-<div class="container">
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Configurações</title><link rel="stylesheet" href="../../../Resources/Document/Manual/content.css"></head>
+<body><main class="container">
 <h1>Configurações</h1>
-<p>A página de configurações é exibida clicando no ícone de engrenagem na parte inferior do menu de hambúrguer.</p>
-<p class="note"><strong>Aviso ao atualizar:</strong> Esta versão altera o formato do arquivo de configurações de JSON para TOML (<code>Setting.toml</code>). As configurações das versões anteriores não são migradas automaticamente. Configure novamente suas preferências após a atualização.</p>
-<div class="image-wrapper">
-<img alt="Imagem da tela do QB DrumMap" height="400" src="image/setting_pic_1.png" width="650"/>
-</div>
-<h2 id="theme">Configurando um tema</h2>
-<p>Você pode escolher entre os seguintes temas:</p>
-<ul>
-<li>Claro</li>
-<li>Escuro</li>
-</ul>
-<p>Você também pode especificar uma cor de destaque.</p>
-<h2 id="language">Definir o idioma</h2>
-<p>Você pode especificar o seguinte na caixa de combinação Idioma:</p>
-<ul>
-<li>Inglês e japonês estão incluídos.</li>
-<li>No projeto de código-fonte, os pacotes de idioma ficam em <code>LanguagePacks/&lt;locale&gt;/</code>. Para usá-los, copie um pacote para <code>Languages/&lt;locale&gt;/</code>, na pasta do aplicativo.</li>
-</ul>
-<p>O idioma selecionado é ativado imediatamente. Os textos vinculados à localização são atualizados; alguns elementos da interface podem ser atualizados quando forem exibidos novamente.</p>
-<h2 id="startup-page">Configurando a página inicial</h2>
-<p>A caixa de combinação Página inicial permite especificar a página que é exibida inicialmente na inicialização.</p>
-<p>As alterações serão refletidas na próxima vez que o programa for iniciado.</p>
-<h2 id="load-on-startup">Definir carregamento na inicialização</h2>
-<ul>
-<li>Marcado: O último arquivo aberto será aberto automaticamente na próxima vez que o programa for iniciado.</li>
-<li>Desmarcado: Uma nova tela será exibida.</li>
-</ul>
-<h2 id="cubase-path">Configurando o destino da instalação do Cubase</h2>
-<p>Ao usar a função de pontuação do Cubase, especifique o destino da instalação.</p>
-<p class="note">*Se você não possui o Cubase (versão 14 ou posterior) ou não precisa da exibição da partitura de bateria, você pode deixá-lo indefinido.</p>
-<h2 id="part-name-dictionary">Configurando o dicionário de nomes de partes</h2>
-<p>
-            Edite o dicionário de variação de notação para nomes de partes de bateria usados ​​em "Auto Articulation Assignment" na página do plug-in.
-        </p>
-<div class="image-wrapper">
-<img alt="Imagem da tela do Dicionário de nomes de peças" height="200" src="image/setting_pic_2.png" width="650"/>
-</div>
-<ul>
-<li class="sub-text">Nome canônico: Insira o nome da peça (nome oficial) definido na página Peça.</li>
-<li class="sub-text">Aliases (separados por vírgula): Insira as variações ortográficas do Nome Canônico separadas por vírgulas (por exemplo, "Bass Drum,BD"). Adicione uma linha com o botão</li>
-<li class="sub-text">+ e exclua-a pressionando a tecla Delete na linha selecionada.</li>
-</ul>
-<p class="note">
-            Este dicionário é usado para definir articulações automaticamente inferindo partes dos nomes das alturas.
-            Por favor, registre se as partes de bateria têm nomes diferentes dependendo do plug-in (Kick / Bass Drum / BD, etc.).
-        </p>
-</div>
-</body>
-</html>
+<p>Abra Configurações pelo ícone de engrenagem na parte inferior do painel de navegação.</p><h2 id="theme">Tema e idioma</h2><p>Em Tema escolha Claro ou Escuro, e escolha uma Cor de destaque (23 cores). Inglês e japonês são integrados. Idiomas adicionais aparecem quando um pacote de idioma válido é instalado em <code>Languages/&lt;culture-code&gt;/</code> na pasta do aplicativo. A disponibilidade depende dos pacotes instalados; traduções ausentes recorrem aos recursos integrados.</p>
+<figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/settings.png" alt="Página Configurações mostrando tema, inicialização, caminho do Cubase e Dicionário de nomes de partes"><figcaption>Configurações de Tema, Geral e Dicionário de nomes de partes.</figcaption></figure>
+<h2 id="startup">Inicialização</h2><p>Escolha a Página inicial para o próximo lançamento (PluginPage, PartsPage, ArticulationsPage, ExportPage ou ConvertMidiPage). Marque Abrir na inicialização o último arquivo aberto para reabrir o último arquivo ao iniciar quando disponível. Deixe desmarcado para iniciar sem carregá-lo automaticamente.</p><h2 id="cubase">Caminho de instalação do Cubase</h2><p>Informe o caminho de instalação do Cubase ou use o botão de pasta para selecioná-lo ao usar ajustes de partitura do Cubase. O aplicativo usa esse local para dados de partitura disponíveis do Cubase. Deixe em branco se não precisar desses ajustes.</p><p class="note">Os ajustes de exibição de partitura do Cubase oferecem suporte ao Cubase 14 e posteriores, onde o recurso de partitura passou para o motor Dorico. Eles não têm efeito no Cubase 13 e anteriores. Essa condição aplica-se apenas aos ajustes de exibição de partitura e não limita quais versões do Cubase você pode usar nos demais recursos.</p><h2 id="dictionary">Dicionário de nomes de partes</h2><p>O dicionário auxilia na atribuição automática de articulações relacionando um nome padrão de parte a grafias alternativas. Use + para adicionar uma linha, informe o Nome padrão e os Apelidos separados por vírgula (por exemplo, Bass Drum, BD) e use o botão excluir para remover entradas selecionadas. O botão Redefinir restaura as entradas padrão e descarta suas adições; leia a confirmação antes de prosseguir.</p>
+<figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/part-name-dictionary.png" alt="Dicionário de nomes de partes com nomes padrão e apelidos"><figcaption>Use o dicionário para relacionar nomes de partes aos seus apelidos.</figcaption></figure>
+<h2 id="storage">Onde as configurações são salvas</h2><p>As configurações são salvas em <code>%APPDATA%\QBDrumMap\Setting.toml</code> ao fechar o aplicativo. Para migrar configurações da edição anterior, veja <a href="migration.html#settings">Mover configurações</a>.</p>
+</main></body></html>

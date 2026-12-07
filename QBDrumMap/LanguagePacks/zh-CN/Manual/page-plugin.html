@@ -1,166 +1,37 @@
 <!DOCTYPE html>
-
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8"/>
-<title>插件</title>
-<link href="content.css" rel="stylesheet"/>
-</head>
-<body>
-<div class="container">
-<h1>插件</h1>
-<p>编辑鼓映射。</p>
-<h2 id="drummap">编辑鼓映射</h2>
-<p>设置插件和套件信息。</p>
-<div class="image-wrapper">
-<img src="image/page-plugin_pic_7_.png"/>
-</div>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>插件与套件</title><link rel="stylesheet" href="../../../Resources/Document/Manual/content.css"></head>
+<body><main class="container">
+<h1>插件与套件</h1>
+<p>在插件页面编辑鼓组映射。</p>
+<h2 id="drummap">编辑鼓组映射</h2><ol><li>在插件列表中选择一个插件，或添加新插件。</li><li>在套件列表中选择一个套件，或添加新套件。</li><li>在音高列表中配置映射。</li></ol>
+<figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/plugin-kit-pitch.png" alt="插件、套件和音高面板"><figcaption>选择插件和套件以编辑其音高。</figcaption></figure>
+<h3>Program Change</h3><p>展开音高列表下方的 Program Change，可为每个套件设置 MSB、LSB 和 PG。<strong>选择套件时会向 MIDI 输出设备发送乐器复位消息（与插件类型对应的 GM、GM2、GS 或 XG 复位）、音色库选择和音色切换消息。</strong>请注意这会改变所连设备的状态。</p>
+<h2 id="pitchlist">音高列表</h2><p>设置鼓音源（如 VST 插件）所定义的映射信息。</p>
+<figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/pitch-sound-check.png" alt="显示名称、奏法和扬声器按钮的 GM 音高列表"><figcaption>音高列表将 MIDI 音高与名称和奏法关联。</figcaption></figure>
+<ul><li>名称：输入音高名称。名称为空表示该音高未设置，此时无法设置奏法和分隔符。</li><li>奏法：点击搜索按钮打开选择窗口并选择技法。如果多个音高同名，系统会询问是否全部设为相同值。</li><li>分隔符：在下拉框中选择合适的值。</li></ul>
+<h3 id="filter">筛选</h3><p>可按音高名称（名称筛选）和奏法名称（奏法筛选）进行筛选。同时填写时需同时满足两个条件。奏法筛选会排除未分配奏法的音高。</p>
+<figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/pitch-filter.png" alt="显示包含 Snare 的音高的名称筛选"><figcaption>输入 Snare 或 *Snare* 均可显示包含 Snare 的名称。</figcaption></figure>
+<p>匹配不区分大小写。留空或仅输入空格可关闭该筛选。点击输入框内的 × 可清除内容。筛选生效期间，行移动和右键菜单不可用。</p>
+<ul><li><code>snare</code> 或 <code>*snare*</code> 匹配包含 snare 的名称。</li><li><code>*snare</code> 匹配以 snare 结尾的名称。</li><li><code>snare*</code> 匹配以 snare 开头的名称。</li><li><code>sn*re</code> 匹配以 sn 开头且以 re 结尾的名称。每个星号匹配零个或多个字符。</li><li><code>*</code> 匹配任意名称；在奏法筛选中仍要求已分配奏法。</li></ul>
+<p>奏法选择窗口使用相同的匹配规则。</p>
+<h3>排序</h3><p>点击音高、音符或名称的列标题可对列表排序。第一次点击为升序，第二次为降序，第三次恢复原来的顺序。列表排序期间，行移动和右键菜单不可用。</p>
+<h2 id="soundcheck">试听</h2><p>点击音高列表某行的扬声器图标，可向 MIDI 输出设备发送该行的音符开与音符关消息。</p>
+<figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/sound-check-detail.png" alt="MIDI 音高和名称旁的扬声器按钮"><figcaption>点击音高行的扬声器按钮试听该音高。</figcaption></figure>
+<h2 id="contextmenu">右键菜单</h2><p>在音高列表中右键点击以打开菜单。</p>
+<figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/pitch-context-menu.png" alt="打开右键菜单的音高列表"><figcaption>右键点击音高列表以访问映射命令。</figcaption></figure>
 <ul>
-<li class="sub-text">从插件列表中选择一个插件。如果插件不存在，请添加该插件。</li>
-<li class="sub-text">从套件列表中选择一个套件。如果您没有套件，请添加一个。</li>
-<li class="sub-text">使用音高列表配置地图。</li>
+<li><strong>显示奏法映射</strong></li>
+<li><strong>导出为 Studio One 格式 / 导出为 Cubase 格式 / 导出文本 (.tsv)</strong>：导出所选套件的鼓组映射。</li>
+<li><strong>导入鼓组映射</strong>：加载 <code>.pitchlist</code>、<code>.drm</code> 或 <code>.tsv</code> 文件。</li>
+<li><strong>按音高升序排列</strong>：按音高升序排列各行。</li>
+<li><strong>有名称的音高移到前面</strong>：将已命名音高排在前面，空白音高排在后面。</li>
+<li><strong>复制奏法</strong>：在下方下拉框选择源套件后执行。按音高编号复制奏法和分隔符；目标中名称为空的音高不会被设置。</li>
+<li><strong>自动分配奏法</strong>：结合部件名称词典、其他套件设置和相似度为尚未分配奏法的音高分配奏法，并报告数量。GM/GS/XG 插件会排除标准打击乐音符。未能确定奏法的已命名音高会被设为 Separate 分隔符。</li>
+<li><strong>清除奏法和分隔符</strong>：清除套件中所有音高的这两项设置，不改变音高名称。</li>
 </ul>
-<h2 id="pitchlist">音调列表</h2>
-<p>设置 VST（鼓音源）中定义的鼓映射信息。</p>
-<div class="image-wrapper">
-<img src="image/page-plugin_pic_8.png"/>
-</div>
-<ul>
-<li class="sub-text">
-                名称
-                <ul>
-<li class="sub-text">输入音调名称。如果为空，则不会设置音高。</li>
-</ul>
-</li>
-<li class="sub-text">
-                清晰度
-                <ul>
-<li class="sub-text">从搜索按钮打开清晰度选择屏幕并选择合适的清晰度。</li>
-</ul>
-</li>
-<li class="sub-text">
-                分隔符
-                <ul>
-<li class="sub-text">从组合框中选择适当的分隔符。</li>
-</ul>
-</li>
-</ul>
-<h3 id="filter">过滤器</h3>
-<p>按音高名称和发音名称过滤。</p>
-<div class="image-wrapper">
-<img height="40%" src="image/page-plugin_pic_5.png" width="40%"/>
-</div>
-<p>您可以使用星号 (*) 指定通配符。</p>
-<ul>
-<li>如果未指定，则完全匹配</li>
-<li>如果放置在关键字开头，则匹配后缀</li>
-<li>如果放置在关键字末尾，则匹配开头</li>
-<li>如果放置在关键字之前或之后，则部分匹配</li>
-</ul>
-<h3>排序</h3>
-<ul>
-<li class="sub-text">输入适用音调线的各项。</li>
-<li class="sub-text">
-                您可以通过单击列标题来更改排序顺序。
-                <ul>
-<li class="sub-text">第一次单击将按升序排序，第二次单击将按降序排序，第三次将返回初始状态。</li>
-<li class="sub-text">某些编辑功能在排序状态下受到限制。如果要编辑，请将其恢复到初始状态。</li>
-</ul>
-</li>
-</ul>
-<h2 id="soundcheck">声音检查</h2>
-<div class="image-wrapper">
-<img src="image/page-plugin_pic_6.png"/>
-</div>
-<p>单击音高列表每行中的扬声器图标将将该行的音符开/关消息发送到 MIDI 端口。</p>
-<h2 id="contextmenu">上下文菜单</h2>
-<p>通过右键单击音调列表显示。</p>
-<div class="contextmenu-wrapper">
-<div class="contextmenu-image">
-<img src="image/page-plugin_pic_2.png"/>
-</div>
-<ul class="contextmenu-list">
-<li class="sub-text">发音图显示</li>
-<li class="sub-text">
-                    鼓图导出
-                    <ul>
-<li class="sub-text">Studio One</li>
-<li class="sub-text">Cubase</li>
-<li class="sub-text">.tsv 文本</li>
-</ul>
-</li>
-<li class="sub-text">鼓图导入（.pitchlist、.drm、.tsv）</li>
-<li class="sub-text">
-                    对音高列表进行排序
-                    <ul>
-<li class="sub-text">按音高排序</li>
-<li class="sub-text">前进</li>
-</ul>
-</li>
-<li class="sub-text">从其他地图复制演奏记号</li>
-<li class="sub-text">
-                    演奏记号自动分配
-                    <ul>
-<li class="sub-text">根据地图数据演奏记号（部件名称词典、其他套件的设置、相似性匹配）自动将演奏记号设置为未设置的音高。对于</li>
-<li class="sub-text">GM/GS/XG 插件，打击乐器的标准音符不受自动设置的影响。对于有名称但没有发音的音高，</li>
-<li class="sub-text">分隔符设置为“单独”。</li>
-</ul>
-</li>
-<li class="sub-text">
-                    清除演奏法和分隔符
-                    <ul>
-<li class="sub-text">将套件中所有音高的演奏法和分隔符返回到未设置状态（音高名称不更改）。</li>
-</ul>
-</li>
-</ul>
-</div>
-<h2 id="articulationmap">关节图</h2>
-<p class="sub-text">从上下文菜单调用时显示。在这里您可以看到哪些音高分配给了哪些演奏记号。</p>
-<div class="image-wrapper">
-<img alt="关节图" height="60%" src="image/page-plugin_pic_3.png" width="60%"/>
-</div>
-<p class="sub-text">显示与发音相关的音高。</p>
-<p class="note">子栏中勾选的项目会自动插值音高。</p>
-<h2 id="options">插件选项</h2>
-<div class="image-wrapper">
-<img src="image/page-plugin_pic_9.png"/>
-</div>
-<ul>
-<li class="sub-text">
-                声音检查力度
-                <ul>
-<li class="sub-text">设置按下声音检查按钮时输出的音符力度值。</li>
-</ul>
-</li>
-<li class="sub-text">
-                输入固定启用
-                <ul>
-<li class="sub-text">MIDI 固定音高。</li>
-</ul>
-</li>
-<li class="sub-text">
-                MIDI 输入设备
-                <ul>
-<li class="sub-text">选择连接 MIDI 键盘的端口。如果不需要，请选择空白。如果可用，将显示“已连接”；如果不可用，将显示“未连接”。</li>
-</ul>
-</li>
-<li class="sub-text">
-                MIDI 固定音高
-                <ul>
-<li class="sub-text">
-                        指定要接受的 MIDI 键盘音符开/关消息的音高。<br/>
-                        如果指定该值并启用“固定输入”，
-                        MIDI 键盘输入转换为音调列表中选择的音符开/关消息并输出。
-                    </li>
-</ul>
-</li>
-<li class="sub-text">
-                MIDI 输出设备
-                <ul>
-<li class="sub-text">选择 MIDI 消息输出目的地。如果可用，将显示“已连接”；如果不可用，将显示“未连接”。</li>
-</ul>
-</li>
-</ul>
-</div>
-</body>
-</html>
+<h2 id="articulationmap">奏法映射</h2><p>从右键菜单打开，查看每个奏法关联的音高。“补间”列打勾表示该音高为自动补间所得。点击颜色列以外的列标题即可排序：第一次点击为升序，第二次为降序，第三次恢复原来的顺序。</p>
+<figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/articulation-map.png" alt="GM 套件的奏法映射窗口"><figcaption>映射窗口显示已分配和补间的音高。</figcaption></figure>
+<h2 id="options">插件选项</h2><p>使用试听前，请先设置接收音源的输出设备和通道。</p>
+<figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/plugin-options.png" alt="包含试听和 MIDI 设备控件的插件选项"><figcaption>在插件选项中配置试听和 MIDI 连接。</figcaption></figure>
+<ul><li>试听力度：试听时发送的音符开力度。</li><li>固定输入音高：启用 MIDI 输入固定音高。</li><li>插件类型：音源类型。</li><li>MIDI 输入设备：MIDI 键盘端口，不需要可留空。状态显示已连接或未连接。</li><li>MIDI 输入固定音高：接收的键盘音高。启用“固定输入音高”后，该输入会转换为音高列表中所选音高的音符开/关消息。</li><li>MIDI 输出设备：MIDI 消息输出目标。状态显示已连接或未连接。</li><li>MIDI 输出通道：用于 MIDI 输出的通道。</li></ul>
+</main></body></html>

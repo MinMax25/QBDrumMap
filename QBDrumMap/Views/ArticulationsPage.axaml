@@ -1,0 +1,89 @@
+<UserControl
+    x:Class="QBDrumMap.Views.ArticulationsPage"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:status="using:libQBAvalonia.Controls"
+    xmlns:loc="using:libQBAvalonia.Localization"
+    xmlns:bh="using:Avalonia.Xaml.Interactivity"
+    xmlns:bhlocal="using:QBDrumMap.Behaviors">
+    <Grid RowDefinitions="48,*">
+        <StackPanel Grid.Row="0" Margin="{StaticResource MediumLeftMargin}" VerticalAlignment="Center" Orientation="Horizontal">
+            <PathIcon Classes="QBIcon PageIcon" Data="{StaticResource QBDrumMapArticulationsIcon}" />
+            <TextBlock Classes="PageTitle" Text="{loc:Loc Key=QBDrumMap.Resources.Title_ArticulationsPage}" />
+        </StackPanel>
+        <HeaderedContentControl
+            Grid.Row="1"
+            Classes="GroupBox"
+            Margin="{StaticResource PageContentMargin}"
+            Header="{loc:Loc Key=QBDrumMap.Resources.Label_ArticulationsDrumMapOrder}">
+            <Grid RowDefinitions="Auto,*">
+                <StackPanel Grid.Row="0" Orientation="Horizontal">
+                    <Button
+                        Classes="CommandPanel"
+                        Command="{Binding MoveTopCommand}"
+                        ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.ButtonMoveTop}">
+                        <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapMoveTopIcon}" Width="18" Height="18" />
+                    </Button>
+                    <Button
+                        Classes="CommandPanel"
+                        Command="{Binding MoveUpCommand}"
+                        ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.ButtonMoveUp}">
+                        <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapMoveUpIcon}" Width="18" Height="18" />
+                    </Button>
+                    <Button
+                        Classes="CommandPanel"
+                        Command="{Binding MoveDownCommand}"
+                        ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.ButtonMoveDown}">
+                        <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapMoveDownIcon}" Width="18" Height="18" />
+                    </Button>
+                    <Button
+                        Classes="CommandPanel"
+                        Command="{Binding MoveBottomCommand}"
+                        ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.ButtonMoveBottom}">
+                        <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapMoveBottomIcon}" Width="18" Height="18" />
+                    </Button>
+                </StackPanel>
+                <Grid Grid.Row="1" RowDefinitions="*,Auto">
+                    <DataGrid
+                        x:Name="grdData"
+                        Classes="Standard"
+                        SelectionMode="Extended"
+                        ItemsSource="{Binding ArticulationsView}"
+                        IsReadOnly="True">
+                        <bh:Interaction.Behaviors>
+                            <bhlocal:PluginDataGridBehavior
+                                SelectedRows="{Binding SelectedArticulations}"
+                                SelectedRow="{Binding SelectedArticulation}" />
+                        </bh:Interaction.Behaviors>
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Header="{loc:Loc Key=QBDrumMap.Resources.Label_Color}" Width="60">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Border
+                                            Margin="2"
+                                            Height="10"
+                                            Width="40"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            Background="{Binding Converter={StaticResource GetPartColorConverter}}" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn
+                                Width="240"
+                                Header="{loc:Loc Key=QBDrumMap.Resources.Label_Articulation}"
+                                Binding="{Binding Name}" />
+                            <DataGridTextColumn
+                                Width="160"
+                                Header="{loc:Loc Key=QBDrumMap.Resources.Label_Part}"
+                                Binding="{Binding Converter={StaticResource GetPartNameConverter}}" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <status:DataGridStatusBar Grid.Row="1" Grid="{Binding #grdData}"
+                                              RowsLabel="{loc:Loc Key=QBDrumMap.Resources.DataGridRows}"
+                                              SelectedLabel="{loc:Loc Key=QBDrumMap.Resources.DataGridSelected}" />
+                </Grid>
+            </Grid>
+        </HeaderedContentControl>
+    </Grid>
+</UserControl>

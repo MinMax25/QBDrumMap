@@ -2,8 +2,8 @@ using System.Diagnostics;
 using System.IO;
 using System.Reflection;
 using CommunityToolkit.Mvvm.ComponentModel;
-using libQB.Attributes;
-using QBDrumMap.Class;
+using libQBAvalonia.Attributes;
+using libQBAvalonia.Localization;
 using QBDrumMap.Views;
 
 namespace QBDrumMap.ViewModels;
@@ -11,6 +11,11 @@ namespace QBDrumMap.ViewModels;
 [DIWindow<About>]
 public partial class AboutViewModel : ViewModelBase
 {
+    #region Fields
+
+    [ObservableProperty]
+    private string _title;
+
     [ObservableProperty]
     private string _license;
 
@@ -21,7 +26,11 @@ public partial class AboutViewModel : ViewModelBase
     private string _version;
 
     [ObservableProperty]
-    private string _copyright = "© 2025 Min Max";
+    private string _copyright = "Copyright (c) 2025-2026 Min Max";
+
+    #endregion
+
+    #region ctor
 
     public AboutViewModel()
     {
@@ -30,7 +39,8 @@ public partial class AboutViewModel : ViewModelBase
         string fullName = typeof(App).Assembly.Location;
         FileVersionInfo info = FileVersionInfo.GetVersionInfo(fullName);
 
-        Version = $"Version {info.FileVersion}";
+        Title = string.Format(LocalizationManager.Instance["QBDrumMap.Resources.MenuHelpAboutCaption"] ?? "About {0}", ApplicationName);
+        Version = string.Format(LocalizationManager.Instance["QBDrumMap.Resources.About_Version"] ?? "Version {0}", info.FileVersion);
 
         string assemblyLocation = Assembly.GetExecutingAssembly().Location;
         string directory = Path.GetDirectoryName(assemblyLocation);
@@ -45,4 +55,6 @@ public partial class AboutViewModel : ViewModelBase
             }
         }
     }
+
+    #endregion
 }

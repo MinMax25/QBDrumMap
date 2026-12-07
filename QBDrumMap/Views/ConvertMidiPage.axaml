@@ -1,0 +1,165 @@
+<UserControl
+    x:Class="QBDrumMap.Views.ConvertMidiPage"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ctrl="using:QBDrumMap.Controls"
+    xmlns:loc="using:libQBAvalonia.Localization"
+    xmlns:bh="using:Avalonia.Xaml.Interactivity"
+    xmlns:bhlocal="using:QBDrumMap.Behaviors"
+    DragDrop.AllowDrop="True">
+    <Grid RowDefinitions="48,*">
+        <StackPanel Grid.Row="0" Margin="{StaticResource MediumLeftMargin}" VerticalAlignment="Center" Orientation="Horizontal">
+            <PathIcon Classes="QBIcon PageIcon" Data="{StaticResource QBDrumMapConvertMidiIcon}" />
+            <TextBlock Classes="PageTitle" Text="{loc:Loc Key=QBDrumMap.Resources.Title_ConvertMidiPage}" />
+        </StackPanel>
+        <Grid Grid.Row="1" Margin="{StaticResource PageContentMargin}" ColumnDefinitions="400,*">
+            <StackPanel Grid.Column="0">
+                <HeaderedContentControl Classes="GroupBox" Header="{loc:Loc Key=QBDrumMap.Resources.Title_ConvertMidiPage}">
+                    <StackPanel>
+                        <Label Content="{loc:Loc Key=QBDrumMap.Resources.Label_BaseOnKit}" />
+                        <ComboBox
+                            HorizontalAlignment="Stretch"
+                            Margin="4"
+                            SelectedItem="{Binding BaseOn, Mode=TwoWay}"
+                            ItemsSource="{Binding BaseOnComboSource}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Name}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </StackPanel>
+                </HeaderedContentControl>
+
+                <HeaderedContentControl Classes="GroupBox" Header="{loc:Loc Key=QBDrumMap.Resources.Label_MidiFile}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="4">
+                            <Label VerticalContentAlignment="Center" Content="{loc:Loc Key=QBDrumMap.Resources.Label_SelectMidiFile}" />
+                            <Button
+                                Classes="CommandPanel"
+                                Margin="8,0,0,0"
+                                Command="{Binding OpenFileCommand}"
+                                ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.Common_OpenFile}">
+                                <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapOpenFolderIcon}" Width="18" Height="18" />
+                            </Button>
+                            <Label Margin="24,0,0,0" VerticalContentAlignment="Center" Content="{loc:Loc Key=QBDrumMap.Resources.Label_ConvertTo}" />
+                            <ComboBox
+                                Width="110"
+                                Margin="8,0,0,0"
+                                SelectedItem="{Binding Setting.ConvertMIDIFormat, Mode=TwoWay}"
+                                ItemsSource="{Binding MidiFormatChoices}" />
+                        </StackPanel>
+                        <TextBlock
+                            Margin="8,4,8,4"
+                            Height="48"
+                            Text="{Binding LastConvertMIDIFilePath}"
+                            TextWrapping="Wrap" />
+                        <Button
+                            Classes="Action"
+                            HorizontalAlignment="Stretch"
+                            Content="{loc:Loc Key=QBDrumMap.Resources.ButtonConvert}"
+                            Command="{Binding ConvertCommand}" />
+                    </StackPanel>
+                </HeaderedContentControl>
+            </StackPanel>
+
+            <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto">
+                <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,4,0">
+                    <StackPanel Orientation="Horizontal" IsEnabled="{Binding IsCommandEnabled}">
+                        <Button
+                            x:Name="SelectAllButton"
+                            Classes="CommandPanel"
+                            Command="{Binding SelectAllCommand}"
+                            ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.ButtonSelectAll}">
+                            <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapCheckAllIcon}" Width="18" Height="18" />
+                        </Button>
+                        <Button
+                            x:Name="ClearAllButton"
+                            Classes="CommandPanel"
+                            Command="{Binding ClearAllCommand}"
+                            ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.ButtonClearAll}">
+                            <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapUncheckAllIcon}" Width="18" Height="18" />
+                        </Button>
+                        <Button
+                            x:Name="SelectRangeButton"
+                            Classes="CommandPanel"
+                            Command="{Binding SelectRangeCommand}"
+                            ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.ButtonSelectRange}">
+                            <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapSelectRangeIcon}" Width="18" Height="18" />
+                        </Button>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" IsEnabled="{Binding IsCommandEnabled}">
+                        <Button
+                            x:Name="ExpandAllButton"
+                            Classes="CommandPanel"
+                            Command="{Binding ExpandAllCommand}"
+                            ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.ButtonExpandAll}">
+                            <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapExpandAllIcon}" Width="18" Height="18" />
+                        </Button>
+                        <Button
+                            x:Name="ShrinkAllButton"
+                            Classes="CommandPanel"
+                            Command="{Binding ShrinkAllCommand}"
+                            ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.ButtonShrinkAll}">
+                            <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapCollapseAllIcon}" Width="18" Height="18" />
+                        </Button>
+                    </StackPanel>
+                </Grid>
+                <DataGrid x:Name="countedGrid"
+                    Grid.Row="1"
+                    Classes="Standard CheckedHighlight"
+                    SelectionMode="Extended"
+                    ItemsSource="{Binding KitListView}"
+                    IsReadOnly="True">
+                    <bh:Interaction.Behaviors>
+                        <bhlocal:DataGridGroupExpandBehavior
+                            Request="{Binding GroupExpandRequest}" />
+                    </bh:Interaction.Behaviors>
+                    <DataGrid.ContextMenu>
+                        <ContextMenu IsEnabled="{Binding IsCommandEnabled}">
+                            <MenuItem
+                                Header="{loc:Loc Key=QBDrumMap.Resources.ButtonSelectAll}"
+                                Command="{Binding SelectAllCommand}" />
+                            <MenuItem
+                                Header="{loc:Loc Key=QBDrumMap.Resources.ButtonClearAll}"
+                                Command="{Binding ClearAllCommand}" />
+                            <MenuItem
+                                Header="{loc:Loc Key=QBDrumMap.Resources.ButtonSelectRange}"
+                                Command="{Binding SelectRangeCommand}" />
+                            <Separator />
+                            <MenuItem
+                                Header="{loc:Loc Key=QBDrumMap.Resources.ButtonExpandAll}"
+                                Command="{Binding ExpandAllCommand}" />
+                            <MenuItem
+                                Header="{loc:Loc Key=QBDrumMap.Resources.ButtonShrinkAll}"
+                                Command="{Binding ShrinkAllCommand}" />
+                        </ContextMenu>
+                    </DataGrid.ContextMenu>
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Width="Auto" CanUserResize="False">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <CheckBox
+                                        IsChecked="{Binding IsChecked, Mode=TwoWay}"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn
+                            Header="{loc:Loc Key=QBDrumMap.Resources.Label_Kit}"
+                            Binding="{Binding KitName}"
+                            Width="300"
+                            IsReadOnly="True" />
+                    </DataGrid.Columns>
+                </DataGrid>
+                <ctrl:CheckedGridStatusBar
+                    Grid.Row="2"
+                    Grid="{Binding #countedGrid}"
+                    CheckedCount="{Binding CheckedKitsCount}"
+                    RowsLabel="{loc:Loc Key=QBDrumMap.Resources.DataGridRows}"
+                    CheckedLabel="{loc:Loc Key=QBDrumMap.Resources.DataGridChecked}" />
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

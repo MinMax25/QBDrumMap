@@ -1,166 +1,37 @@
 <!DOCTYPE html>
-
-<html lang="pt-BR">
-<head>
-<meta charset="utf-8"/>
-<title>Plug-in</title>
-<link href="content.css" rel="stylesheet"/>
-</head>
-<body>
-<div class="container">
-<h1>Plug-in</h1>
-<p>Edita o mapa de bateria.</p>
-<h2 id="drummap">Editar mapa de bateria</h2>
-<p>Definir plug-in e informações do kit.</p>
-<div class="image-wrapper">
-<img src="image/page-plugin_pic_7_.png"/>
-</div>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Plugin e Kit</title><link rel="stylesheet" href="../../../Resources/Document/Manual/content.css"></head>
+<body><main class="container">
+<h1>Plugin e Kit</h1>
+<p>Edite mapas de bateria na página Plugin.</p>
+<h2 id="drummap">Editar mapa de bateria</h2><ol><li>Selecione um plugin na lista de Plugins ou adicione um.</li><li>Selecione um kit na lista de Kits ou adicione um.</li><li>Configure o mapa na lista de Tons.</li></ol>
+<figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/plugin-kit-pitch.png" alt="Painéis de Plugin, Kit e Tons"><figcaption>Selecione um plugin e um kit para editar seus tons.</figcaption></figure>
+<h3>Program Change</h3><p>Expanda Program Change abaixo da lista de Tons para definir MSB, LSB e PG de cada kit. <strong>Selecionar um kit envia mensagens de reset de instrumento (GM, GM2, GS ou XG conforme o Tipo de plugin), seleção de banco e mudança de programa ao Dispositivo de saída MIDI.</strong> Esteja ciente de que isso altera o estado do equipamento conectado.</p>
+<h2 id="pitchlist">Lista de tons</h2><p>Configure as informações de mapa definidas por um instrumento de bateria, como um plugin VST.</p>
+<figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/pitch-sound-check.png" alt="Lista de tons GM mostrando nomes, articulações e botões de alto-falante"><figcaption>A lista de tons conecta tons MIDI a nomes e articulações.</figcaption></figure>
+<ul><li>Nome: Digite o nome do tom. Um nome em branco indica que o tom não está definido, e Articulação e Separador não podem ser configurados.</li><li>Articulação: Use o botão de pesquisa para abrir a janela de seleção e escolher a técnica. Se vários tons compartilharem o mesmo nome, será perguntado se deseja definir todos.</li><li>Separador: Escolha o valor adequado na caixa de combinação.</li></ul>
+<h3 id="filter">Filtro</h3><p>Filtre por nome do tom (Filtro de nome) e nome da articulação (Filtro de articulação). Quando ambos estão preenchidos, ambas as condições devem coincidir. O filtro de articulação exclui tons sem articulação atribuída.</p>
+<figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/pitch-filter.png" alt="Filtro de nome exibindo tons que contêm Snare"><figcaption>Tanto Snare quanto *Snare* mostram nomes que contêm Snare.</figcaption></figure>
+<p>A correspondência ignora maiúsculas e minúsculas. Uma entrada vazia ou apenas com espaços desativa o filtro. Clique em × dentro do campo para limpar. Enquanto um filtro estiver ativo, a movimentação de linhas e o menu de contexto ficam indisponíveis.</p>
+<ul><li><code>snare</code> ou <code>*snare*</code> corresponde a nomes que contêm snare.</li><li><code>*snare</code> corresponde a nomes terminados em snare.</li><li><code>snare*</code> corresponde a nomes iniciados por snare.</li><li><code>sn*re</code> corresponde a nomes iniciados por sn e terminados em re. Cada asterisco representa zero ou mais caracteres.</li><li><code>*</code> corresponde a qualquer nome. No Filtro de articulação ainda exige uma articulação atribuída.</li></ul>
+<p>A janela de seleção de articulações usa as mesmas regras de correspondência.</p>
+<h3>Ordenação</h3><p>Clique no cabeçalho da coluna Tom, Nota ou Nome para ordenar a lista. O primeiro clique ordena em ordem crescente, o segundo em ordem decrescente e o terceiro restaura a ordem original. Enquanto a lista estiver ordenada, a movimentação de linhas e o menu de contexto ficam indisponíveis.</p>
+<h2 id="soundcheck">Teste de som</h2><p>Pressione o ícone de alto-falante em uma linha da lista de tons para enviar mensagens note-on e note-off daquela linha ao Dispositivo de saída MIDI.</p>
+<figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/sound-check-detail.png" alt="Botões de alto-falante ao lado do tom MIDI e do nome"><figcaption>Use o botão de alto-falante em uma linha para ouvir aquele tom.</figcaption></figure>
+<h2 id="contextmenu">Menu de contexto</h2><p>Clique com o botão direito na lista de tons para abri-lo.</p>
+<figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/pitch-context-menu.png" alt="Lista de tons com o menu de contexto aberto"><figcaption>Clique com o botão direito na lista de tons para acessar os comandos do mapa.</figcaption></figure>
 <ul>
-<li class="sub-text">Selecione um plugin na lista de plugins. Adicione o plugin se ele não estiver presente.</li>
-<li class="sub-text">Selecione um kit na lista de kits. Se você não tiver um kit, adicione um.</li>
-<li class="sub-text">Configure o mapa usando a lista de arremessos.</li>
+<li><strong>Mostrar mapa de articulações</strong></li>
+<li><strong>Exportar no formato Studio One / Exportar no formato Cubase / Exportar texto (.tsv)</strong>: Exporta o mapa de bateria do kit selecionado.</li>
+<li><strong>Importar mapa de bateria</strong>: Carrega um arquivo <code>.pitchlist</code>, <code>.drm</code> ou <code>.tsv</code>.</li>
+<li><strong>Ordenar por tom</strong>: Ordena as linhas por tom crescente.</li>
+<li><strong>Mover tons nomeados para o início</strong>: Coloca tons nomeados primeiro e tons em branco depois.</li>
+<li><strong>Copiar articulação</strong>: Escolha o kit de origem na caixa de combinação abaixo e execute o comando. Copia articulações e separadores por número de tom. Tons com nome em branco no destino permanecem sem ambos.</li>
+<li><strong>Atribuir articulação automaticamente</strong>: Atribui articulações aos tons que ainda não têm uma, usando o dicionário de nomes de partes, configurações de outros kits e similaridade, informando as contagens. Em plugins GM/GS/XG, notas de percussão padrão são excluídas. Tons nomeados sem articulação definida recebem o separador Separate.</li>
+<li><strong>Limpar articulação e separador</strong>: Remove ambos de todos os tons do kit sem alterar os nomes.</li>
 </ul>
-<h2 id="pitchlist">Lista de tons</h2>
-<p>Define as informações do mapa de bateria definidas em VST (fonte de som de bateria).</p>
-<div class="image-wrapper">
-<img src="image/page-plugin_pic_8.png"/>
-</div>
-<ul>
-<li class="sub-text">
-                Nome
-                <ul>
-<li class="sub-text">Insira o nome do pitch. Se estiver em branco, o tom não será definido.</li>
-</ul>
-</li>
-<li class="sub-text">
-                Articulação
-                <ul>
-<li class="sub-text">Abra a tela de seleção de articulação no botão de pesquisa e selecione a articulação apropriada.</li>
-</ul>
-</li>
-<li class="sub-text">
-                Separador
-                <ul>
-<li class="sub-text">Selecione o apropriado na caixa de combinação. Filtro</li>
-</ul>
-</li>
-</ul>
-<h3 id="filter"></h3>
-<p>Filtra por nome de afinação e nome de articulação.</p>
-<div class="image-wrapper">
-<img height="40%" src="image/page-plugin_pic_5.png" width="40%"/>
-</div>
-<p>Você pode especificar um curinga usando um asterisco (*).</p>
-<ul>
-<li>Se não for especificado, corresponda exatamente</li>
-<li>Se colocado no início da palavra-chave, corresponda ao sufixo</li>
-<li>Se colocado no final da palavra-chave, corresponda ao início</li>
-<li>Se colocado antes ou depois da palavra-chave, corresponda parcialmente</li>
-</ul>
-<h3>Classificar</h3>
-<ul>
-<li class="sub-text">Insira cada item da linha de argumento aplicável.</li>
-<li class="sub-text">
-                Você pode alterar a ordem de classificação clicando no cabeçalho da coluna.
-                <ul>
-<li class="sub-text">O primeiro clique irá classificá-lo em ordem crescente, o segundo irá classificá-lo em ordem decrescente e o terceiro irá retorná-lo ao estado inicial.</li>
-<li class="sub-text">Algumas funções de edição são limitadas no estado classificado. Se você quiser editá-lo, retorne-o ao estado inicial.</li>
-</ul>
-</li>
-</ul>
-<h2 id="soundcheck">Verificação de som</h2>
-<div class="image-wrapper">
-<img src="image/page-plugin_pic_6.png"/>
-</div>
-<p>Clicar no ícone do alto-falante em cada linha da lista de tons enviará mensagens de ativação/desativação de notas daquela linha para a porta MIDI.</p>
-<h2 id="contextmenu">Menu de contexto</h2>
-<p>Exibido clicando com o botão direito na lista de pitches.</p>
-<div class="contextmenu-wrapper">
-<div class="contextmenu-image">
-<img src="image/page-plugin_pic_2.png"/>
-</div>
-<ul class="contextmenu-list">
-<li class="sub-text">Exibição do mapa de articulação</li>
-<li class="sub-text">
-                    Exportação de mapa de bateria
-                    <ul>
-<li class="sub-text">Studio One</li>
-<li class="sub-text">Cubase</li>
-<li class="sub-text">Texto .tsv</li>
-</ul>
-</li>
-<li class="sub-text">Importação de mapa de bateria (.pitchlist, .drm, .tsv)</li>
-<li class="sub-text">
-                    Classificar lista de tons
-                    <ul>
-<li class="sub-text">Classificar por pitch</li>
-<li class="sub-text">Avançar</li>
-</ul>
-</li>
-<li class="sub-text">Copiar articulações de outros mapas</li>
-<li class="sub-text">
-                    Atribuição automática de articulação
-                    <ul>
-<li class="sub-text">Definir articulações automaticamente para alturas não definidas com base nas articulações de dados do mapa (dicionário de nomes de peças, configurações de outros kits, correspondência de similaridade). Para plug-ins</li>
-<li class="sub-text">GM/GS/XG, as notas padrão para percussão não estão sujeitas a configurações automáticas.</li>
-<li class="sub-text">Separador é definido como "Separado" para notas que possuem nome, mas não têm articulação.</li>
-</ul>
-</li>
-<li class="sub-text">
-                    Limpa articulações e separadores
-                    <ul>
-<li class="sub-text">Retorna as articulações e os separadores de todas as notas do kit para seu estado não definido (os nomes das notas não são alterados).</li>
-</ul>
-</li>
-</ul>
-</div>
-<h2 id="articulationmap">Mapa de articulação</h2>
-<p class="sub-text">Exibido quando chamado a partir do menu de contexto. Aqui você pode ver quais notas estão atribuídas a quais articulações.</p>
-<div class="image-wrapper">
-<img alt="mapa de articulação" height="60%" src="image/page-plugin_pic_3.png" width="60%"/>
-</div>
-<p class="sub-text">Exibe a afinação associada à articulação.</p>
-<p class="note">Os itens marcados na subcoluna são tons interpolados automaticamente.</p>
-<h2 id="options">Opções de plug-in</h2>
-<div class="image-wrapper">
-<img src="image/page-plugin_pic_9.png"/>
-</div>
-<ul>
-<li class="sub-text">
-                Velocidade de verificação de som
-                <ul>
-<li class="sub-text">Define o valor de velocidade da nota que é emitido quando o botão de verificação de som é pressionado. Entrada</li>
-</ul>
-</li>
-<li class="sub-text">
-                fixa Habilita
-                <ul>
-<li class="sub-text">MIDI em afinação fixa.</li>
-</ul>
-</li>
-<li class="sub-text">
-                Dispositivo de entrada MIDI
-                <ul>
-<li class="sub-text">Selecione a porta à qual o teclado MIDI está conectado. Se não for necessário, selecione em branco. Se disponível, será exibido “Conectado”; se não estiver disponível, "Not Connected" será exibido.</li>
-</ul>
-</li>
-<li class="sub-text">
-                MIDI In Fixed Pitch
-                <ul>
-<li class="sub-text">
-                        Especifica a afinação das mensagens de ativação/desativação de notas do teclado MIDI a serem aceitas.<br/>
-                        Se você especificar este valor e ativar "Entrada Fixa",
-                        A entrada do teclado MIDI é convertida na mensagem de ativação/desativação da nota selecionada na lista de afinações e na saída.
-                    </li>
-</ul>
-</li>
-<li class="sub-text">
-                Dispositivo de saída MIDI
-                <ul>
-<li class="sub-text">Selecione o destino de saída da mensagem MIDI. Se disponível, será exibido “Conectado”; se não estiver disponível, "Not Connected" será exibido.</li>
-</ul>
-</li>
-</ul>
-</div>
-</body>
-</html>
+<h2 id="articulationmap">Mapa de articulações</h2><p>Abra pelo menu de contexto para ver os tons associados a cada articulação. Uma marca na coluna Comp. indica um tom interpolado automaticamente. Clique no cabeçalho de qualquer coluna, exceto a de cor, para ordenar: o primeiro clique ordena em ordem crescente, o segundo em ordem decrescente e o terceiro restaura a ordem original.</p>
+<figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/articulation-map.png" alt="Janela Mapa de articulações para o kit GM"><figcaption>O mapa mostra tons atribuídos e interpolados.</figcaption></figure>
+<h2 id="options">Opções do plugin</h2><p>Antes de usar o teste de som, configure o dispositivo de saída e o canal do instrumento receptor.</p>
+<figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/plugin-options.png" alt="Opções do plugin com controles de teste de som e dispositivos MIDI"><figcaption>Configure o teste de som e as conexões MIDI em Opções do plugin.</figcaption></figure>
+<ul><li>Velocidade do teste de som: Velocidade note-on enviada ao ouvir.</li><li>Fixar o tom de entrada: Ativa o tom fixo de entrada MIDI.</li><li>Tipo de plugin: O tipo de instrumento.</li><li>Dispositivo de entrada MIDI: Porta do teclado MIDI; deixe em branco se não precisar. O estado mostra Conectado ou Não conectado.</li><li>Tom fixo de entrada MIDI: O tom do teclado aceito. Com Fixar o tom de entrada ativado, essa entrada é convertida em note-on e note-off para o tom selecionado na lista de tons.</li><li>Dispositivo de saída MIDI: Destino das mensagens MIDI. O estado mostra Conectado ou Não conectado.</li><li>Canal de saída MIDI: Canal usado para a saída MIDI.</li></ul>
+</main></body></html>

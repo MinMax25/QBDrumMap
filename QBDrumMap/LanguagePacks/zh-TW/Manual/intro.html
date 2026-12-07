@@ -1,72 +1,20 @@
 <!DOCTYPE html>
-
-<html lang="zh-TW">
-<head>
-<meta charset="utf-8"/>
-<title>簡介</title>
-<link href="content.css" rel="stylesheet"/>
-</head>
-<body>
-<div class="container">
+<html lang="zh-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>簡介</title><link rel="stylesheet" href="../../../Resources/Document/Manual/content.css"></head>
+<body><main class="container">
 <h1>簡介</h1>
-<p class="note" lang="en"><strong>Translation notice:</strong> This language pack uses machine translation. Some wording may be unnatural or inaccurate. If anything is unclear, please refer to the English user guide. Translation corrections and suggestions are welcome.</p>
-<p>這是用於 DAW（Studio One、Cubase）的鼓映射編輯器。</p>
-<div class="image-wrapper">
-<img height="400" src="image/intoro_pic_1.png" width="650"/>
-</div>
-<h2 id="system-requirements">系統要求</h2>
-<p>操作環境僅為Windows 作業系統。符合</p>
-<p>Studio One Pro Windows 系統要求。</p>
-<h2 id="purpose">程式摘要</h2>
-<ol>
-<li>
-                吸收聲源之間的差異
-                <ul>
-<li>
-                        透過分離每個聲源可共用的發音訊息的管理，可以統一聲源之間不同的發音。
-                    </li>
-<li>
-                        透過在發音訊息中包含鼓樂譜訊息，無需單獨設定 DAW 的樂譜訊息。
-                    </li>
-</ul>
-</li>
-<li>
-                利用常見的鼓映射
-                <ul>
-<li>
-                        本軟體管理的映射資料作為 json 檔案進行管理，可轉換為「Studio Oe」和「Cubase」。
-                    </li>
-<li>
-                        地圖資料可以TSV格式匯入和匯出。這允許使用外部編輯器（例如 Excel）進行編輯。
-                    </li>
-<li>
-                        以前，地圖檔案是針對每個音源或擴充包進行編輯的，但有了這個軟體，它們作為一個 JSON 資料進行集中管理，使地圖檔案更易於維護。
-                    </li>
-<li>
-                        可匯入的檔案格式為「Studio One」的「.pitchlist」檔案、「Cubase」的「.drm」檔案以及本軟體匯出的「.tsv」檔案。<br/>
-                        *僅從 Cubase 映射匯入輸出音高。
-                    </li>
-</ul>
-</li>
-<li>
-                提高便利性
-                <ul>
-<li>
-                        配備可讓您在建立鼓映射時執行聲音檢查（聆聽）的功能。
-                    </li>
-<li>
-                        可以註冊GM、GM2、GS、XG等各種標準聲源的程式變更資訊。此外，由於在編輯地圖時發送註冊的節目編號和系統專用數據，因此可以盡可能不操作聲音來源進行工作。
-                    </li>
-</ul>
-</li>
-</ol>
-<h2 id="disclaimer">免責聲明</h2>
-<p>
-            本軟體是“免費軟體”，僅供個人免費使用。
-            作者或提供者對本軟體的任何缺陷或使用本軟體造成的任何損害不承擔任何責任。
-            取得和使用該軟體的風險和費用由您自行承擔。
-            本軟體的提供可能會終止，恕不另行通知。對於因本條款終止而對使用者或第三方造成的任何損失或損害，作者或提供者不承擔任何責任。
-        </p>
-</div>
-</body>
-</html>
+<p class="note">本指南中的螢幕擷圖均為英文介面。</p>
+<figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/plugin-kit-pitch.png" alt="已選取外掛、套件與音高清單的外掛頁面"><figcaption>外掛頁面將樂器與套件連接到其音高清單。</figcaption></figure>
+<h2 id="overview">概述</h2>
+<p>不同 DAW 內建的鼓組對應編輯器在工作流程與功能上各有差異。在多個 DAW 中使用同一套鼓組音源時，往往需要在每個 DAW 中分別維護同一份對應表。此外，不同鼓組音源的部件、奏法及 MIDI 音符配置也各不相同，切換鼓組音源時難以重複使用已錄製的 MIDI 片段。</p>
+<p>QBDrumMap 是一款旨在減少這類重複作業的鼓組對應管理與轉換工具。它能獨立於 DAW 維護鼓組對應，並匯出適用於不同 DAW 的檔案。透過將不同鼓組音源的音符關聯到共用的部件與奏法，也能在音源之間轉換現有的 MIDI 資料。</p>
+<p>不同鼓組音源不一定將相同音色放在相同的 MIDI 音符上。例如某套件中的小鼓擊打在另一套件中可能位於不同音高。QBDrumMap 可描述各套件的音高，並透過共用的奏法將對應音色連結起來。當兩個套件都完成對應後，「轉換 MIDI」即可依這些關聯將來源套件的音符轉換至已勾選的目標套件。</p>
+<p><strong>外掛</strong>代表一款音源，<strong>套件</strong>保存其對應表，每個<strong>音高</strong>描述該套件中的 MIDI 音符。<strong>部件</strong>代表大鼓、小鼓等樂器，其<strong>奏法</strong>描述演奏方式。部件也保存樂譜設定。只需在 QBD 專案中定義一次這些關聯，即可於所有套件中統一維護與使用。</p>
+<p>匯出功能可產生各 DAW 專用檔案，包含 Studio One 音高清單、Cubase 鼓組對應與 REAPER 腳本。音高清單右鍵選單可匯入 Studio One <code>.pitchlist</code>、Cubase <code>.drm</code> 與 QBDrumMap 文字 <code>.tsv</code> 對應；TSV 匯出也方便透過外部文字編輯器檢視與編輯。可用格式與選項請參閱<a href="page-export.html">匯出</a>。</p>
+<p>編輯期間可按喇叭按鈕向已設定的輸出裝置傳送 MIDI 音符進行試聽。套件的 Program Change 設定可為相容音源提供 MSB、LSB 與音色編號，減少手動切換。可用性取決於連接的音源與 MIDI 設定。</p>
+<h3>開發背景</h3>
+<p>欲了解 QBDrumMap 的開發背景與所解決的問題，請參閱連載文章 <a href="https://note.com/quirky_poppy7602/m/m8d4bb805f654" target="_blank" rel="noopener noreferrer">QBDrumMap Development Story</a>（日文）。</p>
+<h2 id="system-requirements">系統需求</h2>
+<p>本指南涵蓋 Avalonia 版 3.0.0。本應用程式適用於 Windows，並使用 Windows MIDI API 連接 MIDI 裝置。需要 Windows（x64）與 .NET 10 執行階段（x64）。以 ZIP 檔案發佈，不包含 .NET 執行階段。支援的 Windows 版本以 .NET 10 支援的作業系統為準。開發與運作確認在 Windows 11（x64）上進行，其他 Windows 版本未經確認。</p>
+<h2 id="disclaimer">授權條款與免責聲明</h2>
+<ul><li>QBDrumMap 是依 MIT 授權條款提供的自由軟體。授權條款全文請參閱 說明 &gt; 關於 QBDrumMap 或 <code>Resources/license.txt</code>。</li><li>隨附或使用的第三方函式庫與資產仍受其各自權利人之授權條款規範。</li><li>作者或提供者對本軟體的任何瑕疵或因使用本軟體所致的任何損害概不負責。</li><li>取得與使用本軟體的風險及費用由使用者自行承擔。</li><li>本軟體之提供可能不經事前通知而中止。作者或提供者對因此導致使用者或第三方蒙受的任何損失或損害概不負責。</li></ul>
+</main></body></html>

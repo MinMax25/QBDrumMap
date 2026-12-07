@@ -1,166 +1,37 @@
 <!DOCTYPE html>
-
-<html lang="de">
-<head>
-<meta charset="utf-8"/>
-<title>Plug-in</title>
-<link href="content.css" rel="stylesheet"/>
-</head>
-<body>
-<div class="container">
-<h1>Plug-in</h1>
-<p>Bearbeitet die Drum-Map.</p>
-<h2 id="drummap">Drum-Map bearbeiten</h2>
-<p>Plug-in- und Kit-Informationen festlegen.</p>
-<div class="image-wrapper">
-<img src="image/page-plugin_pic_7_.png"/>
-</div>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Plugin und Kit</title><link rel="stylesheet" href="../../../Resources/Document/Manual/content.css"></head>
+<body><main class="container">
+<h1>Plugin und Kit</h1>
+<p>Bearbeiten Sie Drum-Maps auf der Plugin-Seite.</p>
+<h2 id="drummap">Drum-Map bearbeiten</h2><ol><li>Wählen Sie ein Plugin in der Plugin-Liste aus oder fügen Sie eines hinzu.</li><li>Wählen Sie ein Kit in der Kit-Liste aus oder fügen Sie eines hinzu.</li><li>Richten Sie die Map in der Tonhöhenliste ein.</li></ol>
+<figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/plugin-kit-pitch.png" alt="Bereiche für Plugin, Kit und Tonhöhen"><figcaption>Wählen Sie ein Plugin und ein Kit aus, um dessen Tonhöhen zu bearbeiten.</figcaption></figure>
+<h3>Program Change</h3><p>Klappen Sie „Program Change“ unterhalb der Tonhöhenliste auf, um MSB, LSB und PG je Kit einzustellen. <strong>Beim Auswählen eines Kits werden Instrumenten-Reset-Meldungen (GM-, GM2-, GS- oder XG-Reset passend zum Plugin-Typ), Bank Select und Program Change an das MIDI-Ausgabegerät gesendet.</strong> Beachten Sie, dass dies den Zustand des angeschlossenen Geräts ändert.</p>
+<h2 id="pitchlist">Tonhöhenliste</h2><p>Legen Sie die Map-Informationen fest, die von einem Schlagzeug-Instrument wie einem VST-Plugin definiert werden.</p>
+<figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/pitch-sound-check.png" alt="GM-Tonhöhenliste mit Namen, Artikulationen und Lautsprecher-Schaltflächen"><figcaption>Die Tonhöhenliste verbindet MIDI-Tonhöhen mit Namen und Artikulationen.</figcaption></figure>
+<ul><li>Name: Geben Sie den Tonhöhennamen ein. Ein leerer Name bedeutet, dass die Tonhöhe nicht belegt ist; Artikulation und Trennzeichen können dann nicht gesetzt werden.</li><li>Artikulation: Öffnen Sie über die Suchschaltfläche das Auswahlfenster und wählen Sie die Spielweise. Haben mehrere Tonhöhen denselben Namen, werden Sie gefragt, ob alle gesetzt werden sollen.</li><li>Trennzeichen: Wählen Sie den passenden Wert im Auswahlfeld.</li></ul>
+<h3 id="filter">Filter</h3><p>Filtern Sie nach Tonhöhenname (Namensfilter) und Artikulationsname (Artikulationsfilter). Sind beide gesetzt, müssen beide Bedingungen zutreffen. Ein Artikulationsfilter schließt Tonhöhen ohne zugewiesene Artikulation aus.</p>
+<figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/pitch-filter.png" alt="Namensfilter mit Tonhöhen, die Snare enthalten"><figcaption>Sowohl Snare als auch *Snare* zeigen Namen an, die Snare enthalten.</figcaption></figure>
+<p>Groß- und Kleinschreibung werden ignoriert. Eine leere Eingabe oder nur Leerzeichen schaltet den jeweiligen Filter aus. Klicken Sie auf × im Feld, um ihn zu leeren. Solange ein Filter aktiv ist, sind Zeilenverschiebung und Kontextmenü nicht verfügbar.</p>
+<ul><li><code>snare</code> oder <code>*snare*</code> findet Namen, die snare enthalten.</li><li><code>*snare</code> findet Namen, die auf snare enden.</li><li><code>snare*</code> findet Namen, die mit snare beginnen.</li><li><code>sn*re</code> findet Namen, die mit sn beginnen und auf re enden. Jeder Stern steht für null oder mehr Zeichen.</li><li><code>*</code> findet jeden Namen. Im Artikulationsfilter ist weiterhin eine zugewiesene Artikulation erforderlich.</li></ul>
+<p>Das Auswahlfenster für Artikulationen verwendet dieselben Filterregeln.</p>
+<h3>Sortieren</h3><p>Klicken Sie auf die Spaltenüberschrift Tonhöhe, Note oder Name, um die Liste zu sortieren. Der erste Klick sortiert aufsteigend, der zweite absteigend, der dritte stellt die ursprüngliche Reihenfolge wieder her. Solange die Liste sortiert ist, sind Zeilenverschiebung und Kontextmenü nicht verfügbar.</p>
+<h2 id="soundcheck">Soundcheck</h2><p>Klicken Sie auf das Lautsprechersymbol einer Zeile in der Tonhöhenliste, um Note-On- und Note-Off-Meldungen für diese Zeile an das MIDI-Ausgabegerät zu senden.</p>
+<figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/sound-check-detail.png" alt="Lautsprecher-Schaltflächen neben MIDI-Tonhöhe und Name"><figcaption>Nutzen Sie die Lautsprecher-Schaltfläche einer Zeile, um diese Tonhöhe vorzuhören.</figcaption></figure>
+<h2 id="contextmenu">Kontextmenü</h2><p>Klicken Sie mit der rechten Maustaste auf die Tonhöhenliste, um es zu öffnen.</p>
+<figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/pitch-context-menu.png" alt="Tonhöhenliste mit geöffnetem Kontextmenü"><figcaption>Klicken Sie mit der rechten Maustaste auf die Tonhöhenliste für Map-Befehle.</figcaption></figure>
 <ul>
-<li class="sub-text">Wählen Sie ein Plugin aus der Plugin-Liste aus. Fügen Sie das Plugin hinzu, falls es nicht vorhanden ist.</li>
-<li class="sub-text">Wählen Sie ein Kit aus der Kit-Liste aus. Wenn Sie kein Kit haben, fügen Sie eines hinzu.</li>
-<li class="sub-text">Konfigurieren Sie die Karte mithilfe der Pitch-Liste.</li>
+<li><strong>Artikulations-Map anzeigen</strong></li>
+<li><strong>Als Studio-One-Format exportieren / Als Cubase-Format exportieren / Text (.tsv) exportieren</strong>: Exportiert die Drum-Map des ausgewählten Kits.</li>
+<li><strong>Drum-Map importieren</strong>: Lädt eine <code>.pitchlist</code>-, <code>.drm</code>- oder <code>.tsv</code>-Datei.</li>
+<li><strong>Nach Tonhöhe sortieren</strong>: Sortiert die Zeilen aufsteigend nach Tonhöhe.</li>
+<li><strong>Benannte Tonhöhen nach vorn</strong>: Ordnet benannte Tonhöhen zuerst und leere Tonhöhen dahinter an.</li>
+<li><strong>Artikulation kopieren</strong>: Wählen Sie im Auswahlfeld darunter das Quell-Kit und führen Sie den Befehl aus. Artikulationen und Trennzeichen werden nach Tonhöhennummer kopiert. Tonhöhen mit leerem Namen im Ziel erhalten keines von beiden.</li>
+<li><strong>Artikulation automatisch zuweisen</strong>: Weist Tonhöhen ohne Artikulation anhand von Teilenamen-Wörterbuch, Einstellungen anderer Kits und Ähnlichkeit zu und meldet die Anzahl. Bei GM/GS/XG-Plugins werden Standard-Percussion-Noten ausgenommen. Benannte Tonhöhen ohne ermittelte Artikulation erhalten das Trennzeichen Separate.</li>
+<li><strong>Artikulation und Trennzeichen löschen</strong>: Entfernt beides für jede Tonhöhe im Kit. Tonhöhennamen bleiben unverändert.</li>
 </ul>
-<h2 id="pitchlist">Pitch-Liste</h2>
-<p>Legen Sie die in VST (Drum-Soundquelle) definierten Drum-Map-Informationen fest.</p>
-<div class="image-wrapper">
-<img src="image/page-plugin_pic_8.png"/>
-</div>
-<ul>
-<li class="sub-text">
-                Name
-                <ul>
-<li class="sub-text">Geben Sie den Tonhöhennamen ein. Wenn es leer ist, wird die Tonhöhe nicht festgelegt.</li>
-</ul>
-</li>
-<li class="sub-text">
-                Artikulation
-                <ul>
-<li class="sub-text">Öffnen Sie den Artikulationsauswahlbildschirm über die Suchschaltfläche und wählen Sie die entsprechende aus.</li>
-</ul>
-</li>
-<li class="sub-text">
-                Trennzeichen
-                <ul>
-<li class="sub-text">Wählen Sie das entsprechende aus dem Kombinationsfeld aus.</li>
-</ul>
-</li>
-</ul>
-<h3 id="filter">Filter</h3>
-<p>Filter nach Tonhöhenname und Artikulationsname.</p>
-<div class="image-wrapper">
-<img height="40%" src="image/page-plugin_pic_5.png" width="40%"/>
-</div>
-<p>Sie können einen Platzhalter mit einem Sternchen (*) angeben.</p>
-<ul>
-<li>Wenn nicht angegeben, genaue Übereinstimmung.</li>
-<li>Wenn am Anfang des Schlüsselworts platziert, mit dem Suffix übereinstimmen.</li>
-<li>Wenn am Ende des Schlüsselworts platziert, mit dem Anfang übereinstimmen.</li>
-<li>Wenn vor oder nach dem Schlüsselwort platziert, teilweise übereinstimmen.</li>
-</ul>
-<h3>Sortieren.</h3>
-<ul>
-<li class="sub-text">Geben Sie jedes Element der entsprechenden Tonhöhenlinie ein.</li>
-<li class="sub-text">
-                Sie können die Sortierreihenfolge ändern, indem Sie auf die Spaltenüberschrift klicken.
-                <ul>
-<li class="sub-text">Mit dem ersten Klick wird es in aufsteigender Reihenfolge sortiert, mit dem zweiten wird es in absteigender Reihenfolge sortiert und mit dem dritten wird es in den Ausgangszustand zurückversetzt.</li>
-<li class="sub-text">Einige Bearbeitungsfunktionen sind im sortierten Zustand eingeschränkt. Wenn Sie es bearbeiten möchten, setzen Sie es bitte in den Ausgangszustand zurück.</li>
-</ul>
-</li>
-</ul>
-<h2 id="soundcheck">Soundcheck</h2>
-<div class="image-wrapper">
-<img src="image/page-plugin_pic_6.png"/>
-</div>
-<p>Durch Klicken auf das Lautsprechersymbol in jeder Zeile der Tonhöhenliste werden Note-On/Off-Nachrichten für diese Zeile an den MIDI-Port gesendet.</p>
-<h2 id="contextmenu">Kontextmenü</h2>
-<p>Wird durch Rechtsklick auf die Pitch-Liste angezeigt.</p>
-<div class="contextmenu-wrapper">
-<div class="contextmenu-image">
-<img src="image/page-plugin_pic_2.png"/>
-</div>
-<ul class="contextmenu-list">
-<li class="sub-text">Anzeige der Artikulationskarte</li>
-<li class="sub-text">
-                    Drum-Map-Export
-                    <ul>
-<li class="sub-text">Studio One</li>
-<li class="sub-text">Cubase</li>
-<li class="sub-text">.tsv-Text</li>
-</ul>
-</li>
-<li class="sub-text">Drum-Map-Import (.pitchlist, .drm, .tsv)</li>
-<li class="sub-text">
-                    Tonhöhenliste sortieren
-                    <ul>
-<li class="sub-text">Nach Tonhöhe sortieren</li>
-<li class="sub-text">Vorwärts bewegen</li>
-</ul>
-</li>
-<li class="sub-text">Artikulationen aus anderen Karten kopieren</li>
-<li class="sub-text">
-                    Artikulationen automatisch zuweisen
-                    <ul>
-<li class="sub-text">Artikulationen automatisch auf nicht festgelegte Tonhöhen setzen, basierend auf Kartendaten-Artikulationen (Teilenamen-Wörterbuch, Einstellungen anderer Kits, Ähnlichkeitsabgleich). Bei</li>
-<li class="sub-text">GM/GS/XG-Plug-Ins unterliegen Standardnoten für Percussion keinen automatischen Einstellungen.</li>
-<li class="sub-text">Separator ist für Tonhöhen, die einen Namen, aber keine Artikulation haben, auf „Separat“ eingestellt.</li>
-</ul>
-</li>
-<li class="sub-text">
-                    Artikulationen und Trennzeichen löschen
-                    <ul>
-<li class="sub-text">Setzt Artikulationen und Trennzeichen für alle Tonhöhen im Kit in ihren nicht festgelegten Zustand zurück (Tonhöhennamen werden nicht geändert).</li>
-</ul>
-</li>
-</ul>
-</div>
-<h2 id="articulationmap">Artikulationskarte</h2>
-<p class="sub-text">Wird angezeigt, wenn sie über das Kontextmenü aufgerufen wird. Hier können Sie sehen, welche Tonhöhen welchen Artikulationen zugeordnet sind.</p>
-<div class="image-wrapper">
-<img alt="Artikulationskarte" height="60%" src="image/page-plugin_pic_3.png" width="60%"/>
-</div>
-<p class="sub-text">Zeigt die der Artikulation zugeordnete Tonhöhe an.</p>
-<p class="note">Bei den markierten Elementen in der Spalte „Sub“ handelt es sich um automatisch interpolierte Tonhöhen.</p>
-<h2 id="options">Plug-in-Option</h2>
-<div class="image-wrapper">
-<img src="image/page-plugin_pic_9.png"/>
-</div>
-<ul>
-<li class="sub-text">
-                Sound Check Velocity
-                <ul>
-<li class="sub-text">Legen Sie den Note-On-Velocity-Wert fest, der ausgegeben wird, wenn die Soundcheck-Taste gedrückt wird.</li>
-</ul>
-</li>
-<li class="sub-text">
-                Input Fixed Enable
-                <ul>
-<li class="sub-text">MIDI In Fixed Pitch.</li>
-</ul>
-</li>
-<li class="sub-text">
-                MIDI In Device
-                <ul>
-<li class="sub-text">Wählen Sie den Port aus, an den das MIDI-Keyboard angeschlossen ist. Wenn nicht erforderlich, wählen Sie bitte „Leer“ aus. Falls verfügbar, wird „Verbunden“ angezeigt; Falls nicht verfügbar, wird „Nicht verbunden“ angezeigt.</li>
-</ul>
-</li>
-<li class="sub-text">
-                MIDI In Fixed Pitch
-                <ul>
-<li class="sub-text">
-                        Gibt die Tonhöhe der MIDI-Tastaturnoten-Ein/Aus-Meldungen an, die akzeptiert werden sollen.<br/>
-                        Wenn Sie diesen Wert angeben und „Input Fixed“ aktivieren,
-                        Die MIDI-Tastatureingabe wird in die in der Tonhöhenliste ausgewählte Note-Ein/Aus-Meldung umgewandelt und ausgegeben.
-                    </li>
-</ul>
-</li>
-<li class="sub-text">
-                MIDI-Out-Gerät
-                <ul>
-<li class="sub-text">Wählen Sie das Ausgabeziel für MIDI-Nachrichten. Falls verfügbar, wird „Verbunden“ angezeigt; Falls nicht verfügbar, wird „Nicht verbunden“ angezeigt.</li>
-</ul>
-</li>
-</ul>
-</div>
-</body>
-</html>
+<h2 id="articulationmap">Artikulations-Map</h2><p>Öffnen Sie sie über das Kontextmenü, um die jeder Artikulation zugeordneten Tonhöhen zu sehen. Ein Häkchen in der Spalte Erg. markiert eine automatisch interpolierte Tonhöhe. Klicken Sie zum Sortieren auf eine beliebige Spaltenüberschrift außer der Farbspalte: Der erste Klick sortiert aufsteigend, der zweite absteigend, der dritte stellt die ursprüngliche Reihenfolge wieder her.</p>
+<figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/articulation-map.png" alt="Fenster Artikulations-Map für das GM-Kit"><figcaption>Die Map zeigt zugewiesene und interpolierte Tonhöhen.</figcaption></figure>
+<h2 id="options">Plugin-Optionen</h2><p>Stellen Sie vor der Nutzung des Soundchecks Ausgabegerät und Kanal für das empfangende Instrument ein.</p>
+<figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/plugin-options.png" alt="Plugin-Optionen mit Soundcheck- und MIDI-Gerätesteuerung"><figcaption>Konfigurieren Sie Soundcheck und MIDI-Verbindungen in den Plugin-Optionen.</figcaption></figure>
+<ul><li>Soundcheck-Anschlagstärke: Die beim Vorhören gesendete Note-On-Velocity.</li><li>Eingabetonhöhe fixieren: Aktiviert die feste MIDI-Eingangstonhöhe.</li><li>Plugin-Typ: Der Typ des Instruments.</li><li>MIDI-In-Gerät: Der Port Ihres MIDI-Keyboards; leer lassen, falls nicht benötigt. Der Status zeigt Verbunden oder Nicht verbunden.</li><li>MIDI-In mit fester Tonhöhe: Die zu akzeptierende Keyboard-Tonhöhe. Bei aktivierter „Eingabetonhöhe fixieren“ wird diese Eingabe in Note-On und Note-Off für die in der Tonhöhenliste gewählte Tonhöhe umgewandelt.</li><li>MIDI-Out-Gerät: Das Ziel für MIDI-Meldungen. Der Status zeigt Verbunden oder Nicht verbunden.</li><li>MIDI-Out-Kanal: Der für die MIDI-Ausgabe verwendete Kanal.</li></ul>
+</main></body></html>

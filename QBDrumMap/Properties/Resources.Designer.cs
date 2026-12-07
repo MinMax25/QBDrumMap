@@ -61,7 +61,16 @@ namespace QBDrumMap {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to File not found..
+        ///   Looks up a localized string similar to Application is already running..
+        /// </summary>
+        public static string Alert_AlreadyRunning {
+            get {
+                return ResourceManager.GetString("Alert_AlreadyRunning", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to File Not Found!.
         /// </summary>
         public static string Alert_FileNotFound {
             get {
@@ -102,24 +111,6 @@ namespace QBDrumMap {
         public static string BuiltInLanguages {
             get {
                 return ResourceManager.GetString("BuiltInLanguages", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Loading….
-        /// </summary>
-        public static string Busy_Loading {
-            get {
-                return ResourceManager.GetString("Busy_Loading", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Saving….
-        /// </summary>
-        public static string Busy_Saving {
-            get {
-                return ResourceManager.GetString("Busy_Saving", resourceCulture);
             }
         }
         
@@ -169,6 +160,15 @@ namespace QBDrumMap {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Cancel.
+        /// </summary>
+        public static string Button_UnsavedCancel {
+            get {
+                return ResourceManager.GetString("Button_UnsavedCancel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Yes.
         /// </summary>
         public static string Button_Yes {
@@ -183,6 +183,24 @@ namespace QBDrumMap {
         public static string ButtonAdd {
             get {
                 return ResourceManager.GetString("ButtonAdd", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Clear All.
+        /// </summary>
+        public static string ButtonClearAll {
+            get {
+                return ResourceManager.GetString("ButtonClearAll", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Expand All.
+        /// </summary>
+        public static string ButtonExpandAll {
+            get {
+                return ResourceManager.GetString("ButtonExpandAll", resourceCulture);
             }
         }
         
@@ -232,15 +250,6 @@ namespace QBDrumMap {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Open File.
-        /// </summary>
-        public static string ButtonOpenFile {
-            get {
-                return ResourceManager.GetString("ButtonOpenFile", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Reset.
         /// </summary>
         public static string ButtonReset {
@@ -250,11 +259,29 @@ namespace QBDrumMap {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Search.
+        ///   Looks up a localized string similar to Select All.
         /// </summary>
-        public static string ButtonSearch {
+        public static string ButtonSelectAll {
             get {
-                return ResourceManager.GetString("ButtonSearch", resourceCulture);
+                return ResourceManager.GetString("ButtonSelectAll", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Select Range.
+        /// </summary>
+        public static string ButtonSelectRange {
+            get {
+                return ResourceManager.GetString("ButtonSelectRange", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Shrink All.
+        /// </summary>
+        public static string ButtonShrinkAll {
+            get {
+                return ResourceManager.GetString("ButtonShrinkAll", resourceCulture);
             }
         }
         
@@ -304,43 +331,16 @@ namespace QBDrumMap {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Do you want automatic interpolation?.
+        ///   Looks up a localized string similar to Discard unsaved changes?.
         /// </summary>
-        public static string ConfiramAutomaticInterpolation {
+        public static string Confirm_DiscardChanges {
             get {
-                return ResourceManager.GetString("ConfiramAutomaticInterpolation", resourceCulture);
+                return ResourceManager.GetString("Confirm_DiscardChanges", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Close the application?.
-        /// </summary>
-        public static string Confirm_ApplicationClose {
-            get {
-                return ResourceManager.GetString("Confirm_ApplicationClose", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to There are unsaved changes. Close the application?.
-        /// </summary>
-        public static string Confirm_ApplicationCloseWithTheChanges {
-            get {
-                return ResourceManager.GetString("Confirm_ApplicationCloseWithTheChanges", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Discard the current data and create a new file?.
-        /// </summary>
-        public static string Confirm_NewFile {
-            get {
-                return ResourceManager.GetString("Confirm_NewFile", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to The data contains errors and cannot be saved..
+        ///   Looks up a localized string similar to Correct the errors before saving..
         /// </summary>
         public static string Confirm_SaveHasError {
             get {
@@ -354,15 +354,6 @@ namespace QBDrumMap {
         public static string Confirm_UnsavedChanges {
             get {
                 return ResourceManager.GetString("Confirm_UnsavedChanges", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Set the same value to the same name?.
-        /// </summary>
-        public static string ConfirmAutoFill {
-            get {
-                return ResourceManager.GetString("ConfirmAutoFill", resourceCulture);
             }
         }
         
@@ -412,15 +403,6 @@ namespace QBDrumMap {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Copy Text To Clipboard.
-        /// </summary>
-        public static string ContextKitPitchesCopyTextToClibBoard {
-            get {
-                return ResourceManager.GetString("ContextKitPitchesCopyTextToClibBoard", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Import Drum Map.
         /// </summary>
         public static string ContextKitPitchesImportDrmMap {
@@ -430,16 +412,7 @@ namespace QBDrumMap {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Paste Text From Clipboard.
-        /// </summary>
-        public static string ContextKitPitchesPasteTextFromClibBoard {
-            get {
-                return ResourceManager.GetString("ContextKitPitchesPasteTextFromClibBoard", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Reset Orde By Pitch.
+        ///   Looks up a localized string similar to Reset Order By Pitch.
         /// </summary>
         public static string ContextKitPitchesResetOrdeByPitch {
             get {
@@ -457,20 +430,29 @@ namespace QBDrumMap {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Copy To Clipboard.
+        ///   Looks up a localized string similar to Checked.
         /// </summary>
-        public static string CopyTextClipToClipBoardComplete {
+        public static string DataGridChecked {
             get {
-                return ResourceManager.GetString("CopyTextClipToClipBoardComplete", resourceCulture);
+                return ResourceManager.GetString("DataGridChecked", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Auto Fill.
+        ///   Looks up a localized string similar to Rows.
         /// </summary>
-        public static string DialogAutomaticFill {
+        public static string DataGridRows {
             get {
-                return ResourceManager.GetString("DialogAutomaticFill", resourceCulture);
+                return ResourceManager.GetString("DataGridRows", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Selected.
+        /// </summary>
+        public static string DataGridSelected {
+            get {
+                return ResourceManager.GetString("DataGridSelected", resourceCulture);
             }
         }
         
@@ -484,11 +466,29 @@ namespace QBDrumMap {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Export failed..
+        /// </summary>
+        public static string Error_ExportFailed {
+            get {
+                return ResourceManager.GetString("Error_ExportFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to File IO Error.
         /// </summary>
         public static string Error_FileIO {
             get {
                 return ResourceManager.GetString("Error_FileIO", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The output path is invalid or cannot be accessed safely..
+        /// </summary>
+        public static string Error_InvalidOutputPath {
+            get {
+                return ResourceManager.GetString("Error_InvalidOutputPath", resourceCulture);
             }
         }
         
@@ -502,6 +502,69 @@ namespace QBDrumMap {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to File (_F).
+        /// </summary>
+        public static string File {
+            get {
+                return ResourceManager.GetString("File", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Close (_X).
+        /// </summary>
+        public static string File_Close {
+            get {
+                return ResourceManager.GetString("File_Close", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to New (_N).
+        /// </summary>
+        public static string File_New {
+            get {
+                return ResourceManager.GetString("File_New", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open (_O).
+        /// </summary>
+        public static string File_Open {
+            get {
+                return ResourceManager.GetString("File_Open", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Save (_S).
+        /// </summary>
+        public static string File_Save {
+            get {
+                return ResourceManager.GetString("File_Save", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Help (_H).
+        /// </summary>
+        public static string Help {
+            get {
+                return ResourceManager.GetString("Help", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Document.
+        /// </summary>
+        public static string Help_Document {
+            get {
+                return ResourceManager.GetString("Help_Document", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Import DrumMap.
         /// </summary>
         public static string ImportDrumMap {
@@ -511,11 +574,38 @@ namespace QBDrumMap {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Incorrect MIDI Data!.
+        ///   Looks up a localized string similar to The saved language &quot;{0}&quot; is provided by a language pack that could not be loaded, so English (en-US) is used. Other settings were not changed..
         /// </summary>
-        public static string IncorrectMIDIData {
+        public static string Language_Notice_LanguagePackDisabled {
             get {
-                return ResourceManager.GetString("IncorrectMIDIData", resourceCulture);
+                return ResourceManager.GetString("Language_Notice_LanguagePackDisabled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The saved language &quot;{0}&quot; is not available, so English (en-US) is used. Other settings were not changed..
+        /// </summary>
+        public static string Language_Notice_LanguageUnavailable {
+            get {
+                return ResourceManager.GetString("Language_Notice_LanguageUnavailable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Language: {0} File: {1} Cause: {2}.
+        /// </summary>
+        public static string Language_Notice_PackErrorItem {
+            get {
+                return ResourceManager.GetString("Language_Notice_PackErrorItem", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Some language packs were invalid and were not loaded. The application started normally. The files were not changed, so please check and fix them..
+        /// </summary>
+        public static string Language_Notice_PackErrors {
+            get {
+                return ResourceManager.GetString("Language_Notice_PackErrors", resourceCulture);
             }
         }
         
@@ -543,69 +633,6 @@ namespace QBDrumMap {
         public static string LengthBetween {
             get {
                 return ResourceManager.GetString("LengthBetween", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to File.
-        /// </summary>
-        public static string Menu_File {
-            get {
-                return ResourceManager.GetString("Menu_File", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Close.
-        /// </summary>
-        public static string Menu_File_Close {
-            get {
-                return ResourceManager.GetString("Menu_File_Close", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to New.
-        /// </summary>
-        public static string Menu_File_New {
-            get {
-                return ResourceManager.GetString("Menu_File_New", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Open.
-        /// </summary>
-        public static string Menu_File_Open {
-            get {
-                return ResourceManager.GetString("Menu_File_Open", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Save.
-        /// </summary>
-        public static string Menu_File_Save {
-            get {
-                return ResourceManager.GetString("Menu_File_Save", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Help.
-        /// </summary>
-        public static string Menu_Help {
-            get {
-                return ResourceManager.GetString("Menu_Help", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Documentation.
-        /// </summary>
-        public static string Menu_Help_Document {
-            get {
-                return ResourceManager.GetString("Menu_Help_Document", resourceCulture);
             }
         }
         
@@ -664,11 +691,29 @@ namespace QBDrumMap {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Paste Complete!.
+        ///   Looks up a localized string similar to Add part.
         /// </summary>
-        public static string PasteComplete {
+        public static string Parts_Add {
             get {
-                return ResourceManager.GetString("PasteComplete", resourceCulture);
+                return ResourceManager.GetString("Parts_Add", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Name.
+        /// </summary>
+        public static string Parts_Name {
+            get {
+                return ResourceManager.GetString("Parts_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Parts.
+        /// </summary>
+        public static string Parts_Title {
+            get {
+                return ResourceManager.GetString("Parts_Title", resourceCulture);
             }
         }
         
@@ -682,7 +727,7 @@ namespace QBDrumMap {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Reset Order By PItch.
+        ///   Looks up a localized string similar to Reset Order By Pitch.
         /// </summary>
         public static string ResetOrderByPitch {
             get {
@@ -718,15 +763,6 @@ namespace QBDrumMap {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Convert MIDI Format.
-        /// </summary>
-        public static string Setting_ConvertMIDIFormat {
-            get {
-                return ResourceManager.GetString("Setting_ConvertMIDIFormat", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Cubase Install Path.
         /// </summary>
         public static string Setting_CubaseInstallPath {
@@ -736,56 +772,29 @@ namespace QBDrumMap {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Export Cubase Base On Default Path.
+        ///   Looks up a localized string similar to The settings file is invalid and could not be backed up, so the application cannot start. The file was not changed.  Settings file: {0}  Reason: {1}.
         /// </summary>
-        public static string Setting_ExportCubaseBaseOnDefaultPath {
+        public static string Setting_Error_BackupFailed {
             get {
-                return ResourceManager.GetString("Setting_ExportCubaseBaseOnDefaultPath", resourceCulture);
+                return ResourceManager.GetString("Setting_Error_BackupFailed", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Export Cubase Default Path.
+        ///   Looks up a localized string similar to The settings file could not be read, so the application cannot start. The file was not changed.  Settings file: {0}  Reason: {1}.
         /// </summary>
-        public static string Setting_ExportCubaseDefaultPath {
+        public static string Setting_Error_ReadFailed {
             get {
-                return ResourceManager.GetString("Setting_ExportCubaseDefaultPath", resourceCulture);
+                return ResourceManager.GetString("Setting_Error_ReadFailed", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Export Note Mapper Default Path.
+        ///   Looks up a localized string similar to The settings could not be saved. The previous settings file was not changed.  Settings file: {0}  Reason: {1}.
         /// </summary>
-        public static string Setting_ExportNoteMapperDefaultPath {
+        public static string Setting_Error_SaveFailed {
             get {
-                return ResourceManager.GetString("Setting_ExportNoteMapperDefaultPath", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Export QB Drummer Default Path.
-        /// </summary>
-        public static string Setting_ExportQBDrummerDefaultPath {
-            get {
-                return ResourceManager.GetString("Setting_ExportQBDrummerDefaultPath", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Export Studio One Default Path.
-        /// </summary>
-        public static string Setting_ExportStudioOneDefaultPath {
-            get {
-                return ResourceManager.GetString("Setting_ExportStudioOneDefaultPath", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Export Text Default Path.
-        /// </summary>
-        public static string Setting_ExportTextDefaultPath {
-            get {
-                return ResourceManager.GetString("Setting_ExportTextDefaultPath", resourceCulture);
+                return ResourceManager.GetString("Setting_Error_SaveFailed", resourceCulture);
             }
         }
         
@@ -804,24 +813,6 @@ namespace QBDrumMap {
         public static string Setting_Language {
             get {
                 return ResourceManager.GetString("Setting_Language", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Last Import File Path.
-        /// </summary>
-        public static string Setting_LastImportFilePath {
-            get {
-                return ResourceManager.GetString("Setting_LastImportFilePath", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Last Opened File Path.
-        /// </summary>
-        public static string Setting_LastOpenedFilePath {
-            get {
-                return ResourceManager.GetString("Setting_LastOpenedFilePath", resourceCulture);
             }
         }
         
@@ -862,7 +853,25 @@ namespace QBDrumMap {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Settings.
+        ///   Looks up a localized string similar to The settings file was invalid, so the application started with default settings.  Settings file: {0}  The original file was saved as: {1}.
+        /// </summary>
+        public static string Setting_Notice_FileInvalid {
+            get {
+                return ResourceManager.GetString("Setting_Notice_FileInvalid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The saved language setting &quot;{0}&quot; is not valid, so English (en-US) is used. Other settings were not changed..
+        /// </summary>
+        public static string Setting_Notice_LanguageInvalid {
+            get {
+                return ResourceManager.GetString("Setting_Notice_LanguageInvalid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Setting.
         /// </summary>
         public static string Setting_PageTitle {
             get {
@@ -903,6 +912,15 @@ namespace QBDrumMap {
         public static string SoundCheckVelocity {
             get {
                 return ResourceManager.GetString("SoundCheckVelocity", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The application could not start because an unexpected error occurred.  Reason: {0}.
+        /// </summary>
+        public static string Startup_Error_Failed {
+            get {
+                return ResourceManager.GetString("Startup_Error_Failed", resourceCulture);
             }
         }
         
@@ -1015,20 +1033,488 @@ namespace QBDrumMap {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Parts.
+        ///   Looks up a localized string similar to Plugin.
         /// </summary>
-        public static string Title_PartsPage {
+        public static string Title_PluginPage {
             get {
-                return ResourceManager.GetString("Title_PartsPage", resourceCulture);
+                return ResourceManager.GetString("Title_PluginPage", resourceCulture);
             }
         }
         
         /// <summary>
         ///   Looks up a localized string similar to Plugin.
         /// </summary>
-        public static string Title_PluginPage {
+        public static string Label_Plugin {
             get {
-                return ResourceManager.GetString("Title_PluginPage", resourceCulture);
+                return ResourceManager.GetString("Label_Plugin", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Kit.
+        /// </summary>
+        public static string Label_Kit {
+            get {
+                return ResourceManager.GetString("Label_Kit", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Part.
+        /// </summary>
+        public static string Label_Part {
+            get {
+                return ResourceManager.GetString("Label_Part", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Articulation.
+        /// </summary>
+        public static string Label_Articulation {
+            get {
+                return ResourceManager.GetString("Label_Articulation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Articulations.
+        /// </summary>
+        public static string Label_Articulations {
+            get {
+                return ResourceManager.GetString("Label_Articulations", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pitch.
+        /// </summary>
+        public static string Label_Pitch {
+            get {
+                return ResourceManager.GetString("Label_Pitch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pitches.
+        /// </summary>
+        public static string Label_Pitches {
+            get {
+                return ResourceManager.GetString("Label_Pitches", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Note.
+        /// </summary>
+        public static string Label_Note {
+            get {
+                return ResourceManager.GetString("Label_Note", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Name.
+        /// </summary>
+        public static string Label_Name {
+            get {
+                return ResourceManager.GetString("Label_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Color.
+        /// </summary>
+        public static string Label_Color {
+            get {
+                return ResourceManager.GetString("Label_Color", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sub.
+        /// </summary>
+        public static string Label_Sub {
+            get {
+                return ResourceManager.GetString("Label_Sub", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Complement.
+        /// </summary>
+        public static string Label_Complement {
+            get {
+                return ResourceManager.GetString("Label_Complement", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Separator.
+        /// </summary>
+        public static string Label_Separator {
+            get {
+                return ResourceManager.GetString("Label_Separator", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Score.
+        /// </summary>
+        public static string Label_Score {
+            get {
+                return ResourceManager.GetString("Label_Score", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Articulation Map.
+        /// </summary>
+        public static string Title_ArticulationMap {
+            get {
+                return ResourceManager.GetString("Title_ArticulationMap", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Articulations (DrumMap Order).
+        /// </summary>
+        public static string Label_ArticulationsDrumMapOrder {
+            get {
+                return ResourceManager.GetString("Label_ArticulationsDrumMapOrder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Name Filter.
+        /// </summary>
+        public static string Label_NameFilter {
+            get {
+                return ResourceManager.GetString("Label_NameFilter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Articulation Filter.
+        /// </summary>
+        public static string Label_ArticulationFilter {
+            get {
+                return ResourceManager.GetString("Label_ArticulationFilter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Search.
+        /// </summary>
+        public static string ButtonSearch {
+            get {
+                return ResourceManager.GetString("ButtonSearch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Select.
+        /// </summary>
+        public static string ButtonSelect {
+            get {
+                return ResourceManager.GetString("ButtonSelect", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Play Note.
+        /// </summary>
+        public static string ButtonPlayNote {
+            get {
+                return ResourceManager.GetString("ButtonPlayNote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Plugin Options.
+        /// </summary>
+        public static string Label_PluginOptions {
+            get {
+                return ResourceManager.GetString("Label_PluginOptions", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Input Fixed.
+        /// </summary>
+        public static string Label_InputFixed {
+            get {
+                return ResourceManager.GetString("Label_InputFixed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Plugin Type.
+        /// </summary>
+        public static string Label_PluginType {
+            get {
+                return ResourceManager.GetString("Label_PluginType", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Connected.
+        /// </summary>
+        public static string MidiState_Connected {
+            get {
+                return ResourceManager.GetString("MidiState_Connected", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not Connected.
+        /// </summary>
+        public static string MidiState_NotConnected {
+            get {
+                return ResourceManager.GetString("MidiState_NotConnected", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Theme.
+        /// </summary>
+        public static string Setting_Theme {
+            get {
+                return ResourceManager.GetString("Setting_Theme", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Light.
+        /// </summary>
+        public static string Setting_ThemeLight {
+            get {
+                return ResourceManager.GetString("Setting_ThemeLight", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Dark.
+        /// </summary>
+        public static string Setting_ThemeDark {
+            get {
+                return ResourceManager.GetString("Setting_ThemeDark", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Global.
+        /// </summary>
+        public static string Setting_Global {
+            get {
+                return ResourceManager.GetString("Setting_Global", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Part Name Dictionary.
+        /// </summary>
+        public static string Setting_PartNameDictionary {
+            get {
+                return ResourceManager.GetString("Setting_PartNameDictionary", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Canonical Name.
+        /// </summary>
+        public static string Setting_CanonicalName {
+            get {
+                return ResourceManager.GetString("Setting_CanonicalName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Aliases (comma separated).
+        /// </summary>
+        public static string Setting_Aliases {
+            get {
+                return ResourceManager.GetString("Setting_Aliases", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Base On Kit.
+        /// </summary>
+        public static string Label_BaseOnKit {
+            get {
+                return ResourceManager.GetString("Label_BaseOnKit", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to MIDI File.
+        /// </summary>
+        public static string Label_MidiFile {
+            get {
+                return ResourceManager.GetString("Label_MidiFile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Select MIDI File.
+        /// </summary>
+        public static string Label_SelectMidiFile {
+            get {
+                return ResourceManager.GetString("Label_SelectMidiFile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Convert To.
+        /// </summary>
+        public static string Label_ConvertTo {
+            get {
+                return ResourceManager.GetString("Label_ConvertTo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Convert.
+        /// </summary>
+        public static string ButtonConvert {
+            get {
+                return ResourceManager.GetString("ButtonConvert", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Export Simple Map.
+        /// </summary>
+        public static string Export_SimpleMap {
+            get {
+                return ResourceManager.GetString("Export_SimpleMap", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Export Base On Map.
+        /// </summary>
+        public static string Export_BaseOnMap {
+            get {
+                return ResourceManager.GetString("Export_BaseOnMap", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Export Other.
+        /// </summary>
+        public static string Export_Other {
+            get {
+                return ResourceManager.GetString("Export_Other", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Text(.tsv).
+        /// </summary>
+        public static string Export_Text {
+            get {
+                return ResourceManager.GetString("Export_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Export Studio One.
+        /// </summary>
+        public static string ContextKitPitchesExportStudioOne {
+            get {
+                return ResourceManager.GetString("ContextKitPitchesExportStudioOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Export Cubase.
+        /// </summary>
+        public static string ContextKitPitchesExportCubase {
+            get {
+                return ResourceManager.GetString("ContextKitPitchesExportCubase", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Export Text(.tsv).
+        /// </summary>
+        public static string ContextKitPitchesExportText {
+            get {
+                return ResourceManager.GetString("ContextKitPitchesExportText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Text .tsv.
+        /// </summary>
+        public static string Title_ExportText {
+            get {
+                return ResourceManager.GetString("Title_ExportText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cubase .drm Base On '{0}'.
+        /// </summary>
+        public static string Title_ExportCubaseBaseOn {
+            get {
+                return ResourceManager.GetString("Title_ExportCubaseBaseOn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to NoteMapper Template Base On '{0}'.
+        /// </summary>
+        public static string Title_ExportNoteMapperBaseOn {
+            get {
+                return ResourceManager.GetString("Title_ExportNoteMapperBaseOn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to QB Drummer Preset .csv.
+        /// </summary>
+        public static string Title_ExportQBDrummer {
+            get {
+                return ResourceManager.GetString("Title_ExportQBDrummer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to MIDI File.
+        /// </summary>
+        public static string FileType_Midi {
+            get {
+                return ResourceManager.GetString("FileType_Midi", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Drum Map.
+        /// </summary>
+        public static string FileType_DrumMap {
+            get {
+                return ResourceManager.GetString("FileType_DrumMap", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to License.
+        /// </summary>
+        public static string About_License {
+            get {
+                return ResourceManager.GetString("About_License", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Version {0}.
+        /// </summary>
+        public static string About_Version {
+            get {
+                return ResourceManager.GetString("About_Version", resourceCulture);
             }
         }
     }

@@ -1,14 +1,11 @@
-using System.ComponentModel;
-using System.Windows;
-using System.Windows.Data;
+using Avalonia.Collections;
+using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using libQB.Attributes;
-using libQB.WindowServices;
-using QBDrumMap.Class;
-using QBDrumMap.Class.Extensions;
+using libQBAvalonia.Attributes;
+using libQBAvalonia.WindowServices;
 using QBDrumMap.Class.MapModels;
-using QBDrumMap.Class.Services;
+using QBDrumMap.Extensions;
 using QBDrumMap.Views;
 
 namespace QBDrumMap.ViewModels;
@@ -16,58 +13,58 @@ namespace QBDrumMap.ViewModels;
 [DIWindow<SearchArticulation>]
 public partial class SearchArticulationViewModel : ViewModelBase, IResultProvider<Articulation>
 {
-    public ICollectionView Articulations { get; init; }
+    private static string _savedFilter = string.Empty;
+
+    private Articulation _confirmedArticulation;
+
+    public event EventHandler CloseRequested;
+
+    public DataGridCollectionView Articulations { get; }
 
     [ObservableProperty]
-    private string _filterArticulationName;
-
-    [ObservableProperty]
-    private Articulation _selectedArticulation;
+    private string _filterArticulationName = string.Empty;
 
     public Articulation GetResult()
     {
-        return SelectedArticulation;
+        return _confirmedArticulation;
     }
 
-    public SearchArticulationViewModel(IDIContainer diContainer)
-        : base(diContainer)
+    public SearchArticulationViewModel(MapData mapData)
     {
-        var artics = MapData.Parts
-            .GroupBy(x =>
-            {
-                return x.DisplayOrder;
-            })
-            .SelectMany(x =>
-            {
-                return x.SelectMany(y =>
-                {
-                    return y.Articulations.OrderBy(z =>
-                    {
-                        return z.DisplayOrder;
-                    });
-                });
-            })
+        var artics = mapData.Parts
+            .OrderBy(x => x.DisplayOrder)
+            .SelectMany(x => x.Articulations.OrderBy(z => z.DisplayOrder))
             .ToList();
 
-        Articulations = CollectionViewSource.GetDefaultView(artics);
-        Articulations.Filter = FilterMethod;
+        Articulations = new DataGridCollectionView(artics);
 
-        FilterArticulationName = SettingService.SearchArticulationFilter;
+        FilterArticulationName = _savedFilter;
     }
 
     partial void OnFilterArticulationNameChanged(string value)
     {
-        SettingService.SearchArticulationFilter = value;
-        Articulations.Refresh();
+        _savedFilter = value ?? string.Empty;
+        Func<object, bool> filter = TextFilter.IsActive(_savedFilter) ? FilterMethod : null;
+        if (Articulations.Filter != filter)
+        {
+            Articulations.Filter = filter;
+        }
+        else if (filter != null)
+        {
+            Articulations.Refresh();
+        }
     }
 
     [RelayCommand]
-    private void OnArticulationSelected(object sender)
+    private void ConfirmArticulation(Articulation articulation)
     {
-        if (sender is Window window)
+        if (articulation == null || _confirmedArticulation != null)
         {
-            WindowService.CloseWindow(window);
+            return;
         }
+
+        _confirmedArticulation = articulation;
+        CloseRequested?.Invoke(this, EventArgs.Empty);
     }
 
     private bool FilterMethod(object obj)
@@ -77,20 +74,6 @@ public partial class SearchArticulationViewModel : ViewModelBase, IResultProvide
             return false;
         }
 
-        if (string.IsNullOrEmpty(FilterArticulationName))
-        {
-            return true;
-        }
-
-        return articulation.Name.Like(FilterArticulationName);
-    }
-
-    protected override void Dispose(bool disposing)
-    {
-        base.Dispose(disposing);
-
-        if (disposing)
-        {
-        }
+        return TextFilter.Matches(articulation.Name, FilterArticulationName);
     }
 }

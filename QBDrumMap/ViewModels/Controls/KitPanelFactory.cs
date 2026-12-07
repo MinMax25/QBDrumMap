@@ -1,21 +1,39 @@
-using libQB.Attributes;
+using libQBAvalonia.Attributes;
+using libQBAvalonia.DialogServices;
+using libQBAvalonia.UndoRedo;
 using QBDrumMap.Class.MapModels;
-using QBDrumMap.Class.Services;
+using QBDrumMap.Contracts.Services;
 
 namespace QBDrumMap.ViewModels.Controls;
 
 [DISingleton]
 public class KitPanelFactory
 {
-    private readonly IDIContainer _container;
+    private readonly MapData _mapData;
+    private readonly IDialogService _dialog;
+    private readonly IUndoManager _undoManager;
+    private readonly ISettingService _settingService;
+    private readonly IMidiService _midiService;
+    private readonly KitPitchesPanelFactory _kitPitchesPanelFactory;
 
-    public KitPanelFactory(IDIContainer diContainer)
+    public KitPanelFactory(
+        MapData mapData,
+        IDialogService dialog,
+        IUndoManager undoManager,
+        ISettingService settingService,
+        IMidiService midiService,
+        KitPitchesPanelFactory kitPitchesPanelFactory)
     {
-        _container = diContainer;
+        _mapData = mapData;
+        _dialog = dialog;
+        _undoManager = undoManager;
+        _settingService = settingService;
+        _midiService = midiService;
+        _kitPitchesPanelFactory = kitPitchesPanelFactory;
     }
 
     public KitPanelViewModel Create(Plugin plugin)
     {
-        return new KitPanelViewModel(_container, plugin);
+        return new KitPanelViewModel(_mapData, _dialog, _undoManager, _settingService, _midiService, _kitPitchesPanelFactory, plugin);
     }
 }

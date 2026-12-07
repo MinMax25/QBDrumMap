@@ -1,46 +1,10 @@
 <!DOCTYPE html>
-
-<html lang="es">
-<head>
-<meta charset="utf-8"/>
-<title>Partes</title>
-<link href="content.css" rel="stylesheet"/>
-</head>
-<body>
-<div class="container">
-<h1>Partes</h1>
-<p>Editar partes y articulaciones de batería.</p>
-<h2 id="parts">Editar partes de batería</h2>
-<div class="image-wrapper">
-<img height="40%" src="image/page-parts_pic_2.png" width="40%"/>
-</div>
-<ul>
-<li class="sub-text">Seleccione una parte de la lista de piezas. Si la pieza no existe, agréguela.</li>
-<li class="sub-text">Realice ajustes en la lista de articulaciones. Lista de articulaciones</li>
-</ul>
-<h2 id="articulationlist">Registre las articulaciones utilizadas en la pieza</h2>
-<div class="image-wrapper">
-<img height="40%" src="image/page-parts_pic_3.png" width="40%"/>
-</div>
-<p>.</p>
-<ul>
-<li class="sub-text">Nombre
-                <ul>
-<li class="sub-text">Introduzca el nombre de la articulación.</li>
-</ul>
-</li>
-<li class="sub-text">Articulación alternativa
-                <ul>
-<li class="sub-text">Utilice esta articulación especificada si no se utiliza ninguna articulación en el mapa de batería. Puntuación</li>
-</ul>
-</li>
-</ul>
-<h2 id="score">Configure la visualización de la puntuación para la parte</h2>
-<p class="sub-text">. Haga clic en la sección del encabezado de la partitura para abrirla o cerrarla. Si no necesita la función de partitura de batería, puede dejar los valores predeterminados como están.</p>
-<div class="image-wrapper">
-<img height="60%" src="image/page-parts_pic_1.png" width="60%"/>
-</div>
-<p class="note">Para configurar la puntuación de Cubase, debe configurar el destino de instalación de Cubase en la pantalla de configuración.</p>
-</div>
-</body>
-</html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Partes y Partitura</title><link rel="stylesheet" href="../../../Resources/Document/Manual/content.css"></head>
+<body><main class="container">
+<h1>Partes y Partitura</h1>
+<h2 id="parts">Editar partes</h2><ol><li>Abra Partes y seleccione una parte, o añada una con + y escriba su nombre.</li><li>En su lista de Articulaciones, añada las articulaciones de esa parte y escriba sus nombres.</li><li>Use las flechas para ordenar las filas. Seleccione una fila y use eliminar para quitarla.</li></ol>
+<figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/parts-articulations.png" alt="Lista de partes con Snare seleccionada y sus articulaciones visibles"><figcaption>Seleccione una parte para editar sus articulaciones.</figcaption></figure>
+<h2 id="articulationlist">Articulaciones y Complemento</h2><p>Para una articulación, use el botón de búsqueda en la columna Complemento para elegir una articulación alternativa. Esto ayuda a cubrir un tono faltante al generar un mapa de articulaciones. El botón limpiar elimina esa elección. Asigne tonos a articulaciones en la página Plugin. La ventana de selección usa las <a href="page-plugin.html#filter">mismas reglas de filtrado que la lista de tonos</a>. Haga clic en × en el campo de filtro para mostrar de nuevo todas las opciones.</p><h2 id="score">Partitura</h2><p>Expanda Partitura para la parte seleccionada. Configure Score Pitch, Color, Note Head y Technique según necesite; los botones limpiar adyacentes restablecen cada elección. La vista previa de partitura refleja los ajustes elegidos. Si no necesita visualización de partitura, puede dejar los valores predeterminados.</p>
+<figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/score-cubase.png" alt="Panel Partitura expandido con ajustes de partitura y Cubase para Snare"><figcaption>El panel Partitura expandido incluye ajustes específicos de Cubase.</figcaption></figure>
+<h2 id="cubase">Ajustes de partitura de Cubase</h2><p>En la sección Cubase elija Instrument Entity ID, Voice, Note Head Set y Technique Entity ID según necesite. Configure la ruta de instalación de Cubase en Configuración para usar los datos de partitura disponibles de Cubase. Los botones limpiar eliminan elecciones individuales.</p><p class="note">Los ajustes de visualización de partitura de Cubase son compatibles con Cubase 14 y versiones posteriores, donde la función de partitura pasó al motor de Dorico. No tienen efecto en Cubase 13 y anteriores. Esta condición solo se aplica a los ajustes de visualización de partitura y no limita las versiones de Cubase que puede usar por lo demás.</p>
+</main></body></html>

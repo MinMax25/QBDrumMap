@@ -1,72 +1,20 @@
 <!DOCTYPE html>
-
-<html lang="pt-BR">
-<head>
-<meta charset="utf-8"/>
-<title>Introdução</title>
-<link href="content.css" rel="stylesheet"/>
-</head>
-<body>
-<div class="container">
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Introdução</title><link rel="stylesheet" href="../../../Resources/Document/Manual/content.css"></head>
+<body><main class="container">
 <h1>Introdução</h1>
-<p class="note" lang="en"><strong>Translation notice:</strong> This language pack uses machine translation. Some wording may be unnatural or inaccurate. If anything is unclear, please refer to the English user guide. Translation corrections and suggestions are welcome.</p>
-<p>Este é um editor de drum map usado em DAW (Studio One, Cubase).</p>
-<div class="image-wrapper">
-<img height="400" src="image/intoro_pic_1.png" width="650"/>
-</div>
+<p class="note">As capturas de tela deste guia mostram a interface em inglês.</p>
+<figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/plugin-kit-pitch.png" alt="Página Plugin com um plugin, um kit e uma lista de tons selecionados"><figcaption>A página Plugin conecta um instrumento e um kit à sua lista de tons.</figcaption></figure>
+<h2 id="overview">Visão geral</h2>
+<p>Os editores integrados de mapa de bateria variam entre DAWs tanto no fluxo de trabalho quanto nos recursos. Usar o mesmo instrumento de bateria em várias DAWs pode exigir manter o mesmo mapa separadamente em cada uma. Além disso, instrumentos de bateria diferem em peças, articulações (técnicas de execução) e atribuições de notas MIDI, dificultando reaproveitar trilhas MIDI gravadas ao trocar de instrumento.</p>
+<p>O QBDrumMap é uma ferramenta de gerenciamento e conversão de mapas de bateria projetada para reduzir esse trabalho. Ele permite manter mapas de bateria de forma independente da DAW e exportar arquivos para diferentes DAWs. Ao associar notas de instrumentos diferentes por meio de partes e articulações compartilhadas, também ajuda a converter dados MIDI existentes entre eles.</p>
+<p>Os instrumentos de bateria nem sempre colocam o mesmo som na mesma nota MIDI. Um toque de caixa, por exemplo, pode estar em outro tom em outro kit. O QBDrumMap permite descrever os tons de cada kit e conectar sons equivalentes por uma articulação compartilhada. Com ambos os kits mapeados, Converter MIDI traduz notas de um kit de origem para os kits de destino marcados usando essas associações.</p>
+<p>Um <strong>Plugin</strong> identifica um instrumento, um <strong>Kit</strong> guarda seu mapa e cada <strong>Tom</strong> descreve uma nota MIDI desse kit. <strong>Partes</strong> representam instrumentos como bumbo ou caixa; suas <strong>Articulações</strong> descrevem como são tocados. Partes também guardam ajustes de partitura. Defina essas relações uma vez em um projeto QBD e use-as em todos os kits.</p>
+<p>Exportar cria arquivos específicos para DAWs, incluindo arquivos pitchlist do Studio One, mapas de bateria do Cubase e scripts do REAPER. O menu de contexto de Tons pode importar mapas <code>.pitchlist</code> do Studio One, <code>.drm</code> do Cubase e texto <code>.tsv</code> do QBDrumMap; a exportação TSV também disponibiliza os dados para editores de texto externos. Veja <a href="page-export.html">Exportar</a> para os formatos e opções disponíveis.</p>
+<p>Durante a edição, use os botões de alto-falante para enviar notas MIDI de teste de som a um dispositivo de saída configurado. Os ajustes de Program Change por kit fornecem valores de MSB, LSB e programa para instrumentos compatíveis, reduzindo trocas manuais. A disponibilidade depende do instrumento conectado e da configuração MIDI.</p>
+<h3>História do desenvolvimento</h3>
+<p>Para conhecer a história do QBDrumMap e os problemas que ele resolve, consulte a série de artigos <a href="https://note.com/quirky_poppy7602/m/m8d4bb805f654" target="_blank" rel="noopener noreferrer">QBDrumMap Development Story</a> (em japonês).</p>
 <h2 id="system-requirements">Requisitos do sistema</h2>
-<p>O ambiente operacional é apenas o sistema operacional Windows. Está em conformidade com os requisitos de sistema do</p>
-<p>Studio One Pro Windows.</p>
-<h2 id="purpose">Visão geral do programa</h2>
-<ol>
-<li>
-                Absorve diferenças entre fontes sonoras
-                <ul>
-<li>
-                        Ao separar o gerenciamento das informações de articulação que podem ser utilizadas comuns a cada fonte sonora, é possível unificar articulações que eram diferentes entre fontes sonoras.
-                    </li>
-<li>
-                        Ao incluir informações de partitura de bateria nas informações de articulação, não há necessidade de definir as informações de partitura do DAW individualmente.
-                    </li>
-</ul>
-</li>
-<li>
-                Utilizando mapas de bateria comuns
-                <ul>
-<li>
-                        Os dados do mapa gerenciados por este software são gerenciados como um arquivo json que pode ser convertido em "Studio Oe" e "Cubase". Os dados do mapa
-                    </li>
-<li>
-                        podem ser importados e exportados no formato TSV. Isto permite a edição com um editor externo (como o Excel).
-                    </li>
-<li>
-                        Anteriormente, os arquivos de mapa eram editados para cada fonte de som ou pacote de expansão, mas com este software, eles são gerenciados centralmente como um dado JSON, facilitando a manutenção dos arquivos de mapa.
-                    </li>
-<li>
-                        Os formatos de arquivo que podem ser importados são o arquivo ".pitchlist" do "Studio One", o arquivo ".drm" do "Cubase" e o arquivo ".tsv" exportado por este software.<br/>
-                        *Apenas a afinação de saída é importada do mapa Cubase.
-                    </li>
-</ul>
-</li>
-<li>
-                Maior conveniência
-                <ul>
-<li>
-                        Equipado com uma função que permite realizar uma verificação de som (ouvir) ao criar um mapa de bateria.
-                    </li>
-<li>
-                        As informações de alteração de programa para fontes de som de vários padrões, como GM, GM2, GS e XG, podem ser registradas. Além disso, como o número do programa cadastrado e os dados exclusivos do sistema são enviados na edição do mapa, é possível trabalhar ao máximo sem operar a fonte sonora.
-                    </li>
-</ul>
-</li>
-</ol>
-<h2 id="disclaimer">Isenção de responsabilidade</h2>
-<p>
-            Este software é "software gratuito" e pode ser usado gratuitamente apenas para uso pessoal.
-            O autor ou fornecedor não assume nenhuma responsabilidade por quaisquer defeitos neste software ou por qualquer dano causado pelo uso deste software.
-            Obtenha e use o software por sua própria conta e risco.
-            O fornecimento deste software pode ser descontinuado sem aviso prévio. O autor ou fornecedor não assume qualquer responsabilidade por quaisquer perdas ou danos incorridos pelos usuários ou terceiros como resultado da rescisão desta disposição.
-        </p>
-</div>
-</body>
-</html>
+<p>Este guia cobre a edição Avalonia, versão 3.0.0. O aplicativo é para Windows e usa as APIs MIDI do Windows para conexões com dispositivos MIDI. Requer Windows (x64) e o .NET 10 Runtime (x64). É distribuído em arquivos ZIP que não incluem o runtime do .NET. As versões do Windows compatíveis seguem os sistemas operacionais compatíveis com o .NET 10. O desenvolvimento e os testes são feitos no Windows 11 (x64); outras versões do Windows não foram testadas.</p>
+<h2 id="disclaimer">Licença e isenção de responsabilidade</h2>
+<ul><li>O QBDrumMap é software livre fornecido sob a licença MIT. Consulte Ajuda &gt; Sobre o QBDrumMap ou <code>Resources/license.txt</code> para o texto da licença.</li><li>Bibliotecas e recursos de terceiros incluídos ou utilizados permanecem sujeitos aos termos de licença de seus respectivos detentores.</li><li>O autor ou fornecedor não assume responsabilidade por defeitos neste software nem por danos causados pelo seu uso.</li><li>Obtenha e utilize o software por sua conta e risco.</li><li>A disponibilização deste software pode ser descontinuada sem aviso prévio. O autor ou fornecedor não assume responsabilidade por perdas ou danos sofridos por usuários ou terceiros em decorrência disso.</li></ul>
+</main></body></html>

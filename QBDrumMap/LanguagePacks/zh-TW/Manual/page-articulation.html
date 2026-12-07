@@ -1,32 +1,37 @@
 <!DOCTYPE html>
-
-<html lang="zh-TW">
-<head>
-<meta charset="utf-8"/>
-<title>演奏法</title>
-<link href="content.css" rel="stylesheet"/>
-</head>
-<body>
-<div class="container">
-<h1>演奏法</h1>
-<p>設定建立鼓映射時的排序順序。</p>
-<div class="image-wrapper">
-<img height="400" src="image/page-articulation_pic_1.png" width="650"/>
-</div>
-<h2 id="order">關於顯示順序</h2>
-<h3>如果在匯出鼓圖譜時選取「使用演奏法」</h3>
-<p>鼓圖譜將依照下列規則分組，且各組將依照演奏法音高的降序排列。</p>
-<ol>
-<li>指定了發音但未指定分隔符號。</li>
-<li>未指定鉸接且指定分離。</li>
-<li>指定鉸接並指定分離。指定了</li>
-<li>鉸接並指定了未加載。指定了</li>
-<li>清晰度並指定了重複。</li>
-<li>未指定鉸接符號且未指定分隔符號。</li>
-</ol>
-<p>如果 2. 和 3. 之間存在未定義的最小間距，則會自動插入分隔符號（「==========」）。</p>
-<h3>若匯出鼓圖時未選取「使用演奏記號」</h3>
-<p>將以原樣應用音高列表順序。</p>
-</div>
-</body>
-</html>
+<html lang="zh-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>奏法</title><link rel="stylesheet" href="../../../Resources/Document/Manual/content.css"></head>
+<body><main class="container">
+<h1>奏法</h1>
+<p>設定建立鼓組對應時使用的順序。開啟奏法頁面，在「奏法（鼓組對應順序）」選取一列，使用箭頭按鈕移至頂部、上移、下移或移至底部。此清單彙整部件頁面定義的奏法；請在部件頁面編輯名稱與補間。</p>
+<figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/articulation-order.png" alt="奏法清單與順序按鈕"><figcaption>使用箭頭按鈕排列奏法順序。</figcaption></figure>
+<h2 id="order">顯示順序</h2>
+<h3>啟用「匯出時使用奏法」時</h3>
+<p>如果套件中至少有一項有效的奏法指派，則將有名稱的音高分成四組。</p>
+<table>
+<thead><tr><th scope="col">群組</th><th scope="col">有效奏法</th><th scope="col">分隔符號</th></tr></thead>
+<tbody>
+<tr><th scope="row">A</th><td>有</td><td>未指定</td></tr>
+<tr><th scope="row">B</th><td>無</td><td>未指定</td></tr>
+<tr><th scope="row">C</th><td>有</td><td>已指定</td></tr>
+<tr><th scope="row">D</th><td>無</td><td>已指定</td></tr>
+</tbody>
+</table>
+<table>
+<thead><tr><th scope="col">群組 D</th><th scope="col">群組順序</th></tr></thead>
+<tbody>
+<tr><th scope="row">D 組有列時</th><td>A → B → 分隔列（符合條件時） → C → D</td></tr>
+<tr><th scope="row">D 組沒有列時</th><td>A → 分隔列（符合條件時） → B → C</td></tr>
+</tbody>
+</table>
+<p>A 與 C 依奏法頁面設定的鼓組對應順序排列。B 與 D 依音高清單的儲存順序排列，順序值相同時依 MIDI 編號遞增排列。C 與 D 各自先依分隔符號類型排列，順序為 Separate、Not Loaded、Duplicate，同一類型內再依上述規則排列。鼓組對應順序值相同的列保留套件內的原有順序。</p>
+<p>如果 A 或 D 有列，而且 B 或 C 也有列，則插入一列名為 <code>==========</code> 的分隔列。它使用 0 至 127 當中未被任何有名稱的匯出候選音高使用的最小 MIDI 編號。若沒有可用的編號，就不插入分隔列。</p>
+<h3>停用此選項或沒有有效的奏法指派時</h3>
+<p>停用此選項，或套件中沒有有效的奏法指派時，有名稱的音高會依音高清單的儲存順序匯出，且不插入自動分隔列。點選欄標題進行暫時排序不會變更儲存順序。</p>
+<h3>各匯出格式的處理方式</h3>
+<ul>
+<li><strong>Studio One</strong> — 依上述順序寫出各列。</li>
+<li><strong>Cubase</strong> — 基本對應依上述順序排列，其餘 MIDI 編號依編號順序附加。依基準套件匯出的對應採用基準套件的順序，略過在目標套件中沒有對應音符的列，輸入 MIDI 編號為 0 的列除外。自動分隔列也依此規則處理。</li>
+<li><strong>REAPER</strong> — 為配合 REAPER 的順序規則，指令碼會移除重複的 MIDI 編號並反向寫入。</li>
+<li><strong>TSV、NoteMapper、QB Drummer CSV</strong> — 這些格式各有自己的排序規則，不會插入自動分隔列。TSV 依儲存順序寫出所有音高，NoteMapper 使用奏法對應，QB Drummer CSV 依奏法編號排序。</li>
+</ul>
+</main></body></html>

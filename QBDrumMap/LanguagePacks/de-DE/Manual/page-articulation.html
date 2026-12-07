@@ -1,32 +1,37 @@
 <!DOCTYPE html>
-
-<html lang="de">
-<head>
-<meta charset="utf-8"/>
-<title>Artikulation</title>
-<link href="content.css" rel="stylesheet"/>
-</head>
-<body>
-<div class="container">
-<h1>Artikulation</h1>
-<p>Legen Sie die Sortierreihenfolge beim Erstellen einer Drum-Map fest.</p>
-<div class="image-wrapper">
-<img height="400" src="image/page-articulation_pic_1.png" width="650"/>
-</div>
-<h2 id="order">Über die Anzeigereihenfolge</h2>
-<h3>Wenn „Artikulationen verwenden“ beim Exportieren der Drum-Map aktiviert ist</h3>
-<p>Die Drum-Maps werden nach den folgenden Regeln gruppiert und innerhalb der Gruppen in absteigender Reihenfolge der Artikulationshöhe sortiert.</p>
-<ol>
-<li>Artikulation ist angegeben, aber kein Trennzeichen.</li>
-<li>Artikulation ist nicht angegeben und Separat ist angegeben.</li>
-<li>Artikulation ist angegeben und Separat ist angegeben. Die Artikulation</li>
-<li>ist angegeben und „Nicht geladen“ ist angegeben.</li>
-<li>Artikulation ist angegeben und Duplikat ist angegeben.</li>
-<li>Artikulation ist nicht angegeben und Trennzeichen ist nicht angegeben.</li>
-</ol>
-<p>Liegt zwischen 2. und 3. ein undefinierter Mindestabstand, wird automatisch ein Trennzeichen („==========") interpoliert.</p>
-<h3>Wenn „Artikulationen verwenden“ beim Exportieren der Drum-Map nicht aktiviert ist</h3>
-<p>Die Reihenfolge der Tonhöhenliste wird unverändert angewendet.</p>
-</div>
-</body>
-</html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Artikulationen</title><link rel="stylesheet" href="../../../Resources/Document/Manual/content.css"></head>
+<body><main class="container">
+<h1>Artikulationen</h1>
+<p>Legen Sie die Reihenfolge fest, die beim Erstellen von Drum-Maps verwendet wird. Öffnen Sie die Seite Artikulationen, wählen Sie eine Zeile unter „Artikulationen (DrumMap-Reihenfolge)“ und verschieben Sie sie mit den Pfeilschaltflächen ganz nach oben, nach oben, nach unten oder ganz nach unten. Die Liste sammelt die auf der Seite Teile definierten Artikulationen; bearbeiten Sie deren Namen und Ergänzung dort.</p>
+<figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/articulation-order.png" alt="Artikulationsliste und Schaltflächen für die Reihenfolge"><figcaption>Ordnen Sie die Artikulationsreihenfolge mit den Pfeilschaltflächen.</figcaption></figure>
+<h2 id="order">Anzeigereihenfolge</h2>
+<h3>Wenn „Artikulationen beim Exportieren verwenden“ aktiviert ist</h3>
+<p>Hat das Kit mindestens eine gültige Artikulationszuweisung, werden die benannten Tonhöhen in vier Gruppen eingeteilt.</p>
+<table>
+<thead><tr><th scope="col">Gruppe</th><th scope="col">Gültige Artikulation</th><th scope="col">Trennzeichen</th></tr></thead>
+<tbody>
+<tr><th scope="row">A</th><td>Vorhanden</td><td>Nicht gesetzt</td></tr>
+<tr><th scope="row">B</th><td>Nicht vorhanden</td><td>Nicht gesetzt</td></tr>
+<tr><th scope="row">C</th><td>Vorhanden</td><td>Gesetzt</td></tr>
+<tr><th scope="row">D</th><td>Nicht vorhanden</td><td>Gesetzt</td></tr>
+</tbody>
+</table>
+<table>
+<thead><tr><th scope="col">Gruppe D</th><th scope="col">Gruppenreihenfolge</th></tr></thead>
+<tbody>
+<tr><th scope="row">Wenn Gruppe D Zeilen enthält</th><td>A → B → Trennzeile (falls zutreffend) → C → D</td></tr>
+<tr><th scope="row">Wenn Gruppe D keine Zeilen enthält</th><td>A → Trennzeile (falls zutreffend) → B → C</td></tr>
+</tbody>
+</table>
+<p>A und C richten sich nach der auf der Seite „Artikulationen“ festgelegten DrumMap-Reihenfolge. B und D folgen der gespeicherten Reihenfolge der Tonhöhenliste. Bei gleicher Position wird nach aufsteigender MIDI-Nummer sortiert. In C und D werden die Zeilen zuerst nach Trennzeichentyp in der Reihenfolge Separate, Not Loaded, Duplicate gruppiert. Innerhalb jedes Typs gelten dieselben Sortierregeln. Zeilen mit gleicher DrumMap-Reihenfolge behalten ihre Reihenfolge im Kit.</p>
+<p>Enthält A oder D Zeilen und enthält auch B oder C Zeilen, wird eine Trennzeile mit dem Namen <code>==========</code> eingefügt. Sie erhält die kleinste MIDI-Nummer von 0 bis 127, die keine der benannten Tonhöhen im Export belegt. Ist keine Nummer frei, entfällt die Trennzeile.</p>
+<h3>Wenn die Option deaktiviert ist oder keine gültige Zuweisung vorliegt</h3>
+<p>Ist die Option deaktiviert oder enthält das Kit keine gültige Artikulationszuweisung, werden die benannten Tonhöhen in der gespeicherten Reihenfolge der Tonhöhenliste ausgegeben. Es wird keine automatische Trennzeile eingefügt. Eine vorübergehende Sortierung über eine Spaltenüberschrift ändert diese gespeicherte Reihenfolge nicht.</p>
+<h3>Exportformate</h3>
+<ul>
+<li><strong>Studio One</strong> — Schreibt die Zeilen in der oben beschriebenen Reihenfolge.</li>
+<li><strong>Cubase</strong> — Eine einfache Drum-Map verwendet die obige Reihenfolge und hängt die übrigen MIDI-Nummern in numerischer Reihenfolge an. Eine auf einem anderen Kit basierende Drum-Map verwendet dessen Reihenfolge und lässt Zeilen ohne passende Note im Ziel aus. Die Eingangs-MIDI-Nummer 0 ist davon ausgenommen. Das gilt auch für automatische Trennzeilen.</li>
+<li><strong>REAPER</strong> — Das Skript schreibt die MIDI-Nummern ohne Duplikate in umgekehrter Reihenfolge, entsprechend der Sortierkonvention von REAPER.</li>
+<li><strong>TSV, NoteMapper, QB Drummer CSV</strong> — Diese Formate verwenden eigene Sortierregeln und fügen keine automatische Trennzeile ein. TSV schreibt alle Tonhöhen in der gespeicherten Reihenfolge. NoteMapper verwendet Artikulationszuordnungen, und QB Drummer CSV sortiert nach Artikulationsnummer.</li>
+</ul>
+</main></body></html>

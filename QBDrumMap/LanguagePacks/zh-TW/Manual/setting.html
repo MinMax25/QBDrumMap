@@ -1,61 +1,10 @@
 <!DOCTYPE html>
-<!-- setting.html -->
-
-<html lang="zh-TW">
-<head>
-<meta charset="utf-8"/>
-<title>設定</title>
-<link href="content.css" rel="stylesheet"/>
-</head>
-<body>
-<div class="container">
+<html lang="zh-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>設定</title><link rel="stylesheet" href="../../../Resources/Document/Manual/content.css"></head>
+<body><main class="container">
 <h1>設定</h1>
-<p>點擊漢堡選單底部的齒輪圖示即可顯示設定頁面。</p>
-<p class="note"><strong>升級注意：</strong>此版本將設定檔格式從 JSON 改為 TOML（<code>Setting.toml</code>）。舊版本的設定不會自動移轉，請在升級後重新設定。</p>
-<div class="image-wrapper">
-<img alt="QB DrumMap 螢幕影像" height="400" src="image/setting_pic_1.png" width="650"/>
-</div>
-<h2 id="theme">設定主題</h2>
-<p>您可以從以下主題中進行選擇：</p>
-<ul>
-<li>淺色</li>
-<li>深色</li>
-</ul>
-<p>您也可以指定強調色。</p>
-<h2 id="language">設定語言</h2>
-<p>您可以從語言組合方塊中指定以下內容：</p>
-<ul>
-<li>內建英文和日文。</li>
-<li>原始碼專案中的語言套件位於 <code>LanguagePacks/&lt;locale&gt;/</code>。如要使用，請將語言套件複製到應用程式資料夾中的 <code>Languages/&lt;locale&gt;/</code>。</li>
-</ul>
-<p>所選語言會立即設為目前語言。使用在地化繫結的文字會更新；部分介面元素可能在重新顯示時更新。</p>
-<h2 id="startup-page">設定啟動頁面</h2>
-<p>啟動頁面組合方塊可讓您指定啟動時最初顯示的頁面。</p>
-<p>變更將在下次程式啟動時反映出來。</p>
-<h2 id="load-on-startup">設定啟動時載入</h2>
-<ul>
-<li>勾選：下次啟動程式時將自動開啟上次開啟的檔案。</li>
-<li>未選取：將顯示新畫面。</li>
-</ul>
-<h2 id="cubase-path">設定Cubase 的安裝目的地</h2>
-<p>當使用Cubase 的樂譜功能時，指定安裝目的地。</p>
-<p class="note">*如果您沒有Cubase（版本14或更高版本）或不需要鼓樂譜顯示，則可以不設定。</p>
-<h2 id="part-name-dictionary">設定聲部名稱字典</h2>
-<p>
-            編輯外掛程式頁面上「自動發音分配」中使用的鼓聲部名稱的樂譜變化字典。
-        </p>
-<div class="image-wrapper">
-<img alt="部件名稱詞典螢幕圖像" height="200" src="image/setting_pic_2.png" width="650"/>
-</div>
-<ul>
-<li class="sub-text">規格名稱：輸入在零件頁面上設定的零件名稱（正式名稱）。</li>
-<li class="sub-text">別名（逗號分隔）：輸入用逗號分隔的規範名稱的拼字變體（例如「Bass Drum,BD」）。使用</li>
-<li class="sub-text">+ 按鈕新增一行，並透過按下所選行上的刪除鍵將其刪除。</li>
-</ul>
-<p class="note">
-            此字典用於透過音高名稱推斷聲部來自動設定發音。
-            如果根據插件鼓聲部的調用方式不同（大鼓/低音鼓/BD等），請註冊。
-        </p>
-</div>
-</body>
-</html>
+<p>從導覽窗格底部的齒輪項目開啟設定。</p><h2 id="theme">佈景主題與語言</h2><p>在佈景主題中選擇淺色或深色，並選擇強調色（23 色）。內建英文與日文。在應用程式資料夾下的 <code>Languages/&lt;culture-code&gt;/</code> 安裝有效語言套件後即會顯示額外語言。可用性取決於已安裝套件；缺少的翻譯會回退至內建資源。</p>
+<figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/settings.png" alt="顯示佈景主題、啟動、Cubase 路徑與部件名稱詞典的設定頁面"><figcaption>佈景主題、一般與部件名稱詞典設定。</figcaption></figure>
+<h2 id="startup">啟動</h2><p>選擇下次啟動的啟動頁（PluginPage、PartsPage、ArticulationsPage、ExportPage 或 ConvertMidiPage）。勾選「啟動時開啟上次開啟的檔案」可在啟動時自動重新開啟上次檔案（若可用）；取消勾選則不自動載入。</p><h2 id="cubase">Cubase 安裝路徑</h2><p>使用 Cubase 樂譜設定時，請輸入 Cubase 安裝路徑或使用資料夾按鈕選取。應用程式會使用此位置讀取可用的 Cubase 樂譜資料。若不需要請留空。</p><p class="note">Cubase 樂譜顯示設定支援樂譜功能已切換至 Dorico 引擎的 Cubase 14 及更新版本，在 Cubase 13 及更早版本中無效。此條件僅適用於樂譜顯示設定，不限制其他功能可使用的 Cubase 版本。</p><h2 id="dictionary">部件名稱詞典</h2><p>詞典藉由將標準部件名稱關聯至別名來協助自動指派奏法。按 + 新增列，輸入標準名稱與以逗號分隔的別名（例如 Bass Drum, BD），按刪除按鈕移除選取項目。重設按鈕會還原預設項目並清除您的新增項目，繼續前請先閱讀確認訊息。</p>
+<figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/part-name-dictionary.png" alt="包含標準名稱與別名的部件名稱詞典"><figcaption>使用詞典將部件名稱與其別名關聯。</figcaption></figure>
+<h2 id="storage">設定儲存位置</h2><p>關閉應用程式時，設定會儲存至 <code>%APPDATA%\QBDrumMap\Setting.toml</code>。從舊版移轉設定請參閱<a href="migration.html#settings">移轉設定</a>。</p>
+</main></body></html>

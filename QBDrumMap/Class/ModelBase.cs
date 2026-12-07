@@ -1,12 +1,15 @@
 using System.Text.Json.Serialization;
 using CommunityToolkit.Mvvm.ComponentModel;
-using libQB.UndoRedo;
+using libQBAvalonia.UndoRedo;
 using QBDrumMap.Class.MapModels;
 
 namespace QBDrumMap.Class;
 
 public abstract partial class ModelBase : ObservableValidator, IHasDisplayOrder, ICloneable
 {
+    [JsonIgnore]
+    internal MapData Owner { get; set; }
+
     private int _displayOrder;
 
     protected IUndoManager UndoManager;

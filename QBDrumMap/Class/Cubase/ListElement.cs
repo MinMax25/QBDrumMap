@@ -6,14 +6,14 @@ public abstract class ListElement<T> where T : ListElementItem
 {
     public List<T> Items { get; set; } = new();
 
-    public ListElement(IEnumerable<T> items)
+    protected ListElement(IEnumerable<T> items)
     {
         Items = items.ToList();
     }
 
     internal void GetElement(IEnumerable<XElement> elements)
     {
-        elements.ToList().ForEach(element =>
+        foreach (var element in elements)
         {
             if (Activator.CreateInstance(typeof(T)) is not T instance)
             {
@@ -22,7 +22,7 @@ public abstract class ListElement<T> where T : ListElementItem
 
             instance.GetElement(element);
             Items.Add(instance);
-        });
+        }
     }
 
     internal XElement ToElement()
@@ -33,10 +33,10 @@ public abstract class ListElement<T> where T : ListElementItem
             new XAttribute(CubaseAttr.type, "list")
         );
 
-        Items.ForEach(item =>
+        foreach (var item in Items)
         {
             element.Add(item.ToElement());
-        });
+        }
 
         return element;
     }

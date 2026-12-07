@@ -1,3 +1,5 @@
+using libQBAvalonia.Localization;
+
 namespace QBDrumMap.Class.MapModels;
 
 public record ArticulationMap
@@ -19,9 +21,9 @@ public record ArticulationMap
         {
             if (no > QBDrummerMaxArticulationNumber)
             {
-                throw new InvalidOperationException(string.Format(
-                    App.Text("Error_QBDrummerTooManyArticulations", "QB Drummer CSV supports up to {0} articulations."),
-                    QBDrummerMaxArticulationNumber));
+                string format = LocalizationManager.Instance["QBDrumMap.Resources.Error_QBDrummerTooManyArticulations"]
+                    ?? "QB Drummer CSV supports up to {0} articulations.";
+                throw new InvalidOperationException(string.Format(format, QBDrummerMaxArticulationNumber));
             }
 
             if (numbers.TryAdd(articulation.ID, no))
@@ -69,8 +71,9 @@ public record ArticulationMap
         {
             foreach (var articulation in part.Articulations)
             {
-                articMap.Items.Add(new ArticulationMapItem()
+                articMap.Items.Add(new ArticulationMapItem
                 {
+                    Owner = data,
                     ID = articulation.ID,
                     Name = articulation.Name,
                     Order = articulation.DisplayOrder,

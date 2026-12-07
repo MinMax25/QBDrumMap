@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>旧版からの移行</title><link rel="stylesheet" href="../content.css"></head>
+<body><main class="container">
+<h1>旧版からの移行</h1>
+<p>WPF版（旧版）からAvalonia版3.0.0へ移るときの案内です。移行の確認は<strong>WPF版2.1.0</strong>のデータを対象に行いました。それ以外の版との互換性は確認していません。</p>
+<h2 id="qbd">QBDファイル</h2>
+<p>WPF版2.1.0で保存したQBDファイルは、3.0.0で読み込み・保存できます。3.0.0で保存したファイルを、WPF版2.1.0で読み込んで保存し直せることも確認しています。改行コードがLFのファイルは、保存するとCRLFに変わります。</p>
+<p><strong>バックアップ</strong>：3.0.0で開く前に、使っているQBDファイルを別のフォルダーへコピーしておいてください。問題があった場合は、このコピーを使います。</p>
+<h2 id="settings">設定の移行</h2>
+<p>設定ファイル<code>Setting.toml</code>の保存先が変わりました。自動では移行されません。</p>
+<table><tr><th>版</th><th>保存先</th></tr><tr><td>WPF版2.1.0</td><td>WPF版の実行ファイルと同じフォルダー</td></tr><tr><td>3.0.0</td><td><code>%APPDATA%\QBDrumMap\Setting.toml</code></td></tr></table>
+<p><code>%APPDATA%\QBDrumMap</code>は、エクスプローラーのアドレス欄に入力すると開けます。</p>
+<ol>
+<li><strong>旧版と新版の両方を終了します。</strong>起動中にコピーしても、新版の終了時に上書きされます。</li>
+<li>旧版の<code>Setting.toml</code>を、別のフォルダーへコピーして退避します。</li>
+<li><code>%APPDATA%\QBDrumMap</code>に<code>Setting.toml</code>がすでにある場合は、それも別の名前でコピーして退避します。フォルダーがない場合は作成します。</li>
+<li>追加言語を使っていた場合は、3.0.0に対応する言語パックを、新版のアプリフォルダー内の<code>Languages/&lt;カルチャーコード&gt;/</code>へ<strong>起動の前に</strong>配置します。言語パックがない状態で起動すると、言語は英語（en-US）に置き換わり、その状態で保存されます。WPF版の言語パックがそのまま使えるかは確認していません。</li>
+<li>旧版の<code>Setting.toml</code>を<code>%APPDATA%\QBDrumMap</code>へコピーします。</li>
+<li>新版を起動し、下の項目を確認します。</li>
+</ol>
+<p>パーツ名辞書は<code>Setting.toml</code>に保存されているため、この手順で引き継がれます。辞書が空の場合は、初期状態の辞書が登録されます。</p>
+<h2 id="recovery">確認と復旧</h2>
+<p>起動後は設定ページで、テーマ、アクセント色、言語、起動時のページ、Cubaseインストール先、パーツ名辞書を確認します。前回のファイルが開くこと、エクスポート先の初期フォルダーも必要に応じて確認してください。</p>
+<p><strong>アクセント色</strong>：WPF版と同じ23色の名前に対応しています。一覧にない値、空の値、値がない場合はSteelになります。画面上の見え方がWPF版と同じかは確認していません。</p>
+<p><strong>復旧</strong>：両方のアプリを終了し、退避した<code>Setting.toml</code>を元の場所へ戻します。新版に退避した設定がない場合は、<code>%APPDATA%\QBDrumMap\Setting.toml</code>を別の名前に変えると、次の起動は初期設定になります。</p>
+<p>設定ファイルの内容が不正な場合は、すべて初期設定で起動し、元のファイルは同じフォルダーに<code>.bak</code>ファイルとして退避され、通知が表示されます。</p>
+<p><strong>MIDI機器の設定</strong>：プラグインページの「プラグインオプション」を開き、使用する機器が選ばれ、接続状態が「接続済み」になることを確認してください。MIDI入力デバイスとMIDI入力固定ピッチは<code>Setting.toml</code>に、MIDI出力デバイスと出力チャンネルはプラグインごとにQBDファイルに保存されます。未選択や「未接続」の場合は選び直し、出力の変更はQBDファイルを保存してください。付属のサンプル<code>DrumMap.qbd</code>のMIDI出力デバイスは未設定です。</p>
+<h2 id="limits">引き継げないもの</h2>
+<ul><li>v1.x系の<code>Setting.json</code>は、3.0.0では読み込めません。設定ページで改めて設定してください。パーツ名辞書も入力し直してください。</li><li>実際のMIDI機器やDAWと組み合わせた移行後の動作は、確認していません。使用する環境で確認してから本番の作業に使ってください。</li></ul>
+</main></body></html>

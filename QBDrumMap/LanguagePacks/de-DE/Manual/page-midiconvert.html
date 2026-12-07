@@ -1,36 +1,16 @@
 <!DOCTYPE html>
-
-<html lang="de">
-<head>
-<meta charset="utf-8"/>
-<title>MIDI Convert</title>
-<link href="content.css" rel="stylesheet"/>
-</head>
-<body>
-<div class="container">
-<h1>MIDI Convert</h1>
-<p>Konvertiert MIDI-Daten (SMF).</p>
-<div class="image-wrapper">
-<img height="400" src="image/page-convert_pic_1.png" width="650"/>
-</div>
-<h2 id="howtouse">So verwenden Sie</h2>
-<p>
-            Wählen Sie das Basiskit aus, von dem Sie umrüsten möchten. Importieren Sie die zu konvertierende Datei über die Schaltfläche auf der rechten Seite von<br/>
-            Target Midi File.<br/>
-            Alternativ können Sie eine MIDI-Datei importieren, indem Sie sie per Drag &amp; Drop auf die Seite ziehen. (Version 1.0.1 oder höher)<br/>
-            Wählen Sie das Konvertierungsziel aus der Kit-Liste auf der rechten Seite des Bildschirms aus (Mehrfachauswahl ist möglich) und klicken Sie auf die Schaltfläche „Konvertieren“.
-        </p>
-<h2 id="specifications">Konvertierungsspezifikationen</h2>
-<p>Die Konvertierung erfolgt basierend auf den Drum-Map-Artikulationseinstellungen.</p>
-<p>
-            Tonhöhen, für die keine Artikulation angegeben ist, werden als separate Daten ausgegeben, wobei am Anfang des ursprünglichen Dateinamens ein „#“ hinzugefügt wird.
-        </p>
-<p class="note">Wenn es sich bei der Konvertierungsquelle beispielsweise um Daten handelt, die auch GM-Map-Percussion enthalten, werden der Drum-Part und der Percussion-Part getrennt.</p>
-<p>Die konvertierte Ausgabedatei wird im selben Ordner wie die Originaldatei erstellt.</p>
-<p class="note">Wenn das Ausgabeformat Format0 ist, wird ein Ordner mit dem ursprünglichen Dateinamen + _converted erstellt und darin eine Datei mit dem konvertierten Drum-Map-Namen.</p>
-<p class="note">Wenn das Ausgabeformat Format1 ist, wird eine Datei mit dem ursprünglichen Dateinamen + _converted erstellt und darin wird eine Spur mit dem konvertierten Drum-Map-Namen erstellt.</p>
-<h3>Über das Ausgabeformat</h3>
-<p>Wenn Sie Cubase verwenden, ist es am besten, Format 0 zu verwenden, da Sie einzelne Spuren in einer MIDI-Datei nicht verarbeiten können.</p>
-</div>
-</body>
-</html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MIDI konvertieren</title><link rel="stylesheet" href="../../../Resources/Document/Manual/content.css"></head>
+<body><main class="container">
+<h1>MIDI konvertieren</h1>
+<h2 id="howtouse">Verwendung</h2><ol><li>Wählen Sie das Quell-Kit unter „Basis-Kit“.</li><li>Wählen Sie über die Dateischaltfläche neben „MIDI-Datei auswählen“ eine <code>.mid</code>-Datei aus oder ziehen Sie eine Datei auf die Seite.</li><li>Wählen Sie unter „Ausgabeformat“ Format0 oder Format1, markieren Sie ein oder mehrere Ziel-Kits und klicken Sie auf „Konvertieren“.</li></ol>
+<h3>Ziel-Kits</h3>
+<p>Verwenden Sie das Kontrollkästchen neben jedem Kit, um es einzuschließen. Markierte Zeilen werden hervorgehoben. Die normale Zeilenauswahl ist unabhängig von den Kontrollkästchen. Die Seiten Export und MIDI konvertieren speichern getrennte Markierungszustände.</p>
+<ul><li><strong>Alle auswählen</strong>: Markiert jedes Kit.</li><li><strong>Alle aufheben</strong>: Hebt alle Markierungen auf.</li><li><strong>Bereich auswählen</strong>: Markieren Sie mindestens zwei Kits und führen Sie diesen Befehl aus, um alle Kits zwischen der ersten und letzten markierten Zeile in Listenreihenfolge zu markieren. Der Bereich kann Gruppen überspannen und schließt Kits in eingeklappten Gruppen ein.</li><li><strong>Alle erweitern</strong> und <strong>Alle einklappen</strong>: Erweitert oder klappt alle Gruppen ein.</li></ul>
+<p>Fahren Sie mit der Maus über die Symbole der Werkzeugleiste, um diese Namen zu sehen, oder klicken Sie mit der rechten Maustaste auf die Kit-Liste für dieselben Befehle. Unter der Liste zeigt <strong>Zeilen</strong> die Gesamtzahl der Kits und <strong>Markiert</strong> die einbezogene Anzahl. Beim Einklappen einer Gruppe bleiben ihre Häkchen erhalten. Markierte Kits in eingeklappten Gruppen werden weiterhin verarbeitet.</p>
+<figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/midi-convert.png" alt="Seite MIDI konvertieren mit Basis-Kit, Formatauswahl und markierten Ziel-Kits"><figcaption>Wählen Sie Quell-Kit, MIDI-Datei und Ausgabeformat und markieren Sie die Ziel-Kits.</figcaption></figure>
+<h2 id="specifications">Konvertierungsspezifikationen</h2><p>Die Konvertierung nutzt die Artikulations-Maps von Quell- und Ziel-Kit. Quellnoten ohne zugeordnete Artikulation werden getrennt auf ihren ursprünglichen Tonhöhen erhalten; so lässt sich etwa nicht zugewiesene Percussion von zugeordneten Drum-Noten trennen. Die separate Ausgabe trägt ein <code>#</code> gefolgt vom Namen des Quell-Kits und wird erzeugt, wenn sie Note-On-Ereignisse enthält.</p>
+<p>Format 0 erstellt für jedes markierte Ziel-Kit eine eigene <code>.mid</code>-Datei in einem Ordner neben der Quelldatei, benannt nach der Quelle mit angehängtem <code> Converted</code>. Nicht zugeordnete Noten landen bei Bedarf in einer eigenen Datei <code>#&lt;Quell-Kit&gt;.mid</code> in diesem Ordner. Zudem wird eine versteckte Manifestdatei namens <code>.qbdrummap-manifest</code> direkt in diesem Ordner abgelegt, um die erzeugten <code>.mid</code>-Dateinamen zu verwalten.</p>
+<ul><li><strong>Sichere Bereinigung und Ablehnung bei erneuter Konvertierung</strong>: Existiert der Zielordner bereits und ist nicht leer, werden vor dem Neuerzeugen nur die in <code>.qbdrummap-manifest</code> gelisteten verwalteten <code>.mid</code>-Dateien gelöscht. Enthält der Ordner Nicht-MIDI-Dateien, Unterordner, Reparse-Points (symbolische Links/Junctions) oder nicht gelistete <code>.mid</code>-Dateien, wird die erneute Konvertierung zum Schutz von Nutzerdaten mit einem Fehler abgelehnt, ohne etwas zu löschen.</li><li><strong>Von älteren Versionen ohne Manifest erstellte Ordner</strong>: Ein nicht leerer Ordner ohne <code>.qbdrummap-manifest</code> (z. B. aus einer älteren Version) gilt als nicht verwaltet und wird bei erneuter Konvertierung abgelehnt. Verschieben Sie benötigte Dateien an einen anderen Ort und leeren oder entfernen Sie den Ordner vor der nächsten Konvertierung.</li><li><strong>Einschränkung beim manuellen Ersetzen gleichnamiger Dateien</strong>: Da das Manifest Dateien nur anhand des Dateinamens verfolgt, wird eine manuell durch eine andere Datei gleichen Namens ersetzte <code>.mid</code>-Datei weiterhin als verwaltet behandelt und bei der nächsten Konvertierung überschrieben oder gelöscht. Sichern oder verschieben Sie Dateien, die Sie behalten möchten, in einen anderen Ordner.</li><li><strong>Hinweis zur gemeinsamen Nutzung desselben Ausgabeordners über verschiedene QBD-Dateien</strong>: Wenn Sie Format 0 aus verschiedenen <code>.qbd</code>-Projekten auf dieselbe Quell-MIDI-Datei (denselben Ordner <code> Converted</code>) anwenden, werden die vom vorherigen Projekt erzeugten verwalteten <code>.mid</code>-Dateien gelöscht. Verwenden Sie je Projekt eigene MIDI-Dateien oder Ordner.</li></ul>
+<p>Format 1 schreibt eine einzelne Datei neben der Quelle, benannt nach der Quelle mit angehängtem <code> Converted.mid</code>. Sie enthält eine Systemereignisspur und je eine Spur pro Ziel-Kit sowie eine separate Spur <code>#&lt;Quell-Kit&gt;</code>, sofern nicht zugeordnete Noten vorliegen. Prüfen Sie das Ziel vor dem Konvertieren, da eine vorhandene Ausgabedatei überschrieben werden kann.</p>
+<p>Wenn Ihr Cubase-Workflow einzelne MIDI-Dateien pro Kit erfordert, wählen Sie Format 0 und importieren Sie die gewünschten Dateien einzeln.</p>
+</main></body></html>

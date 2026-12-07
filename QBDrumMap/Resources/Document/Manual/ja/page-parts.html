@@ -1,52 +1,6 @@
 <!DOCTYPE html>
-<html lang="ja">
-
-<head>
-    <meta charset="UTF-8">
-    <title>パーツ</title>
-    <link rel="stylesheet" href="content.css">
-</head>
-
-<body>
-    <div class="container">
-        <h1>パーツ</h1>
-        <p>ドラムパーツおよびアーティキュレーションの編集を行います。</p>
-
-        <h2 id="parts">ドラムパーツの編集</h2>
-        <div class="image-wrapper">
-            <img src="image/page-parts_pic_2.png" width="40%" height="40%" />
-        </div>
-        <ul>
-            <li class="sub-text">パーツリストよりパートを選択します。パートが無い場合、パートを追加します。</li>
-            <li class="sub-text">アーティキュレーションリストで設定を行います。</li>
-        </ul>
-
-        <h2 id="articulationlist">アーティキュレーションリスト</h2>
-        <div class="image-wrapper">
-            <img src="image/page-parts_pic_3.png" width="40%" height="40%" />
-        </div>
-        <p>パートで使用するアーティキュレーションを登録します。</p>
-
-        <ul>
-            <li class="sub-text">名称
-                <ul>
-                    <li class="sub-text">アーティキュレーション名を入力します。</li>
-                </ul>
-            </li>
-            <li class="sub-text">代替アーティキュレーション
-                <ul>
-                    <li class="sub-text">ドラムマップでアーティキュレーションが使用されていない場合、この指定アーティキュレーションを使用します。</li>
-                </ul>
-            </li>
-        </ul>
-
-        <h2 id="score">スコア</h2>
-        <p class="sub-text">パートのスコア表示設定を行います。スコアのヘッダ部をクリックすることにより開閉します。ドラムスコア機能が不要の場合は初期値のままで問題ありません。</p>
-        <div class="image-wrapper">
-            <img src="image/page-parts_pic_1.png" width="60%" height="60%" />
-        </div>
-        <p class="note">Cubaseのスコア設定には設定画面でCubaseのインストール先を設定する必要があります。</p>
-    </div>
-</body>
-
-</html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>パーツとスコア</title><link rel="stylesheet" href="../content.css"></head>
+<body><main class="container">
+<h1>パーツとスコア</h1>
+<h2 id="parts">パーツの編集</h2><ol><li>パーツページを開き、パーツを選びます。なければ＋で追加して名前を入力します。</li><li>アーティキュレーションのリストにそのパーツで使用する奏法を追加し、名前を入力します。</li><li>矢印で行を並べ替えます。削除する場合は行を選び、削除ボタンを押します。</li></ol><figure class="image-wrapper"><img src="image/parts-articulations.png" alt="Snareを選択したパーツとアーティキュレーションの一覧"><figcaption>パーツを選択してそのアーティキュレーションを編集します。</figcaption></figure><h2 id="articulationlist">アーティキュレーションと補間</h2><p>「補間」列の検索ボタンから代替アーティキュレーションを選択できます。アーティキュレーションマップ作成時、ピッチがない場合の補完に役立ちます。クリアボタンで選択を解除します。ピッチの割り当てはプラグインページで行います。選択ウィンドウの検索は<a href="page-plugin.html#filter">ピッチリストと同じ規則</a>に従います。フィルター入力欄の×で全件表示に戻せます。</p><h2 id="score">スコア</h2><p>選択したパーツのスコアを展開し、必要に応じてScore Pitch、色、Note Head、Techniqueを設定します。各項目のクリアボタンで個別に設定を解除できます。プレビューには選択したスコア設定が反映されます。スコア表示が不要なら初期値のままで構いません。</p><figure class="image-wrapper"><img src="image/score-cubase.png" alt="SnareのスコアとCubase設定を展開した画面"><figcaption>スコアパネルにはCubase固有の設定も含まれます。</figcaption></figure><h2 id="cubase">Cubaseスコア設定</h2><p>Cubase欄でInstrument Entity ID、Voice、Note Head Set、Technique Entity IDを必要に応じて選択します。利用可能なCubaseスコアデータを使うには、設定画面でCubaseのインストール先を指定してください。クリアボタンで各選択を解除できます。</p><p class="note">Cubaseのスコア表示指定は、スコア機能がDoricoエンジンに切り替わったCubase 14以降に対応します。Cubase 13以前では無効です。これはスコア表示指定だけの条件で、Cubase全体の対応バージョンを制限するものではありません。</p>
+</main></body></html>

@@ -1,9 +1,11 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
 using Microsoft.Extensions.Hosting;
-using QBDrumMap.Class.Enums;
-using QBDrumMap.Class.Services;
 using QBDrumMap.Contracts.Activation;
 using QBDrumMap.Contracts.Services;
 using QBDrumMap.Contracts.Views;
+using QBDrumMap.Models;
 using QBDrumMap.ViewModels;
 
 namespace QBDrumMap.Services;
@@ -14,56 +16,29 @@ public class ApplicationHostService : IHostedService
     private readonly INavigationService _navigationService;
     private readonly IEnumerable<IActivationHandler> _activationHandlers;
     private IShellWindow _shellWindow;
-    private bool _isInitialized;
 
     private readonly ISettingService _settingService;
-
-    private readonly IPageService _pageService;
 
     public ApplicationHostService(
         IServiceProvider serviceProvider,
         IEnumerable<IActivationHandler> activationHandlers,
         INavigationService navigationService,
-        IPageService pageService,
         ISettingService settingService)
     {
         _serviceProvider = serviceProvider;
         _activationHandlers = activationHandlers;
         _navigationService = navigationService;
-        _pageService = pageService;
-
         _settingService = settingService;
     }
 
     public async Task StartAsync(CancellationToken cancellationToken)
     {
-        await InitializeAsync();
-
         await HandleActivationAsync();
-
-        await StartupAsync();
-        _isInitialized = true;
     }
 
-    public async Task StopAsync(CancellationToken cancellationToken)
+    public Task StopAsync(CancellationToken cancellationToken)
     {
-        await Task.CompletedTask;
-    }
-
-    private async Task InitializeAsync()
-    {
-        if (!_isInitialized)
-        {
-            await Task.CompletedTask;
-        }
-    }
-
-    private async Task StartupAsync()
-    {
-        if (!_isInitialized)
-        {
-            await Task.CompletedTask;
-        }
+        return Task.CompletedTask;
     }
 
     private async Task HandleActivationAsync()
@@ -75,16 +50,21 @@ public class ApplicationHostService : IHostedService
             await activationHandler.HandleAsync();
         }
 
-        await Task.CompletedTask;
-
-        if (System.Windows.Application.Current.Windows.OfType<IShellWindow>().Count() == 0)
+        if (_shellWindow != null)
         {
-            _shellWindow = _serviceProvider.GetService(typeof(IShellWindow)) as IShellWindow;
-            _navigationService.Initialize(_shellWindow.GetNavigationFrame());
-            _shellWindow.ShowWindow();
-            _navigationService.NavigateTo(GetViewModelName(_settingService.StartUpPage));
-            await Task.CompletedTask;
+            return;
         }
+
+        _shellWindow = _serviceProvider.GetService(typeof(IShellWindow)) as IShellWindow;
+
+        if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+        {
+            desktop.MainWindow = (Window)_shellWindow;
+        }
+
+        _navigationService.Initialize(_shellWindow.GetEnabledPageHost(), _shellWindow.GetDisabledPageHost());
+        _shellWindow.ShowWindow();
+        _navigationService.NavigateTo(GetViewModelName(_settingService.StartUpPage));
     }
 
     private string GetViewModelName(Pages page)
@@ -92,12 +72,12 @@ public class ApplicationHostService : IHostedService
         return
             page switch
             {
-                Pages.PluginPage => typeof(PluginViewModel).FullName,
-                Pages.PartsPage => typeof(PartsViewModel).FullName,
-                Pages.ArticulationsPage => typeof(ArticulationsViewModel).FullName,
-                Pages.ExportPage => typeof(ExportViewModel).FullName,
-                Pages.ConvertMidiPage => typeof(ConvertMidiViewModel).FullName,
-                _ => throw new NotImplementedException(),
+                Pages.Page1 or Pages.PluginPage => typeof(PluginViewModel).FullName,
+                Pages.Page2 or Pages.PartsPage => typeof(PartsViewModel).FullName,
+                Pages.Page3 or Pages.ArticulationsPage => typeof(ArticulationsViewModel).FullName,
+                Pages.Page4 or Pages.ExportPage => typeof(ExportViewModel).FullName,
+                Pages.Page5 or Pages.ConvertMidiPage => typeof(ConvertMidiViewModel).FullName,
+                _ => typeof(PluginViewModel).FullName,
             };
     }
 }

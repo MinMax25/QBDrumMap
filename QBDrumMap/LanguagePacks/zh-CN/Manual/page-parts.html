@@ -1,46 +1,10 @@
 <!DOCTYPE html>
-
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8"/>
-<title>声部</title>
-<link href="content.css" rel="stylesheet"/>
-</head>
-<body>
-<div class="container">
-<h1>声部</h1>
-<p>编辑鼓声部和演奏法。</p>
-<h2 id="parts">编辑鼓声部</h2>
-<div class="image-wrapper">
-<img height="40%" src="image/page-parts_pic_2.png" width="40%"/>
-</div>
-<ul>
-<li class="sub-text">从声部列表中选择一个声部。如果该部分不存在，请添加该部分。</li>
-<li class="sub-text">在运音列表中进行设置。</li>
-</ul>
-<h2 id="articulationlist">演奏法列表 注册</h2>
-<div class="image-wrapper">
-<img height="40%" src="image/page-parts_pic_3.png" width="40%"/>
-</div>
-<p>声部中使用的演奏法。</p>
-<ul>
-<li class="sub-text">名称
-                <ul>
-<li class="sub-text">输入关节名称。</li>
-</ul>
-</li>
-<li class="sub-text">替代运音法
-                <ul>
-<li class="sub-text">如果鼓图中未使用运音法，则使用此指定的运音法。</li>
-</ul>
-</li>
-</ul>
-<h2 id="score">乐谱 配置</h2>
-<p class="sub-text">声部的乐谱显示设置。单击乐谱的标题部分可打开/关闭它。如果不需要鼓乐谱功能，可以保留默认值不变。</p>
-<div class="image-wrapper">
-<img height="60%" src="image/page-parts_pic_1.png" width="60%"/>
-</div>
-<p class="note">要设置 Cubase 乐谱，您需要在设置屏幕上设置 Cubase 安装目的地。</p>
-</div>
-</body>
-</html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>部件与乐谱</title><link rel="stylesheet" href="../../../Resources/Document/Manual/content.css"></head>
+<body><main class="container">
+<h1>部件与乐谱</h1>
+<h2 id="parts">编辑部件</h2><ol><li>打开部件页面并选择一个部件，或点击 + 添加部件并输入名称。</li><li>在其奏法列表中，添加该部件使用的奏法并输入名称。</li><li>使用箭头调整行顺序，选中行后点击删除按钮移除。</li></ol>
+<figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/parts-articulations.png" alt="选中 Snare 并显示其奏法的部件列表"><figcaption>选择部件以编辑其奏法。</figcaption></figure>
+<h2 id="articulationlist">奏法与补间</h2><p>在奏法的“补间”列点击搜索按钮可选择替代奏法，用于在构建奏法映射时填补缺失音高。清除按钮可移除该选择。在插件页面为奏法分配音高。选择窗口使用与<a href="page-plugin.html#filter">音高列表相同的筛选规则</a>，点击筛选框中的 × 可重新显示全部选项。</p><h2 id="score">乐谱</h2><p>展开所选部件的乐谱面板，按需设置 Score Pitch、颜色、Note Head 和 Technique；旁边的清除按钮可重置各项选择。乐谱预览会反映当前设置。如不需要乐谱显示，可保持默认值不变。</p>
+<figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/score-cubase.png" alt="展开显示 Snare 乐谱与 Cubase 设置的乐谱面板"><figcaption>展开的乐谱面板包含 Cubase 专用设置。</figcaption></figure>
+<h2 id="cubase">Cubase 乐谱设置</h2><p>在 Cubase 区域按需选择 Instrument Entity ID、Voice、Note Head Set 和 Technique Entity ID。请在设置中配置 Cubase 安装路径以使用可用的 Cubase 乐谱数据。清除按钮可移除单项选择。</p><p class="note">Cubase 乐谱显示设置支持已将乐谱功能切换为 Dorico 引擎的 Cubase 14 及更高版本，在 Cubase 13 及更早版本中无效。此条件仅适用于乐谱显示设置，不限制其他功能可使用的 Cubase 版本。</p>
+</main></body></html>

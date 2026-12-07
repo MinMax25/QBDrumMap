@@ -1,63 +1,12 @@
 <!DOCTYPE html>
-
-<html lang="en">
-<head>
-<meta charset="utf-8"/>
-<title>Export</title>
-<link href="content.css" rel="stylesheet"/>
-</head>
-<body>
-<div class="container">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Export</title><link rel="stylesheet" href="../content.css"></head>
+<body><main class="container">
 <h1>Export</h1>
-<p>Exports the drum map.</p>
-<div class="image-wrapper">
-<img height="400" src="image/page-export_pic_1.png" width="650"/>
-</div>
-<h2 id="howtouse">How to use</h2>
-<p>
-            Select the export target from the kit list on the right side of the screen (multiple selections possible),
-            Press the desired export button.
-            Select the storage location in the folder selection dialog that appears.
-            The selected folder is recorded in the settings file and becomes the default selection folder the next time you export.
-        </p>
-<h3>Use Articulation If</h3>
-<p>Use Articulation Pitch Name is checked, the articulation name will be used preferentially for the pitch name.</p>
-<p>When exporting a normal drum map, you can specify whether or not to use articulation in Use Articulation When Exporting. If you select not to use the</p>
-<p>articulation, the contents displayed in the pitch list will be output as is. If you select Use</p>
-<p>articulation, the sorting order will be determined by the linked articulation rather than the displayed contents of the pitch list.</p>
-<p>Drum score information and color scheme will be output only if you select Use articulation. (There is no color scheme information for Cubase)</p>
-<h2 id="filename">About the file name</h2>
-<p>The file name will be the kit name.<em>Extension</em>. If a file with the same name already exists, it will be overwritten and replaced.</p>
-<p class="note">Pitch list for Studio One, drum map for Cubase, ReaScript (.lua) for REAPER, and tsv text are output under the plug-in name folder.</p>
-<h2 id="filetype">File type</h2>
-<p>The files that can be exported are as follows.</p>
-<ul>
-<li>
-                Normal drum map
-                <ul>
-<li>Pitch list for Studio One</li>
-<li>Drum map for Cubase</li>
-<li>ReaScript (.lua) for REAPER</li>
-</ul>
-</li>
-<li>
-                Mapped drum map
-                <ul>
-<li>Drum map for Cubase</li>
-<li>Template for Note Mapper</li>
-</ul>
-</li>
-<li>
-                Others
-                <ul>
-<li>tsv text</li>
-</ul>
-</li>
-</ul>
-<p>When exporting a mapped drum map, select the drum map (kit) to be the source.</p>
-<h2 id="qbdrummer">About the CSV for QB Drummer</h2>
-<p>In the CSV for QB Drummer, each articulation is assigned a sequential number dedicated to the CSV.</p>
-<p class="note">Changing the articulation configuration or order of the drum map may change these numbers, so combining CSV files from before and after a change may not convert correctly. After changing the drum map, re-export the CSV of the kits you use.</p>
-</div>
-</body>
-</html>
+<h2 id="howtouse">How to use</h2><ol><li>Open Export and check one or more target Kits in the list.</li><li>For Export Base On Map, choose the source under Base On Kit.</li><li>Choose the desired export button and select a destination folder.</li></ol><p>Use Articulation Pitch Name prefers the articulation name for the pitch name. Use Articulation When Exporting controls whether articulation information determines ordering in a simple map. Without it, pitch-list order is used. Score and color information depend on the export format and articulation setting.</p>
+<h3>Target Kits</h3>
+<p>Use the checkbox beside each Kit to include it. Checked rows are highlighted. Ordinary row selection is independent of the checkboxes. The Export and Convert MIDI pages keep separate check states.</p>
+<ul><li><strong>Select All</strong>: Check every Kit.</li><li><strong>Clear All</strong>: Uncheck every Kit.</li><li><strong>Select Range</strong>: Check at least two Kits, then use this command to check every Kit between the first and last checked rows in list order. The range can span groups and includes Kits in collapsed groups.</li><li><strong>Expand All</strong> and <strong>Shrink All</strong>: Expand or collapse all groups.</li></ul>
+<p>Hover over the toolbar icons to see these names, or right-click the Kit list for the same commands. Below the list, <strong>Rows</strong> shows the total Kit count and <strong>Checked</strong> shows the number included in the operation. Collapsing a group preserves its checkboxes. Checked Kits in collapsed groups are still processed.</p>
+<figure class="image-wrapper"><img src="image/export.png" alt="Export page with target Kits checked and export options visible"><figcaption>Check the target Kits and choose an export format.</figcaption></figure>
+<h2 id="filename">File names and overwriting</h2><p>Studio One, Cubase, REAPER, text and QB Drummer exports create a folder for each plugin and use kit-based file names. Existing files with the same names can be overwritten. Note Mapper writes <code>Templates.txt</code> in the chosen folder. Check the destination before exporting. The chosen folder is remembered in the settings for each format and offered next time.</p><h2 id="filetype">File types</h2><ul><li>Export Simple Map: Studio One <code>.pitchlist</code>, Cubase <code>.drm</code>, and REAPER <code>.lua</code>.</li><li>Export Base On Map: Cubase drum map or Note Mapper template, based on the selected source kit.</li><li>Export Other: text <code>.tsv</code> and QB Drummer preset <code>.csv</code>.</li></ul><p>QB Drummer assigns numbers to articulations (up to 4095). Changing articulation configuration or order can change those numbers; re-export all kits used together after such changes.</p>
+</main></body></html>

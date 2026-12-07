@@ -1,7 +1,6 @@
 using System.IO;
 using System.Text;
 using System.Xml.Serialization;
-using QBDrumMap.Class.Extensions;
 
 namespace QBDrumMap.Class.StudioOne;
 
@@ -22,7 +21,7 @@ public partial class PitchList
         StringBuilder sb = new();
 
         sb.AppendLine("<?xml version=\"1.0\" encoding=\"utf-8\"?>");
-        sb.AppendLine($"<Music.PitchNameList title=\"{Title}\">");
+        sb.AppendLine($"<Music.PitchNameList title=\"{EscXML(Title)}\">");
 
         foreach (var item in Items)
         {
@@ -55,7 +54,7 @@ public partial class PitchList
 
         sb.AppendLine("</Music.PitchNameList>");
 
-        File.WriteAllText(path.ToSafeFilePath(), sb.ToString(), Encoding.UTF8);
+        File.WriteAllText(path, sb.ToString(), Encoding.UTF8);
     }
 
     public static string EscXML(string str)

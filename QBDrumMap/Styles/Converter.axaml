@@ -1,0 +1,20 @@
+<ResourceDictionary
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:libQB="using:libQBAvalonia.ValueConverters"
+    xmlns:local="using:QBDrumMap.Converters"
+    xmlns:sone="using:QBDrumMap.Class.StudioOne">
+
+    <!-- Converter -->
+    <libQB:InverseBoolConverter x:Key="InverseBool" />
+    <libQB:TrimConverter x:Key="TrimConverter" />
+    <libQB:BaseThemeConverter x:Key="BaseThemeConverter" />
+    <local:FlagConverter x:Key="FlagConverter" />
+    <local:IgnoreNullConvertBackConverter x:Key="IgnoreNullConvertBackConverter" />
+    <local:GetPartNameConverter x:Key="GetPartNameConverter" />
+    <local:GetPartColorConverter x:Key="GetPartColorConverter" />
+    <local:GetArticulationNameConverter x:Key="GetArticulationNameConverter" />
+    <sone:StudioOneSolidBrushConverter x:Key="StudioOneSolidBrushConverter" />
+    <sone:StudioOneColorConverter x:Key="StudioOneColorConverter" />
+
+</ResourceDictionary>

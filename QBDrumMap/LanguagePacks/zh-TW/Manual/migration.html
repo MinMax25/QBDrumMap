@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>從舊版本移轉</title><link rel="stylesheet" href="../../../Resources/Document/Manual/content.css"></head>
+<body><main class="container">
+<h1>從舊版本移轉</h1>
+<p>說明如何從舊版 WPF 版移轉至 Avalonia 版 3.0.0。移轉流程已以 <strong>WPF 2.1.0</strong> 的資料驗證，與其他版本的相容性尚未驗證。</p>
+<h2 id="qbd">QBD 檔案</h2>
+<p>WPF 2.1.0 儲存的 QBD 檔案可在 3.0.0 中載入與儲存。3.0.0 儲存的檔案亦已驗證可再次於 WPF 2.1.0 載入與儲存。採用 LF 換行的檔案於儲存時會改寫為 CRLF。</p>
+<p><strong>備份</strong>：在 3.0.0 開啟 QBD 檔案前，請先複製到其他資料夾，以便發生問題時還原。</p>
+<h2 id="settings">移轉設定</h2>
+<p>設定檔 <code>Setting.toml</code> 的存放位置已變更，不會自動搬移。</p>
+<table><tr><th>版本</th><th>位置</th></tr><tr><td>WPF 2.1.0</td><td>WPF 執行檔所在資料夾</td></tr><tr><td>3.0.0</td><td><code>%APPDATA%\QBDrumMap\Setting.toml</code></td></tr></table>
+<p>在檔案總管網址列輸入 <code>%APPDATA%\QBDrumMap</code> 即可開啟該資料夾。</p>
+<ol>
+<li><strong>同時關閉舊版與新版應用程式。</strong>若於新版執行中複製檔案，關閉時會被覆寫。</li>
+<li>將舊版 <code>Setting.toml</code> 複製到其他資料夾作為備份。</li>
+<li>若 <code>%APPDATA%\QBDrumMap</code> 中已有 <code>Setting.toml</code>，請另行更名備份；若資料夾不存在請先建立。</li>
+<li>如果您使用了額外語言，請<strong>在啟動前</strong>將支援 3.0.0 的語言套件放入新版應用程式資料夾下的 <code>Languages/&lt;culture-code&gt;/</code>。否則語言會被替換為英文 (en-US) 並以此儲存。WPF 語言套件是否能未經修改運作尚未驗證。</li>
+<li>將舊版 <code>Setting.toml</code> 複製到 <code>%APPDATA%\QBDrumMap</code>。</li>
+<li>啟動新版應用程式並檢查下列項目。</li>
+</ol>
+<p>部件名稱詞典儲存在 <code>Setting.toml</code> 中，因此會隨上述步驟一併移轉。若詞典為空，將自動補入預設項目。</p>
+<h2 id="recovery">檢查與復原</h2>
+<p>啟動後請在設定頁面檢查佈景主題、強調色、語言、啟動頁、Cubase 安裝路徑與部件名稱詞典，並確認上次檔案是否開啟以及各初始匯出資料夾是否正確。</p>
+<p><strong>強調色</strong>：支援與 WPF 版相同的 23 種色彩名稱。不在清單中、空白或缺少的值會改為 Steel。螢幕實際顯示色彩是否與 WPF 版完全一致尚未驗證。</p>
+<p><strong>復原</strong>：關閉兩個應用程式並還原備份的 <code>Setting.toml</code> 檔案。若新版原本沒有備份設定，將 <code>%APPDATA%\QBDrumMap\Setting.toml</code> 更名後，下次啟動即會使用預設值。</p>
+<p>若設定檔無效，應用程式將以全部預設設定啟動，將原檔案於同一資料夾另存為 <code>.bak</code> 並顯示通知。</p>
+<p><strong>MIDI 裝置設定</strong>：在外掛頁面開啟外掛選項，確認使用中的裝置已選取且顯示為「已連線」。MIDI 輸入裝置與 MIDI 輸入固定音高儲存在 <code>Setting.toml</code>；MIDI 輸出裝置與輸出頻道依外掛儲存在 QBD 檔案中。若裝置未選取或顯示「未連線」，請重新選取，變更輸出後請儲存 QBD 檔案。隨附範例 <code>DrumMap.qbd</code> 未設定 MIDI 輸出裝置。</p>
+<h2 id="limits">不會移轉的項目</h2>
+<ul><li>1.x 版本的 <code>Setting.json</code> 無法由 3.0.0 讀取。請重新設定設定頁面，包括部件名稱詞典。</li><li>移轉後與實際 MIDI 硬體及 DAW 的運作行為尚未驗證。正式作業前請先於您的環境確認。</li></ul>
+</main></body></html>

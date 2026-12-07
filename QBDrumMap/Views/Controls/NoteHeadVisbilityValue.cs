@@ -2,8 +2,7 @@ using QBDrumMap.Class.StudioOne;
 
 namespace QBDrumMap.Views.Controls;
 
-public class NoteHeadVisbilityValue
-(
+public class NoteHeadVisbilityValue(
     StudioOneNoteHead noteHead,
     bool nhNo = false,
     bool nhdX = false,
@@ -11,8 +10,7 @@ public class NoteHeadVisbilityValue
     bool nhCX = false,
     bool nhTr = false,
     bool nhDi = false
-)
-    : IElementVisibility
+) : IElementVisibility
 {
     public StudioOneNoteHead NoteHead { get; set; } = noteHead;
 

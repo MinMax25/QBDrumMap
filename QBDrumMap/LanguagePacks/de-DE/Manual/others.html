@@ -1,25 +1,6 @@
 <!DOCTYPE html>
-
-<html lang="de">
-<head>
-<meta charset="utf-8"/>
-<title>Sonstiges</title>
-<link href="content.css" rel="stylesheet"/>
-</head>
-<body>
-<div class="container">
-<h1>Sonstiges</h1>
-<h2 id="interpolation">Informationen zur automatischen Interpolation von Artikulationen</h2>
-<p>Beim Konvertieren von MIDI oder Erstellen einer zugeordneten Drum-Map wird für jede Drum-Map eine Artikulations-Map erstellt und die Tonhöhenkonvertierung basierend auf diesen Informationen durchgeführt.</p>
-<p>Wenn einer Artikulation keine Tonhöhe zugewiesen ist, wird gemäß den folgenden Regeln eine alternative Tonhöhe eingefügt.</p>
-<ol>
-<li>Wenn die Artikulationsliste für jeden Drum-Part von oben nach unten undefiniert ist, geben Sie die vorherige Tonhöhe ein.</li>
-<li>Wenn die Artikulationsliste für jeden Drum-Part von unten nach oben undefiniert ist, füllen Sie die vorherige Tonhöhe aus.</li>
-<li>Nach der Ausführung von 1.2. Wenn es oben noch nicht definiert ist, geben Sie die Tonhöhe der Artikulation ein, die auf Komplement eingestellt ist.</li>
-</ol>
-<p class="note">
-            Gemäß den oben genannten Regeln erfordern Drum-Part-Artikulationen mindestens eine Tonhöhenzuweisung.
-        </p>
-</div>
-</body>
-</html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Artikulations-Interpolation</title><link rel="stylesheet" href="../../../Resources/Document/Manual/content.css"></head>
+<body><main class="container">
+<h1>Artikulations-Interpolation</h1>
+<h2 id="interpolation">Automatische Interpolation</h2><p>Beim Konvertieren von MIDI oder Erstellen einer Drum-Map auf Basis eines Quell-Kits wird für jedes Kit eine Artikulations-Map aufgebaut und die Tonhöhen werden daraus umgerechnet. Hat eine Artikulation keine zugewiesene Tonhöhe, wird wie folgt ein Ersatz ermittelt.</p><ol><li>Die Artikulationen jedes Teils werden von oben nach unten durchlaufen und jeder undefinierte Eintrag erhält die vorhergehende Tonhöhe.</li><li>Anschließend wird von unten nach oben durchlaufen und jeder undefinierte Eintrag erhält die vorhergehende Tonhöhe.</li><li>Ist ein Eintrag weiterhin undefiniert, wird die Tonhöhe der als Ergänzung festgelegten Artikulation verwendet.</li></ol><p class="note">Diese Regeln setzen voraus, dass mindestens einer Artikulation des Teils eine Tonhöhe zugewiesen ist.</p>
+</main></body></html>
