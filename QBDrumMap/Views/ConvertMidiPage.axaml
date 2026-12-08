@@ -33,22 +33,32 @@
 
                 <HeaderedContentControl Classes="GroupBox" Header="{loc:Loc Key=QBDrumMap.Resources.Label_MidiFile}">
                     <StackPanel>
-                        <StackPanel Orientation="Horizontal" Margin="4">
+                        <Grid Margin="4" RowDefinitions="Auto,Auto" RowSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <!-- 長い訳語でも操作部品が枠内に残るように、ラベル列の幅を制限する -->
+                                <ColumnDefinition Width="Auto" MaxWidth="200" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
                             <Label VerticalContentAlignment="Center" Content="{loc:Loc Key=QBDrumMap.Resources.Label_SelectMidiFile}" />
                             <Button
+                                Grid.Column="1"
                                 Classes="CommandPanel"
+                                HorizontalAlignment="Left"
                                 Margin="8,0,0,0"
                                 Command="{Binding OpenFileCommand}"
                                 ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.Common_OpenFile}">
                                 <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapOpenFolderIcon}" Width="18" Height="18" />
                             </Button>
-                            <Label Margin="24,0,0,0" VerticalContentAlignment="Center" Content="{loc:Loc Key=QBDrumMap.Resources.Label_ConvertTo}" />
+                            <Label Grid.Row="1" VerticalContentAlignment="Center" Content="{loc:Loc Key=QBDrumMap.Resources.Label_ConvertTo}" />
                             <ComboBox
+                                Grid.Row="1"
+                                Grid.Column="1"
+                                HorizontalAlignment="Left"
                                 Width="110"
                                 Margin="8,0,0,0"
                                 SelectedItem="{Binding Setting.ConvertMIDIFormat, Mode=TwoWay}"
                                 ItemsSource="{Binding MidiFormatChoices}" />
-                        </StackPanel>
+                        </Grid>
                         <TextBlock
                             Margin="8,4,8,4"
                             Height="48"
