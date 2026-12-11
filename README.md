@@ -1,4 +1,4 @@
-# QBDrumMap 3.0.0
+# QBDrumMap 3.0.1
 
 [![MIT License](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
 [![.NET 10.0](https://img.shields.io/badge/.NET-10.0-blueviolet)](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)
@@ -46,9 +46,9 @@ This demo introduces QBDrumMap and its map conversion and export workflow using 
 
 ## 配布と動作環境 / Downloads and requirements
 
-3.0.0は、Windows x64向けのフレームワーク依存形式で、次の2種類のZIPで配布します。
+3.0.1は、Windows x64向けのフレームワーク依存形式で、次の2種類のZIPで配布します。
 
-Version 3.0.0 is distributed as a framework-dependent Windows x64 release in two ZIP files.
+Version 3.0.1 is distributed as a framework-dependent Windows x64 release in two ZIP files.
 
 | ZIP | 内容 / Contents |
 | --- | --- |
@@ -155,14 +155,14 @@ Windows x64で、.NET 10を対象にビルドできる.NET SDKを使います。
 
 On Windows x64, use a .NET SDK that can target .NET 10. Selecting the Microsoft.Testing.Platform runner on the command line requires .NET SDK 10 or later. The restore, build, and test commands below were verified using .NET SDK 11.0.100. [dotnet test runner configuration](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-test)
 
-公開リポジトリをクローンして使う版のタグ（3.0.0は `v3.0.0`）に切り替え、以降のコマンドをリポジトリのルートで実行してください。
+公開リポジトリをクローンして使う版のタグ（3.0.1は `v3.0.1`）に切り替え、以降のコマンドをリポジトリのルートで実行してください。
 
-Clone the public repository, check out the tag for the version you want (`v3.0.0` for 3.0.0), and run the following commands from the repository root.
+Clone the public repository, check out the tag for the version you want (`v3.0.1` for 3.0.1), and run the following commands from the repository root.
 
 ```powershell
 git clone https://github.com/MinMax25/QBDrumMap.git
 cd QBDrumMap
-git checkout v3.0.0
+git checkout v3.0.1
 ```
 
 主な依存はAvalonia 12.2.1、CommunityToolkit.Mvvm 8.4.2、libQBAvalonia 2.0.0、libMidi 2.1.0です。依存はNuGetから復元し、参照と版はプロジェクトファイルで管理しています。
