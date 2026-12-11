@@ -47,40 +47,40 @@ Package / version / license / copyright / text sections
 - libMidi 2.1.0 | MIT | see license text | 13
 - libQBAvalonia 2.0.0 | MIT | Copyright (c) 2025 Min Max | 12
 - MicroCom.Runtime 0.11.7 | MIT | Copyright 2021 © Nikita Tsukanov | 7
-- Microsoft.Extensions.Configuration.Abstractions 11.0.0 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
-- Microsoft.Extensions.Configuration.Binder 11.0.0 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
-- Microsoft.Extensions.Configuration.CommandLine 11.0.0 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
-- Microsoft.Extensions.Configuration.EnvironmentVariables 11.0.0 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
-- Microsoft.Extensions.Configuration.FileExtensions 11.0.0 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
-- Microsoft.Extensions.Configuration.Json 11.0.0 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
-- Microsoft.Extensions.Configuration.UserSecrets 11.0.0 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
-- Microsoft.Extensions.Configuration 11.0.0 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
-- Microsoft.Extensions.DependencyInjection.Abstractions 11.0.0 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
-- Microsoft.Extensions.DependencyInjection 11.0.0 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
-- Microsoft.Extensions.Diagnostics.Abstractions 11.0.0 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
-- Microsoft.Extensions.Diagnostics 11.0.0 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
-- Microsoft.Extensions.FileProviders.Abstractions 11.0.0 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
-- Microsoft.Extensions.FileProviders.Physical 11.0.0 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
-- Microsoft.Extensions.FileSystemGlobbing 11.0.0 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
-- Microsoft.Extensions.Hosting.Abstractions 11.0.0 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
-- Microsoft.Extensions.Hosting 11.0.0 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
-- Microsoft.Extensions.Logging.Abstractions 11.0.0 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
-- Microsoft.Extensions.Logging.Configuration 11.0.0 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
-- Microsoft.Extensions.Logging.Console 11.0.0 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
-- Microsoft.Extensions.Logging.Debug 11.0.0 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
-- Microsoft.Extensions.Logging.EventLog 11.0.0 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
-- Microsoft.Extensions.Logging.EventSource 11.0.0 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
-- Microsoft.Extensions.Logging 11.0.0 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
-- Microsoft.Extensions.Options.ConfigurationExtensions 11.0.0 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
-- Microsoft.Extensions.Options 11.0.0 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
-- Microsoft.Extensions.Primitives 11.0.0 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
+- Microsoft.Extensions.Configuration.Abstractions 11.0.1 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
+- Microsoft.Extensions.Configuration.Binder 11.0.1 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
+- Microsoft.Extensions.Configuration.CommandLine 11.0.1 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
+- Microsoft.Extensions.Configuration.EnvironmentVariables 11.0.1 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
+- Microsoft.Extensions.Configuration.FileExtensions 11.0.1 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
+- Microsoft.Extensions.Configuration.Json 11.0.1 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
+- Microsoft.Extensions.Configuration.UserSecrets 11.0.1 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
+- Microsoft.Extensions.Configuration 11.0.1 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
+- Microsoft.Extensions.DependencyInjection.Abstractions 11.0.1 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
+- Microsoft.Extensions.DependencyInjection 11.0.1 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
+- Microsoft.Extensions.Diagnostics.Abstractions 11.0.1 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
+- Microsoft.Extensions.Diagnostics 11.0.1 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
+- Microsoft.Extensions.FileProviders.Abstractions 11.0.1 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
+- Microsoft.Extensions.FileProviders.Physical 11.0.1 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
+- Microsoft.Extensions.FileSystemGlobbing 11.0.1 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
+- Microsoft.Extensions.Hosting.Abstractions 11.0.1 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
+- Microsoft.Extensions.Hosting 11.0.1 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
+- Microsoft.Extensions.Logging.Abstractions 11.0.1 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
+- Microsoft.Extensions.Logging.Configuration 11.0.1 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
+- Microsoft.Extensions.Logging.Console 11.0.1 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
+- Microsoft.Extensions.Logging.Debug 11.0.1 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
+- Microsoft.Extensions.Logging.EventLog 11.0.1 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
+- Microsoft.Extensions.Logging.EventSource 11.0.1 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
+- Microsoft.Extensions.Logging 11.0.1 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
+- Microsoft.Extensions.Options.ConfigurationExtensions 11.0.1 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
+- Microsoft.Extensions.Options 11.0.1 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
+- Microsoft.Extensions.Primitives 11.0.1 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
 - SkiaSharp.NativeAssets.Win32 3.119.4 | MIT | © Microsoft Corporation. All rights reserved. | 18, 19, 20, 21, 22, 23, 24, 25, 26
 - SkiaSharp 3.119.4 | MIT | © Microsoft Corporation. All rights reserved. | 18
-- System.Diagnostics.DiagnosticSource 11.0.0 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
-- System.Diagnostics.EventLog 11.0.0 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
-- System.IO.Pipelines 11.0.0 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
-- System.Text.Encodings.Web 11.0.0 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
-- System.Text.Json 11.0.0 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
+- System.Diagnostics.DiagnosticSource 11.0.1 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
+- System.Diagnostics.EventLog 11.0.1 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
+- System.IO.Pipelines 11.0.1 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
+- System.Text.Encodings.Web 11.0.1 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
+- System.Text.Json 11.0.1 | MIT | © Microsoft Corporation. All rights reserved. | 14, 15
 - Tmds.DBus.Protocol 0.95.2 | MIT | Tom Deseyn | 8
 - Tomlyn 2.11.1 | BSD-2-Clause | Alexandre Mutel | 9
 - Xaml.Behaviors.Animations 12.2.0 | MIT | Copyright © Wiesław Šoltés 2026 | 6
@@ -1409,7 +1409,7 @@ SOFTWARE.
 ==============================================================================
 14. .NET libraries (Microsoft.Extensions.*, System.*) - MIT License
 ==============================================================================
-Applies to: Microsoft.Extensions.Configuration.Abstractions 11.0.0, Microsoft.Extensions.Configuration.Binder 11.0.0, Microsoft.Extensions.Configuration.CommandLine 11.0.0, Microsoft.Extensions.Configuration.EnvironmentVariables 11.0.0, Microsoft.Extensions.Configuration.FileExtensions 11.0.0, Microsoft.Extensions.Configuration.Json 11.0.0, Microsoft.Extensions.Configuration.UserSecrets 11.0.0, Microsoft.Extensions.Configuration 11.0.0, Microsoft.Extensions.DependencyInjection.Abstractions 11.0.0, Microsoft.Extensions.DependencyInjection 11.0.0, Microsoft.Extensions.Diagnostics.Abstractions 11.0.0, Microsoft.Extensions.Diagnostics 11.0.0, Microsoft.Extensions.FileProviders.Abstractions 11.0.0, Microsoft.Extensions.FileProviders.Physical 11.0.0, Microsoft.Extensions.FileSystemGlobbing 11.0.0, Microsoft.Extensions.Hosting.Abstractions 11.0.0, Microsoft.Extensions.Hosting 11.0.0, Microsoft.Extensions.Logging.Abstractions 11.0.0, Microsoft.Extensions.Logging.Configuration 11.0.0, Microsoft.Extensions.Logging.Console 11.0.0, Microsoft.Extensions.Logging.Debug 11.0.0, Microsoft.Extensions.Logging.EventLog 11.0.0, Microsoft.Extensions.Logging.EventSource 11.0.0, Microsoft.Extensions.Logging 11.0.0, Microsoft.Extensions.Options.ConfigurationExtensions 11.0.0, Microsoft.Extensions.Options 11.0.0, Microsoft.Extensions.Primitives 11.0.0, System.Diagnostics.DiagnosticSource 11.0.0, System.Diagnostics.EventLog 11.0.0, System.IO.Pipelines 11.0.0, System.Text.Encodings.Web 11.0.0, System.Text.Json 11.0.0
+Applies to: Microsoft.Extensions.Configuration.Abstractions 11.0.1, Microsoft.Extensions.Configuration.Binder 11.0.1, Microsoft.Extensions.Configuration.CommandLine 11.0.1, Microsoft.Extensions.Configuration.EnvironmentVariables 11.0.1, Microsoft.Extensions.Configuration.FileExtensions 11.0.1, Microsoft.Extensions.Configuration.Json 11.0.1, Microsoft.Extensions.Configuration.UserSecrets 11.0.1, Microsoft.Extensions.Configuration 11.0.1, Microsoft.Extensions.DependencyInjection.Abstractions 11.0.1, Microsoft.Extensions.DependencyInjection 11.0.1, Microsoft.Extensions.Diagnostics.Abstractions 11.0.1, Microsoft.Extensions.Diagnostics 11.0.1, Microsoft.Extensions.FileProviders.Abstractions 11.0.1, Microsoft.Extensions.FileProviders.Physical 11.0.1, Microsoft.Extensions.FileSystemGlobbing 11.0.1, Microsoft.Extensions.Hosting.Abstractions 11.0.1, Microsoft.Extensions.Hosting 11.0.1, Microsoft.Extensions.Logging.Abstractions 11.0.1, Microsoft.Extensions.Logging.Configuration 11.0.1, Microsoft.Extensions.Logging.Console 11.0.1, Microsoft.Extensions.Logging.Debug 11.0.1, Microsoft.Extensions.Logging.EventLog 11.0.1, Microsoft.Extensions.Logging.EventSource 11.0.1, Microsoft.Extensions.Logging 11.0.1, Microsoft.Extensions.Options.ConfigurationExtensions 11.0.1, Microsoft.Extensions.Options 11.0.1, Microsoft.Extensions.Primitives 11.0.1, System.Diagnostics.DiagnosticSource 11.0.1, System.Diagnostics.EventLog 11.0.1, System.IO.Pipelines 11.0.1, System.Text.Encodings.Web 11.0.1, System.Text.Json 11.0.1
 Source: https://github.com/dotnet/dotnet/blob/297acf930fb0f5c07fd4e51d78e521b4ad2e5d1f/LICENSE.TXT
 
 The MIT License (MIT)
@@ -1439,8 +1439,8 @@ SOFTWARE.
 ==============================================================================
 15. .NET libraries - Third-Party Notices
 ==============================================================================
-Applies to: Microsoft.Extensions.Configuration.Abstractions 11.0.0, Microsoft.Extensions.Configuration.Binder 11.0.0, Microsoft.Extensions.Configuration.CommandLine 11.0.0, Microsoft.Extensions.Configuration.EnvironmentVariables 11.0.0, Microsoft.Extensions.Configuration.FileExtensions 11.0.0, Microsoft.Extensions.Configuration.Json 11.0.0, Microsoft.Extensions.Configuration.UserSecrets 11.0.0, Microsoft.Extensions.Configuration 11.0.0, Microsoft.Extensions.DependencyInjection.Abstractions 11.0.0, Microsoft.Extensions.DependencyInjection 11.0.0, Microsoft.Extensions.Diagnostics.Abstractions 11.0.0, Microsoft.Extensions.Diagnostics 11.0.0, Microsoft.Extensions.FileProviders.Abstractions 11.0.0, Microsoft.Extensions.FileProviders.Physical 11.0.0, Microsoft.Extensions.FileSystemGlobbing 11.0.0, Microsoft.Extensions.Hosting.Abstractions 11.0.0, Microsoft.Extensions.Hosting 11.0.0, Microsoft.Extensions.Logging.Abstractions 11.0.0, Microsoft.Extensions.Logging.Configuration 11.0.0, Microsoft.Extensions.Logging.Console 11.0.0, Microsoft.Extensions.Logging.Debug 11.0.0, Microsoft.Extensions.Logging.EventLog 11.0.0, Microsoft.Extensions.Logging.EventSource 11.0.0, Microsoft.Extensions.Logging 11.0.0, Microsoft.Extensions.Options.ConfigurationExtensions 11.0.0, Microsoft.Extensions.Options 11.0.0, Microsoft.Extensions.Primitives 11.0.0, System.Diagnostics.DiagnosticSource 11.0.0, System.Diagnostics.EventLog 11.0.0, System.IO.Pipelines 11.0.0, System.Text.Encodings.Web 11.0.0, System.Text.Json 11.0.0
-Source: NuGet package Microsoft.Extensions.Configuration.Abstractions/11.0.0: THIRD-PARTY-NOTICES.TXT (identical in the listed packages)
+Applies to: Microsoft.Extensions.Configuration.Abstractions 11.0.1, Microsoft.Extensions.Configuration.Binder 11.0.1, Microsoft.Extensions.Configuration.CommandLine 11.0.1, Microsoft.Extensions.Configuration.EnvironmentVariables 11.0.1, Microsoft.Extensions.Configuration.FileExtensions 11.0.1, Microsoft.Extensions.Configuration.Json 11.0.1, Microsoft.Extensions.Configuration.UserSecrets 11.0.1, Microsoft.Extensions.Configuration 11.0.1, Microsoft.Extensions.DependencyInjection.Abstractions 11.0.1, Microsoft.Extensions.DependencyInjection 11.0.1, Microsoft.Extensions.Diagnostics.Abstractions 11.0.1, Microsoft.Extensions.Diagnostics 11.0.1, Microsoft.Extensions.FileProviders.Abstractions 11.0.1, Microsoft.Extensions.FileProviders.Physical 11.0.1, Microsoft.Extensions.FileSystemGlobbing 11.0.1, Microsoft.Extensions.Hosting.Abstractions 11.0.1, Microsoft.Extensions.Hosting 11.0.1, Microsoft.Extensions.Logging.Abstractions 11.0.1, Microsoft.Extensions.Logging.Configuration 11.0.1, Microsoft.Extensions.Logging.Console 11.0.1, Microsoft.Extensions.Logging.Debug 11.0.1, Microsoft.Extensions.Logging.EventLog 11.0.1, Microsoft.Extensions.Logging.EventSource 11.0.1, Microsoft.Extensions.Logging 11.0.1, Microsoft.Extensions.Options.ConfigurationExtensions 11.0.1, Microsoft.Extensions.Options 11.0.1, Microsoft.Extensions.Primitives 11.0.1, System.Diagnostics.DiagnosticSource 11.0.1, System.Diagnostics.EventLog 11.0.1, System.IO.Pipelines 11.0.1, System.Text.Encodings.Web 11.0.1, System.Text.Json 11.0.1
+Source: NuGet package Microsoft.Extensions.Configuration.Abstractions/11.0.1: THIRD-PARTY-NOTICES.TXT (identical in the listed packages)
 
 .NET Runtime uses third-party libraries or other resources that may be
 distributed under licenses different than the .NET Runtime software.
