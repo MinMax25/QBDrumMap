@@ -6,6 +6,7 @@
 
   <Application.Resources>
     <ResourceDictionary>
+      <FontFamily x:Key="ContentControlThemeFontFamily">Segoe UI, Meiryo UI</FontFamily>
       <x:Double x:Key="DataGridSortIconMinWidth">12</x:Double>
       <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Dark">
