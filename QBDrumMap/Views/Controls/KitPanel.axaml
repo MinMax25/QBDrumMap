@@ -126,88 +126,102 @@
                 <Expander.Header>
                     <TextBlock Text="{loc:Loc Key=QBDrumMap.Resources.Label_PluginOptions}" TextTrimming="CharacterEllipsis" />
                 </Expander.Header>
-                <StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="2">
-                        <Label Width="140" VerticalContentAlignment="Center" Content="{loc:Loc Key=QBDrumMap.Resources.SoundCheckVelocity}" ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.SoundCheckVelocity}" />
+                <Grid RowDefinitions="32,32,32,32,32,32" RowSpacing="6" ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" MinWidth="150" MaxWidth="200" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <Label Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" VerticalContentAlignment="Center" Content="{loc:Loc Key=QBDrumMap.Resources.SoundCheckVelocity}" ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.SoundCheckVelocity}" />
+                    <StackPanel Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                         <ComboBox
                             Width="80"
+                            VerticalAlignment="Center"
                             SelectedItem="{Binding SoundCheckVelocity, Mode=TwoWay}"
                             ItemsSource="{Binding ControlValues}" />
                         <Slider
                             Width="120"
-                            Margin="8,0,0,0"
+                            Margin="0,-10,0,0"
+                            Padding="0"
+                            VerticalAlignment="Center"
                             Minimum="0"
                             Maximum="127"
                             Value="{Binding SoundCheckVelocity, Mode=TwoWay}" />
                         <CheckBox
-                            Margin="16,0,12,0"
+                            Margin="8,0,0,0"
+                            VerticalAlignment="Center"
                             Content="{loc:Loc Key=QBDrumMap.Resources.Label_InputFixed}"
                             IsChecked="{Binding FixedPitchEnabled, Mode=TwoWay}" />
                     </StackPanel>
 
-                    <StackPanel Orientation="Horizontal" Margin="2">
-                        <Label Width="140" VerticalContentAlignment="Center" Content="{loc:Loc Key=QBDrumMap.Resources.Label_PluginType}" ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.Label_PluginType}" />
-                        <ComboBox
-                            Width="100"
-                            SelectedItem="{Binding Plugin?.PluginType, Mode=TwoWay}"
-                            ItemsSource="{Binding KitTypeChoices}" />
-                    </StackPanel>
+                    <Label Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" VerticalContentAlignment="Center" Content="{loc:Loc Key=QBDrumMap.Resources.Label_PluginType}" ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.Label_PluginType}" />
+                    <ComboBox
+                        Grid.Row="1"
+                        Grid.Column="1"
+                        Width="100"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Center"
+                        SelectedItem="{Binding Plugin?.PluginType, Mode=TwoWay}"
+                        ItemsSource="{Binding KitTypeChoices}" />
 
-                    <DockPanel Margin="2">
-                        <Label DockPanel.Dock="Left" Width="140" VerticalContentAlignment="Center" Content="{loc:Loc Key=QBDrumMap.Resources.Setting_MidiInDevice}" ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.Setting_MidiInDevice}" />
-                        <ComboBox
-                            DockPanel.Dock="Left"
-                            Width="324"
-                            SelectedItem="{Binding MidiInDevice, Mode=TwoWay}"
-                            qb:ComboBoxHelper.IsClearEnabled="True"
-                            qb:ComboBoxHelper.ClearButtonText="{loc:Loc Key=QBDrumMap.Resources.Title_Command_Clear}"
-                            qb:ComboBoxHelper.ClearCommand="{Binding ClearMidiInDeviceCommand}"
-                            qb:ComboBoxHelper.CanClear="{Binding MidiInDevice, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                            ItemsSource="{Binding MidiInDevices}" />
-                        <Label Margin="8,0,0,0" VerticalContentAlignment="Center" Content="{Binding MidiInDevState}" ToolTip.Tip="{Binding MidiInDevState}" />
-                    </DockPanel>
+                    <Label Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" VerticalContentAlignment="Center" Content="{loc:Loc Key=QBDrumMap.Resources.Setting_MidiInDevice}" ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.Setting_MidiInDevice}" />
+                    <ComboBox
+                        Grid.Row="2"
+                        Grid.Column="1"
+                        Width="320"
+                        VerticalAlignment="Center"
+                        SelectedItem="{Binding MidiInDevice, Mode=TwoWay}"
+                        qb:ComboBoxHelper.IsClearEnabled="True"
+                        qb:ComboBoxHelper.ClearButtonText="{loc:Loc Key=QBDrumMap.Resources.Title_Command_Clear}"
+                        qb:ComboBoxHelper.ClearCommand="{Binding ClearMidiInDeviceCommand}"
+                        qb:ComboBoxHelper.CanClear="{Binding MidiInDevice, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                        ItemsSource="{Binding MidiInDevices}" />
+                    <Label Grid.Row="2" Grid.Column="2" VerticalAlignment="Center" VerticalContentAlignment="Center" Content="{Binding MidiInDevState}" ToolTip.Tip="{Binding MidiInDevState}" />
 
-                    <StackPanel Orientation="Horizontal" Margin="2">
-                        <Label Width="140" VerticalContentAlignment="Center" Content="{loc:Loc Key=QBDrumMap.Resources.Setting_MidiInFixedPitch}" ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.Setting_MidiInFixedPitch}" />
-                        <ComboBox
-                            Width="324"
-                            SelectedValue="{Binding MidiInFixedPitch, Mode=TwoWay}"
-                            SelectedValueBinding="{Binding Key}"
-                            qb:ComboBoxHelper.IsClearEnabled="True"
-                            qb:ComboBoxHelper.ClearButtonText="{loc:Loc Key=QBDrumMap.Resources.Title_Command_Clear}"
-                            qb:ComboBoxHelper.ClearTarget="SelectedValue"
-                            ItemsSource="{Binding NoteNames}">
-                            <qb:ComboBoxHelper.ClearValue><x:Int32>-1</x:Int32></qb:ComboBoxHelper.ClearValue>
-                            <ComboBox.ItemTemplate>
-                                <DataTemplate>
-                                    <TextBlock Text="{Binding Value}" />
-                                </DataTemplate>
-                            </ComboBox.ItemTemplate>
-                        </ComboBox>
-                    </StackPanel>
+                    <Label Grid.Row="3" Grid.Column="0" VerticalAlignment="Center" VerticalContentAlignment="Center" Content="{loc:Loc Key=QBDrumMap.Resources.Setting_MidiInFixedPitch}" ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.Setting_MidiInFixedPitch}" />
+                    <ComboBox
+                        Grid.Row="3"
+                        Grid.Column="1"
+                        Width="320"
+                        VerticalAlignment="Center"
+                        SelectedValue="{Binding MidiInFixedPitch, Mode=TwoWay}"
+                        SelectedValueBinding="{Binding Key}"
+                        qb:ComboBoxHelper.IsClearEnabled="True"
+                        qb:ComboBoxHelper.ClearButtonText="{loc:Loc Key=QBDrumMap.Resources.Title_Command_Clear}"
+                        qb:ComboBoxHelper.ClearTarget="SelectedValue"
+                        ItemsSource="{Binding NoteNames}">
+                        <qb:ComboBoxHelper.ClearValue><x:Int32>-1</x:Int32></qb:ComboBoxHelper.ClearValue>
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Value}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
 
-                    <DockPanel Margin="2">
-                        <Label DockPanel.Dock="Left" Width="140" VerticalContentAlignment="Center" Content="{loc:Loc Key=QBDrumMap.Resources.Setting_MidiOutDevice}" ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.Setting_MidiOutDevice}" />
-                        <ComboBox
-                            DockPanel.Dock="Left"
-                            Width="324"
-                            SelectedItem="{Binding Plugin?.MidiOutDevice, Mode=TwoWay}"
-                            qb:ComboBoxHelper.IsClearEnabled="True"
-                            qb:ComboBoxHelper.ClearButtonText="{loc:Loc Key=QBDrumMap.Resources.Title_Command_Clear}"
-                            qb:ComboBoxHelper.ClearCommand="{Binding ClearMidiOutDeviceCommand}"
-                            qb:ComboBoxHelper.CanClear="{Binding Plugin?.MidiOutDevice, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                            ItemsSource="{Binding MidiOutDevices}" />
-                        <Label Margin="8,0,0,0" VerticalContentAlignment="Center" Content="{Binding MidiOutDevState}" ToolTip.Tip="{Binding MidiOutDevState}" />
-                    </DockPanel>
+                    <Label Grid.Row="4" Grid.Column="0" VerticalAlignment="Center" VerticalContentAlignment="Center" Content="{loc:Loc Key=QBDrumMap.Resources.Setting_MidiOutDevice}" ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.Setting_MidiOutDevice}" />
+                    <ComboBox
+                        Grid.Row="4"
+                        Grid.Column="1"
+                        Width="320"
+                        VerticalAlignment="Center"
+                        SelectedItem="{Binding Plugin?.MidiOutDevice, Mode=TwoWay}"
+                        qb:ComboBoxHelper.IsClearEnabled="True"
+                        qb:ComboBoxHelper.ClearButtonText="{loc:Loc Key=QBDrumMap.Resources.Title_Command_Clear}"
+                        qb:ComboBoxHelper.ClearCommand="{Binding ClearMidiOutDeviceCommand}"
+                        qb:ComboBoxHelper.CanClear="{Binding Plugin?.MidiOutDevice, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                        ItemsSource="{Binding MidiOutDevices}" />
+                    <Label Grid.Row="4" Grid.Column="2" VerticalAlignment="Center" VerticalContentAlignment="Center" Content="{Binding MidiOutDevState}" ToolTip.Tip="{Binding MidiOutDevState}" />
 
-                    <StackPanel Orientation="Horizontal" Margin="2">
-                        <Label Width="140" VerticalContentAlignment="Center" Content="{loc:Loc Key=QBDrumMap.Resources.Setting_MidiOutChannel}" ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.Setting_MidiOutChannel}" />
-                        <ComboBox
-                            Width="300"
-                            SelectedItem="{Binding Plugin?.SoundCheckChannel, Mode=TwoWay}"
-                            ItemsSource="{Binding MidiChannelChoices}" />
-                    </StackPanel>
-                </StackPanel>
+                    <Label Grid.Row="5" Grid.Column="0" VerticalAlignment="Center" VerticalContentAlignment="Center" Content="{loc:Loc Key=QBDrumMap.Resources.Setting_MidiOutChannel}" ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.Setting_MidiOutChannel}" />
+                    <ComboBox
+                        Grid.Row="5"
+                        Grid.Column="1"
+                        Width="320"
+                        VerticalAlignment="Center"
+                        SelectedItem="{Binding Plugin?.SoundCheckChannel, Mode=TwoWay}"
+                        ItemsSource="{Binding MidiChannelChoices}" />
+                </Grid>
             </Expander>
         </Grid>
     </Grid>
