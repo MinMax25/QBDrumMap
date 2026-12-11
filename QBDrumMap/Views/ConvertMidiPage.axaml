@@ -8,10 +8,10 @@
     xmlns:bhlocal="using:QBDrumMap.Behaviors"
     DragDrop.AllowDrop="True">
     <Grid RowDefinitions="48,*">
-        <StackPanel Grid.Row="0" Margin="{StaticResource MediumLeftMargin}" VerticalAlignment="Center" Orientation="Horizontal">
-            <PathIcon Classes="QBIcon PageIcon" Data="{StaticResource QBDrumMapConvertMidiIcon}" />
-            <TextBlock Classes="PageTitle" Text="{loc:Loc Key=QBDrumMap.Resources.Title_ConvertMidiPage}" />
-        </StackPanel>
+        <Grid Grid.Row="0" Margin="{StaticResource MediumLeftMargin}" VerticalAlignment="Center" ColumnDefinitions="Auto,*">
+            <PathIcon Grid.Column="0" Classes="QBIcon PageIcon" Data="{StaticResource QBDrumMapConvertMidiIcon}" />
+            <TextBlock Grid.Column="1" Classes="PageTitle" Text="{loc:Loc Key=QBDrumMap.Resources.Title_ConvertMidiPage}" />
+        </Grid>
         <Grid Grid.Row="1" Margin="{StaticResource PageContentMargin}" ColumnDefinitions="400,*">
             <StackPanel Grid.Column="0">
                 <HeaderedContentControl Classes="GroupBox" Header="{loc:Loc Key=QBDrumMap.Resources.Title_ConvertMidiPage}">
@@ -39,7 +39,7 @@
                                 <ColumnDefinition Width="Auto" MaxWidth="200" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <Label VerticalContentAlignment="Center" Content="{loc:Loc Key=QBDrumMap.Resources.Label_SelectMidiFile}" />
+                            <Label VerticalContentAlignment="Center" Content="{loc:Loc Key=QBDrumMap.Resources.Label_SelectMidiFile}" ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.Label_SelectMidiFile}" />
                             <Button
                                 Grid.Column="1"
                                 Classes="CommandPanel"
@@ -49,7 +49,7 @@
                                 ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.Common_OpenFile}">
                                 <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapOpenFolderIcon}" Width="18" Height="18" />
                             </Button>
-                            <Label Grid.Row="1" VerticalContentAlignment="Center" Content="{loc:Loc Key=QBDrumMap.Resources.Label_ConvertTo}" />
+                            <Label Grid.Row="1" VerticalContentAlignment="Center" Content="{loc:Loc Key=QBDrumMap.Resources.Label_ConvertTo}" ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.Label_ConvertTo}" />
                             <ComboBox
                                 Grid.Row="1"
                                 Grid.Column="1"
@@ -63,7 +63,9 @@
                             Margin="8,4,8,4"
                             Height="48"
                             Text="{Binding LastConvertMIDIFilePath}"
-                            TextWrapping="Wrap" />
+                            TextWrapping="Wrap"
+                            TextTrimming="CharacterEllipsis"
+                            ToolTip.Tip="{Binding LastConvertMIDIFilePath}" />
                         <Button
                             Classes="Action"
                             HorizontalAlignment="Stretch"

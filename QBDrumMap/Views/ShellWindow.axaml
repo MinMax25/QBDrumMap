@@ -78,7 +78,7 @@
                             <DataTemplate>
                                 <Panel>
                                     
-                                    <Grid Height="40" ColumnDefinitions="48,*" IsVisible="{Binding IsItem}">
+                                    <Grid Height="40" ColumnDefinitions="48,*" IsVisible="{Binding IsItem}" ToolTip.Tip="{Binding Label}">
                                         <PathIcon
                                             Classes="QBIcon"
                                             Grid.Column="0"
@@ -86,9 +86,8 @@
                                             Width="24"
                                             Height="24"
                                             HorizontalAlignment="Center"
-                                            VerticalAlignment="Center"
-                                            ToolTip.Tip="{Binding Label}" />
-                                        <TextBlock Grid.Column="1" VerticalAlignment="Center" FontSize="14" Text="{Binding Label}" />
+                                            VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Margin="0,0,8,0" VerticalAlignment="Center" FontSize="14" TextTrimming="CharacterEllipsis" Text="{Binding Label}" />
                                     </Grid>
                                 </Panel>
                             </DataTemplate>
@@ -107,7 +106,7 @@
                         </ListBox.Styles>
                         <ListBox.ItemTemplate>
                             <DataTemplate>
-                                <Grid Height="40" ColumnDefinitions="48,*">
+                                <Grid Height="40" ColumnDefinitions="48,*" ToolTip.Tip="{Binding Label}">
                                     <PathIcon
                                         Classes="QBIcon"
                                         Grid.Column="0"
@@ -115,9 +114,8 @@
                                         Width="24"
                                         Height="24"
                                         HorizontalAlignment="Center"
-                                        VerticalAlignment="Center"
-                                        ToolTip.Tip="{Binding Label}" />
-                                    <TextBlock Grid.Column="1" VerticalAlignment="Center" FontSize="14" Text="{Binding Label}" />
+                                        VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1" Margin="0,0,8,0" VerticalAlignment="Center" FontSize="14" TextTrimming="CharacterEllipsis" Text="{Binding Label}" />
                                 </Grid>
                             </DataTemplate>
                         </ListBox.ItemTemplate>

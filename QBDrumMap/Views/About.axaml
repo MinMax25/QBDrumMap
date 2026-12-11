@@ -14,15 +14,15 @@
         <Grid ColumnDefinitions="72,*" ColumnSpacing="16">
             <Image Width="64" Height="64" Source="/Resources/QB.ico" />
             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-                <TextBlock Text="{Binding ApplicationName}" FontSize="22" FontWeight="SemiBold" />
-                <TextBlock Text="{Binding Version}" Foreground="{DynamicResource QBSecondaryText}" />
-                <TextBlock Text="{Binding Copyright}" Foreground="{DynamicResource QBSecondaryText}" />
+                <TextBlock Text="{Binding ApplicationName}" FontSize="22" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding Version}" Foreground="{DynamicResource QBSecondaryText}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding Copyright}" Foreground="{DynamicResource QBSecondaryText}" TextTrimming="CharacterEllipsis" />
             </StackPanel>
         </Grid>
         <Border Grid.Row="1" Background="{DynamicResource QBPanelBackground}"
                 BorderBrush="{DynamicResource QBSubtleBorder}" BorderThickness="1" CornerRadius="8" Padding="16">
             <Grid RowDefinitions="Auto,*" RowSpacing="10">
-                <TextBlock Text="{loc:Loc Key=QBDrumMap.Resources.About_License}" FontSize="14" FontWeight="SemiBold" />
+                <TextBlock Text="{loc:Loc Key=QBDrumMap.Resources.About_License}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                 <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <TextBlock Text="{Binding License}" TextWrapping="Wrap" />
                 </ScrollViewer>

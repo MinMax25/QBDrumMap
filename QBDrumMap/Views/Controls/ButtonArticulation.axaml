@@ -9,6 +9,7 @@
             Grid.Column="0"
             Margin="4,0"
             VerticalAlignment="Center"
+            TextTrimming="CharacterEllipsis"
             Text="{Binding LabelText, ElementName=root}" />
         <Button
             Grid.Column="1"

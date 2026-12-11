@@ -15,14 +15,14 @@
     d:DesignWidth="1200">
 
     <Grid RowDefinitions="48,*">
-        <StackPanel
+        <Grid
             Grid.Row="0"
             Margin="{StaticResource MediumLeftMargin}"
             VerticalAlignment="Center"
-            Orientation="Horizontal">
-            <PathIcon Classes="QBIcon PageIcon" Data="{StaticResource QBDrumMapSettingsIcon}" />
-            <TextBlock Classes="PageTitle" Text="{loc:Loc Key=QBDrumMap.Resources.Setting_PageTitle}" />
-        </StackPanel>
+            ColumnDefinitions="Auto,*">
+            <PathIcon Grid.Column="0" Classes="QBIcon PageIcon" Data="{StaticResource QBDrumMapSettingsIcon}" />
+            <TextBlock Grid.Column="1" Classes="PageTitle" Text="{loc:Loc Key=QBDrumMap.Resources.Setting_PageTitle}" />
+        </Grid>
 
         <Grid
             Grid.Row="1"
@@ -39,13 +39,13 @@
                     <StackPanel Orientation="Horizontal">
                         <RadioButton
                             Margin="4"
-                            Width="80"
+                            MinWidth="80"
                             GroupName="BaseTheme"
                             Content="{loc:Loc Key=QBDrumMap.Resources.Setting_ThemeLight}"
                             IsChecked="{Binding Setting.BaseTheme, ConverterParameter=Light, Converter={StaticResource BaseThemeConverter}}" />
                         <RadioButton
                             Margin="4"
-                            Width="80"
+                            MinWidth="80"
                             GroupName="BaseTheme"
                             Content="{loc:Loc Key=QBDrumMap.Resources.Setting_ThemeDark}"
                             IsChecked="{Binding Setting.BaseTheme, ConverterParameter=Dark, Converter={StaticResource BaseThemeConverter}}" />
@@ -56,7 +56,8 @@
                             Width="110"
                             VerticalContentAlignment="Center"
                             HorizontalContentAlignment="Center"
-                            Content="{loc:Loc Key=QBDrumMap.Resources.Setting_AccentColor}" />
+                            Content="{loc:Loc Key=QBDrumMap.Resources.Setting_AccentColor}"
+                            ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.Setting_AccentColor}" />
                         <ComboBox
                             HorizontalAlignment="Left"
                             Width="160"
@@ -65,10 +66,10 @@
                             ItemsSource="{Binding AccentColors}">
                             <ComboBox.ItemTemplate>
                                 <DataTemplate>
-                                    <StackPanel Orientation="Horizontal">
-                                        <Border Width="12" Height="12" Margin="0,0,6,0" Background="{Binding Value}" />
-                                        <TextBlock Text="{Binding Key}" />
-                                    </StackPanel>
+                                    <Grid ColumnDefinitions="Auto,*">
+                                        <Border Grid.Column="0" Width="12" Height="12" Margin="0,0,6,0" VerticalAlignment="Center" Background="{Binding Value}" />
+                                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{Binding Key}" />
+                                    </Grid>
                                 </DataTemplate>
                             </ComboBox.ItemTemplate>
                         </ComboBox>
@@ -79,7 +80,8 @@
                             Width="100"
                             VerticalContentAlignment="Center"
                             HorizontalContentAlignment="Center"
-                            Content="{loc:Loc Key=QBDrumMap.Resources.Setting_Language}" />
+                            Content="{loc:Loc Key=QBDrumMap.Resources.Setting_Language}"
+                            ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.Setting_Language}" />
                         <ComboBox
                             Width="180"
                             SelectedValue="{Binding SelectedLanguageCode}"
@@ -94,14 +96,16 @@
                                         Opacity="0.7" />
                                 </DataTemplate>
                                 <DataTemplate DataType="{x:Type loc:LanguageInfo}">
-                                    <StackPanel Orientation="Horizontal">
+                                    <Grid ColumnDefinitions="Auto,*">
                                         <Image
+                                            Grid.Column="0"
                                             Width="20"
                                             Height="15"
+                                            VerticalAlignment="Center"
                                             Source="{Binding Code, Converter={StaticResource FlagConverter}}"
                                             Margin="0,0,6,0" />
-                                        <TextBlock Text="{Binding DisplayName}" />
-                                    </StackPanel>
+                                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{Binding DisplayName}" />
+                                    </Grid>
                                 </DataTemplate>
                             </ComboBox.DataTemplates>
                             <ComboBox.Styles>
@@ -127,7 +131,8 @@
                             <Label
                                 Width="240"
                                 VerticalContentAlignment="Center"
-                                Content="{loc:Loc Key=QBDrumMap.Resources.Setting_StartUpPage}" />
+                                Content="{loc:Loc Key=QBDrumMap.Resources.Setting_StartUpPage}"
+                                ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.Setting_StartUpPage}" />
                             <ComboBox
                                 Width="180"
                                 SelectedItem="{Binding Setting.StartUpPage, Mode=TwoWay}"
@@ -143,7 +148,8 @@
                         <Label
                             Width="240"
                             VerticalContentAlignment="Center"
-                            Content="{loc:Loc Key=QBDrumMap.Resources.Setting_CubaseInstallPath}" />
+                            Content="{loc:Loc Key=QBDrumMap.Resources.Setting_CubaseInstallPath}"
+                            ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.Setting_CubaseInstallPath}" />
                         <Button
                             DockPanel.Dock="Right"
                             Classes="CommandPanel"

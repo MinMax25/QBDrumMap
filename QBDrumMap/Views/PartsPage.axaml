@@ -9,10 +9,10 @@
     xmlns:vm="using:QBDrumMap.ViewModels.Controls"
     xmlns:controls="using:QBDrumMap.Views.Controls">
     <Grid RowDefinitions="48,*">
-        <StackPanel Grid.Row="0" Margin="{StaticResource MediumLeftMargin}" VerticalAlignment="Center" Orientation="Horizontal">
-            <PathIcon Classes="QBIcon PageIcon" Data="{StaticResource QBDrumMapPartsIcon}" />
-            <TextBlock Classes="PageTitle" Text="{loc:Loc Key=QBDrumMap.Resources.Parts_Title}" />
-        </StackPanel>
+        <Grid Grid.Row="0" Margin="{StaticResource MediumLeftMargin}" VerticalAlignment="Center" ColumnDefinitions="Auto,*">
+            <PathIcon Grid.Column="0" Classes="QBIcon PageIcon" Data="{StaticResource QBDrumMapPartsIcon}" />
+            <TextBlock Grid.Column="1" Classes="PageTitle" Text="{loc:Loc Key=QBDrumMap.Resources.Parts_Title}" />
+        </Grid>
         <Grid Grid.Row="1" Margin="{StaticResource PageContentMargin}" ColumnDefinitions="Auto,*">
             <Expander
                 Grid.Column="0"

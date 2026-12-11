@@ -10,13 +10,14 @@
     xmlns:vm="using:QBDrumMap.ViewModels.Controls"
     xmlns:controls="using:QBDrumMap.Views.Controls">
     <Grid RowDefinitions="32,*">
-        <StackPanel Grid.Row="0" Orientation="Horizontal">
-            <TextBlock
-                Margin="12,0,0,0"
-                VerticalAlignment="Center"
-                FontSize="{StaticResource LargeFontSize}"
-                Text="{Binding Plugin?.Name}" />
-        </StackPanel>
+        <TextBlock
+            Grid.Row="0"
+            Margin="12,0,12,0"
+            VerticalAlignment="Center"
+            FontSize="{StaticResource LargeFontSize}"
+            TextTrimming="CharacterEllipsis"
+            Text="{Binding Plugin?.Name}"
+            ToolTip.Tip="{Binding Plugin?.Name}" />
 
         <Grid Grid.Row="1" RowDefinitions="*,Auto" ColumnDefinitions="Auto,*">
             <Expander
@@ -123,11 +124,11 @@
                 HorizontalAlignment="Stretch"
                 IsExpanded="False">
                 <Expander.Header>
-                    <TextBlock Text="{loc:Loc Key=QBDrumMap.Resources.Label_PluginOptions}" />
+                    <TextBlock Text="{loc:Loc Key=QBDrumMap.Resources.Label_PluginOptions}" TextTrimming="CharacterEllipsis" />
                 </Expander.Header>
                 <StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="2">
-                        <Label Width="140" VerticalContentAlignment="Center" Content="{loc:Loc Key=QBDrumMap.Resources.SoundCheckVelocity}" />
+                        <Label Width="140" VerticalContentAlignment="Center" Content="{loc:Loc Key=QBDrumMap.Resources.SoundCheckVelocity}" ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.SoundCheckVelocity}" />
                         <ComboBox
                             Width="80"
                             SelectedItem="{Binding SoundCheckVelocity, Mode=TwoWay}"
@@ -145,16 +146,17 @@
                     </StackPanel>
 
                     <StackPanel Orientation="Horizontal" Margin="2">
-                        <Label Width="140" VerticalContentAlignment="Center" Content="{loc:Loc Key=QBDrumMap.Resources.Label_PluginType}" />
+                        <Label Width="140" VerticalContentAlignment="Center" Content="{loc:Loc Key=QBDrumMap.Resources.Label_PluginType}" ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.Label_PluginType}" />
                         <ComboBox
                             Width="100"
                             SelectedItem="{Binding Plugin?.PluginType, Mode=TwoWay}"
                             ItemsSource="{Binding KitTypeChoices}" />
                     </StackPanel>
 
-                    <StackPanel Orientation="Horizontal" Margin="2">
-                        <Label Width="140" VerticalContentAlignment="Center" Content="{loc:Loc Key=QBDrumMap.Resources.Setting_MidiInDevice}" />
+                    <DockPanel Margin="2">
+                        <Label DockPanel.Dock="Left" Width="140" VerticalContentAlignment="Center" Content="{loc:Loc Key=QBDrumMap.Resources.Setting_MidiInDevice}" ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.Setting_MidiInDevice}" />
                         <ComboBox
+                            DockPanel.Dock="Left"
                             Width="324"
                             SelectedItem="{Binding MidiInDevice, Mode=TwoWay}"
                             qb:ComboBoxHelper.IsClearEnabled="True"
@@ -162,11 +164,11 @@
                             qb:ComboBoxHelper.ClearCommand="{Binding ClearMidiInDeviceCommand}"
                             qb:ComboBoxHelper.CanClear="{Binding MidiInDevice, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                             ItemsSource="{Binding MidiInDevices}" />
-                        <Label Margin="8,0,0,0" VerticalContentAlignment="Center" Content="{Binding MidiInDevState}" />
-                    </StackPanel>
+                        <Label Margin="8,0,0,0" VerticalContentAlignment="Center" Content="{Binding MidiInDevState}" ToolTip.Tip="{Binding MidiInDevState}" />
+                    </DockPanel>
 
                     <StackPanel Orientation="Horizontal" Margin="2">
-                        <Label Width="140" VerticalContentAlignment="Center" Content="{loc:Loc Key=QBDrumMap.Resources.Setting_MidiInFixedPitch}" />
+                        <Label Width="140" VerticalContentAlignment="Center" Content="{loc:Loc Key=QBDrumMap.Resources.Setting_MidiInFixedPitch}" ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.Setting_MidiInFixedPitch}" />
                         <ComboBox
                             Width="324"
                             SelectedValue="{Binding MidiInFixedPitch, Mode=TwoWay}"
@@ -184,9 +186,10 @@
                         </ComboBox>
                     </StackPanel>
 
-                    <StackPanel Orientation="Horizontal" Margin="2">
-                        <Label Width="140" VerticalContentAlignment="Center" Content="{loc:Loc Key=QBDrumMap.Resources.Setting_MidiOutDevice}" />
+                    <DockPanel Margin="2">
+                        <Label DockPanel.Dock="Left" Width="140" VerticalContentAlignment="Center" Content="{loc:Loc Key=QBDrumMap.Resources.Setting_MidiOutDevice}" ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.Setting_MidiOutDevice}" />
                         <ComboBox
+                            DockPanel.Dock="Left"
                             Width="324"
                             SelectedItem="{Binding Plugin?.MidiOutDevice, Mode=TwoWay}"
                             qb:ComboBoxHelper.IsClearEnabled="True"
@@ -194,11 +197,11 @@
                             qb:ComboBoxHelper.ClearCommand="{Binding ClearMidiOutDeviceCommand}"
                             qb:ComboBoxHelper.CanClear="{Binding Plugin?.MidiOutDevice, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                             ItemsSource="{Binding MidiOutDevices}" />
-                        <Label Margin="8,0,0,0" VerticalContentAlignment="Center" Content="{Binding MidiOutDevState}" />
-                    </StackPanel>
+                        <Label Margin="8,0,0,0" VerticalContentAlignment="Center" Content="{Binding MidiOutDevState}" ToolTip.Tip="{Binding MidiOutDevState}" />
+                    </DockPanel>
 
                     <StackPanel Orientation="Horizontal" Margin="2">
-                        <Label Width="140" VerticalContentAlignment="Center" Content="{loc:Loc Key=QBDrumMap.Resources.Setting_MidiOutChannel}" />
+                        <Label Width="140" VerticalContentAlignment="Center" Content="{loc:Loc Key=QBDrumMap.Resources.Setting_MidiOutChannel}" ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.Setting_MidiOutChannel}" />
                         <ComboBox
                             Width="300"
                             SelectedItem="{Binding Plugin?.SoundCheckChannel, Mode=TwoWay}"

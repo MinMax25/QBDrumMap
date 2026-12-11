@@ -18,7 +18,7 @@
     <Grid Margin="16">
         <DockPanel>
             <DockPanel DockPanel.Dock="Top" Margin="4">
-                <Label MinWidth="100" VerticalContentAlignment="Center" Content="{loc:Loc Key=QBDrumMap.Resources.Label_Articulation}" />
+                <Label MinWidth="100" MaxWidth="180" VerticalContentAlignment="Center" Content="{loc:Loc Key=QBDrumMap.Resources.Label_Articulation}" ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.Label_Articulation}" />
                 <TextBox
                     Classes="qb-clear-text"
                     PlaceholderText="{loc:Loc Key=QBDrumMap.Resources.Label_ArticulationFilter}"

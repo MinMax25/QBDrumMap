@@ -17,12 +17,12 @@
     <Grid Margin="16" RowDefinitions="Auto,*">
         <StackPanel Grid.Row="0" Margin="0,0,0,8">
             <DockPanel Margin="2">
-                <Label Width="80" FontSize="20" Content="{loc:Loc Key=QBDrumMap.Resources.Label_Plugin}" />
-                <TextBlock FontSize="20" VerticalAlignment="Center" Text="{Binding Plugin.Name}" />
+                <Label Width="80" FontSize="20" Content="{loc:Loc Key=QBDrumMap.Resources.Label_Plugin}" ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.Label_Plugin}" />
+                <TextBlock FontSize="20" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding Plugin.Name}" ToolTip.Tip="{Binding Plugin.Name}" />
             </DockPanel>
             <DockPanel Margin="2">
-                <Label Width="80" FontSize="20" Content="{loc:Loc Key=QBDrumMap.Resources.Label_Kit}" />
-                <TextBlock FontSize="20" VerticalAlignment="Center" Text="{Binding Kit.Name}" />
+                <Label Width="80" FontSize="20" Content="{loc:Loc Key=QBDrumMap.Resources.Label_Kit}" ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.Label_Kit}" />
+                <TextBlock FontSize="20" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding Kit.Name}" ToolTip.Tip="{Binding Kit.Name}" />
             </DockPanel>
         </StackPanel>
         <Grid Grid.Row="1" RowDefinitions="*,Auto">

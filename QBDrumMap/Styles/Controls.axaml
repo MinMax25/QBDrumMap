@@ -1,6 +1,7 @@
 <Styles
     xmlns="https://github.com/avaloniaui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:bhlocal="using:QBDrumMap.Behaviors">
 
     <Styles.Resources>
         <CornerRadius x:Key="PanelCornerRadius">8</CornerRadius>
@@ -42,12 +43,37 @@
             <ControlTemplate>
                 <Border Background="{DynamicResource QBPanelBackground}" BorderBrush="{DynamicResource QBSubtleBorder}" BorderThickness="1" CornerRadius="{StaticResource PanelCornerRadius}">
                     <DockPanel>
-                        <ContentPresenter DockPanel.Dock="Top" Margin="16,12,16,4" Content="{TemplateBinding Header}" FontSize="14" FontWeight="SemiBold" />
+                        <ContentPresenter x:Name="PART_HeaderPresenter" DockPanel.Dock="Top" Margin="16,12,16,4" Content="{TemplateBinding Header}" FontSize="14" FontWeight="SemiBold" />
                         <ContentPresenter Padding="{TemplateBinding Padding}" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
                     </DockPanel>
                 </Border>
             </ControlTemplate>
         </Setter>
+    </Style>
+
+    <!-- テキスト見切れ対策（共通スタイル） -->
+    <Style Selector="HeaderedContentControl.GroupBox /template/ ContentPresenter#PART_HeaderPresenter TextBlock">
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style Selector="Label /template/ ContentPresenter TextBlock">
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style Selector="CheckBox /template/ ContentPresenter TextBlock">
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="Button.Action /template/ ContentPresenter TextBlock">
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style Selector="ComboBox TextBlock">
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style Selector="DataGrid.Standard DataGridCell TextBlock">
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="bhlocal:TrimmedTextToolTip.IsEnabled" Value="True" />
+    </Style>
+    <Style Selector="DataGrid.Standard DataGridColumnHeader TextBlock">
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="bhlocal:TrimmedTextToolTip.IsEnabled" Value="True" />
     </Style>
 
     <!-- Button -->
