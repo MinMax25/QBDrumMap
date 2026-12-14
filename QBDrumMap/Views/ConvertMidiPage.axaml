@@ -161,8 +161,7 @@
                         <DataGridTextColumn
                             Header="{loc:Loc Key=QBDrumMap.Resources.Label_Kit}"
                             Binding="{Binding KitName}"
-                            Width="*"
-                            MinWidth="200"
+                            Width="300"
                             IsReadOnly="True" />
                         <DataGridTemplateColumn Width="Auto" CanUserResize="False" CanUserSort="False">
                             <DataGridTemplateColumn.CellTemplate>
@@ -171,13 +170,8 @@
                                         Classes="MidiDragHandle"
                                         Margin="4,2"
                                         Padding="6,1"
-                                        CornerRadius="3"
-                                        BorderThickness="1"
-                                        BorderBrush="{DynamicResource SystemControlForegroundBaseMediumLowBrush}"
-                                        Background="{DynamicResource SystemControlBackgroundAltHighBrush}"
                                         HorizontalAlignment="Center"
                                         VerticalAlignment="Center"
-                                        Cursor="Hand"
                                         IsEnabled="{Binding $parent[UserControl].DataContext.CanDragMidi}"
                                         ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.Tooltip_DragMidi}"
                                         PointerPressed="OnMidiDragPointerPressed"

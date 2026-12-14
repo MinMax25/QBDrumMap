@@ -146,6 +146,24 @@
         <Setter Property="Background" Value="{DynamicResource QBTileBackground}" />
         <Setter Property="CornerRadius" Value="{StaticResource PanelCornerRadius}" />
     </Style>
+    <Style Selector="Border.MidiDragHandle">
+        <Setter Property="Background" Value="{DynamicResource QBTileBackground}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource QBSubtleBorder}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="3" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Border.MidiDragHandle TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource QBPrimaryText}" />
+    </Style>
+    <Style Selector="Border.MidiDragHandle:pointerover">
+        <Setter Property="Background" Value="{DynamicResource ExpanderHeaderBackgroundPointerOver}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource SystemAccentColor}" />
+    </Style>
+    <Style Selector="Border.MidiDragHandle:disabled">
+        <Setter Property="Opacity" Value="0.45" />
+        <Setter Property="Cursor" Value="Arrow" />
+    </Style>
     <!-- アイコン -->
     <!-- PathIcon標準は図形の外接矩形へ拡大するため、24x24の設計枠を保って描画する -->
     <Style Selector="PathIcon.QBIcon">
