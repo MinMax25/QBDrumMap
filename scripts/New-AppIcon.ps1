@@ -76,18 +76,18 @@ function Render-MasterIcon {
         $scale = $canvasSize / 256.0
         $g.ScaleTransform($scale, $scale)
 
-        $tileFill = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 244, 245, 247))
-        $darkFill = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 30, 34, 40))
-        $charcoalFill = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 43, 47, 54))
-        $snareFill = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 75, 82, 94))
+        $tileFill = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::White)
+        $darkFill = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::Black)
+        $charcoalFill = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::Black)
+        $snareFill = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::Black)
         $whiteBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::White)
 
-        $tilePen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 43, 47, 54), 8.0)
-        $standPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 43, 47, 54), 9.0)
+        $tilePen = New-Object System.Drawing.Pen([System.Drawing.Color]::Black, 8.0)
+        $standPen = New-Object System.Drawing.Pen([System.Drawing.Color]::Black, 9.0)
         $standPen.StartCap = [System.Drawing.Drawing2D.LineCap]::Round
         $standPen.EndCap = [System.Drawing.Drawing2D.LineCap]::Round
-        $tomPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 30, 34, 40), 4.0)
-        $snarePen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 30, 34, 40), 5.0)
+        $tomPen = New-Object System.Drawing.Pen([System.Drawing.Color]::Black, 4.0)
+        $snarePen = New-Object System.Drawing.Pen([System.Drawing.Color]::Black, 5.0)
 
         # Rounded tile background
         $tilePath = New-RoundedRectPath 10 10 236 236 44
@@ -254,7 +254,9 @@ finally {
 
 # 3. Generate light/dark comparison preview PNG (256, 128, 64, 48, 32, 24, 16px)
 $previewSizes = @(256, 128, 64, 48, 32, 24, 16)
-$bmp16 = Resize-Bitmap -src $logoBmp -size 16
+$icon16 = New-Object System.Drawing.Icon($qbIcoPath, 16, 16)
+$bmp16 = $icon16.ToBitmap()
+$icon16.Dispose()
 $renderedBitmaps[16] = $bmp16
 
 $previewW = 860
