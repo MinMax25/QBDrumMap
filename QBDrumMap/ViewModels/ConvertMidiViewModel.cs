@@ -24,10 +24,12 @@ public partial class ConvertMidiViewModel : KitListViewModelBase
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ConvertCommand))]
+    [NotifyPropertyChangedFor(nameof(CanDragMidi))]
     private Kit _baseOn;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ConvertCommand))]
+    [NotifyPropertyChangedFor(nameof(CanDragMidi))]
     private string _lastConvertMIDIFilePath = string.Empty;
 
     public ISettingService Setting => _settingService;
@@ -40,8 +42,11 @@ public partial class ConvertMidiViewModel : KitListViewModelBase
             .SelectMany(x => x.Kits.OrderBy(k => k.DisplayOrder))
             .ToArray();
 
+    public bool CanDragMidi =>
+        !string.IsNullOrWhiteSpace(LastConvertMIDIFilePath) && BaseOn != null;
+
     private bool CanConvert =>
-        !string.IsNullOrWhiteSpace(LastConvertMIDIFilePath) && BaseOn != null && CheckedKitsCount > 0;
+        CanDragMidi && CheckedKitsCount > 0;
 
     public ConvertMidiViewModel(
         MapData mapData,
@@ -204,16 +209,8 @@ public partial class ConvertMidiViewModel : KitListViewModelBase
 
         foreach (var drumKit in checkedKits)
         {
-            dstMIDI = new MidiData(baseMIDI.Division);
             ArticulationMap dstArticMap = ArticulationMap.GetArticulationMap(_mapData, drumKit.KitName);
-
-            Track dstTrack = new(dstMIDI);
-            dstTrack.EventAdd(new MidiEvent(dstTrack) { AbsoluteTick = 0, Message = new SequenceTrackName(drumKit.KitName) });
-
-            ConvertChannelEvents(channelEvents, baseArticMap, dstArticMap, dstTrack);
-
-            dstMIDI.AddTrack(dstTrack);
-            dstMIDI.Organize();
+            dstMIDI = CreateSingleKitFormat0Midi(baseMIDI, baseArticMap, dstArticMap, drumKit.KitName, channelEvents);
 
             dstMIDI.FilePath = batch.ResolveFile(convertedFilePath, drumKit.KitName, ".mid", checkFileSystem: true);
             SMFConverter.SaveMidiData(dstMIDI, filter: false);
@@ -221,6 +218,100 @@ public partial class ConvertMidiViewModel : KitListViewModelBase
         }
 
         SafeOutputPath.WriteMidiFormat0Manifest(baseDir, convertedFilePath, generatedFiles);
+    }
+
+    public bool TryCreateDragMidiFile(string kitName, out string outputPath, out string errorMessage, string tempDirectory = null)
+    {
+        outputPath = null;
+        errorMessage = null;
+
+        if (!CanDragMidi || string.IsNullOrWhiteSpace(kitName))
+        {
+            return false;
+        }
+
+        if (!File.Exists(LastConvertMIDIFilePath))
+        {
+            LastConvertMIDIFilePath = string.Empty;
+            errorMessage = Text("Alert_FileNotFound", "File not found.");
+            return false;
+        }
+
+        string reservedPath = null;
+        try
+        {
+            MidiData baseMIDI = SMFLoader.Load(LastConvertMIDIFilePath);
+            ArticulationMap baseArticMap = ArticulationMap.GetArticulationMap(_mapData, BaseOn.Name);
+            ArticulationMap dstArticMap = ArticulationMap.GetArticulationMap(_mapData, kitName);
+            var channelEvents = baseMIDI.GetAllEvents().Where(x => x.Channel > 0).ToList();
+
+            MidiData dstMIDI = CreateSingleKitFormat0Midi(baseMIDI, baseArticMap, dstArticMap, kitName, channelEvents);
+            string targetTempDir = string.IsNullOrWhiteSpace(tempDirectory)
+                ? MidiDragDropTempStorage.GetDefaultTempDirectory()
+                : tempDirectory;
+
+            reservedPath = MidiDragDropTempStorage.ReserveUniqueMidiFilePath(targetTempDir, LastConvertMIDIFilePath, kitName);
+            dstMIDI.FilePath = reservedPath;
+            SMFConverter.SaveMidiData(dstMIDI, filter: false);
+            MidiDragDropTempStorage.VerifyGeneratedFile(reservedPath);
+
+            outputPath = reservedPath;
+            return true;
+        }
+        catch (Exception ex)
+        {
+            if (!string.IsNullOrWhiteSpace(reservedPath))
+            {
+                try
+                {
+                    if (File.Exists(reservedPath))
+                    {
+                        File.Delete(reservedPath);
+                    }
+                }
+                catch (Exception cleanupEx)
+                {
+                    Trace.TraceWarning($"[ConvertMidiViewModel] Failed to remove partial temp file '{reservedPath}': {cleanupEx.Message}");
+                }
+            }
+
+            string title = string.Format(Text("Title_ConvertBaseOnKit", "Convert Base On Kit = '{0}'"), BaseOn?.Name);
+            Trace.TraceError($"[ConvertMidiViewModel] Drag MIDI '{kitName}' ({title}): {ex}");
+            Debug.WriteLine($"[ConvertMidiViewModel] Drag MIDI '{kitName}' ({title}): {ex}");
+            errorMessage = ex is SafeOutputPathException
+                ? Text("Error_InvalidOutputPath", "The output path is invalid or cannot be accessed safely.")
+                : Text("MIDIError", "An error occurred during MIDI data processing");
+            return false;
+        }
+    }
+
+    public async Task ShowDragErrorAsync(string errorMessage)
+    {
+        if (string.IsNullOrWhiteSpace(errorMessage))
+        {
+            return;
+        }
+
+        string title = string.Format(Text("Title_ConvertBaseOnKit", "Convert Base On Kit = '{0}'"), BaseOn?.Name);
+        await _dialog.ShowErrorAsync(errorMessage, title);
+    }
+
+    private static MidiData CreateSingleKitFormat0Midi(
+        MidiData baseMIDI,
+        ArticulationMap baseArticMap,
+        ArticulationMap dstArticMap,
+        string kitName,
+        List<MidiEvent> channelEvents)
+    {
+        MidiData dstMIDI = new(baseMIDI.Division);
+        Track dstTrack = new(dstMIDI);
+        dstTrack.EventAdd(new MidiEvent(dstTrack) { AbsoluteTick = 0, Message = new SequenceTrackName(kitName) });
+
+        ConvertChannelEvents(channelEvents, baseArticMap, dstArticMap, dstTrack);
+
+        dstMIDI.AddTrack(dstTrack);
+        dstMIDI.Organize();
+        return dstMIDI;
     }
 
     private void ConvertToFormat1(MidiData baseMIDI, ArticulationMap baseArticMap, List<MidiEvent> systemEvents, List<MidiEvent> channelEvents)

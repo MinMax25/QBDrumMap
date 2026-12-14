@@ -573,4 +573,10 @@ Raison :
   <data name="About_Version" xml:space="preserve">
     <value>Version {0}</value>
   </data>
+  <data name="Label_DragMidi" xml:space="preserve">
+    <value>MIDI</value>
+  </data>
+  <data name="Tooltip_DragMidi" xml:space="preserve">
+    <value>Glissez pour exporter un fichier MIDI converti (Format 0) pour ce kit. Les notes non assignées ne sont pas incluses.</value>
+  </data>
 </root>

@@ -573,4 +573,10 @@
   <data name="About_Version" xml:space="preserve">
     <value>版本 {0}</value>
   </data>
+  <data name="Label_DragMidi" xml:space="preserve">
+    <value>MIDI</value>
+  </data>
+  <data name="Tooltip_DragMidi" xml:space="preserve">
+    <value>拖动以导出此鼓组的转换后 MIDI 文件（Format 0）。不包含未映射的音符。</value>
+  </data>
 </root>

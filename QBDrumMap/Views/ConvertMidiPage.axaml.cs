@@ -1,14 +1,24 @@
+using System.Diagnostics;
 using System.IO;
 using System.Windows.Input;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Platform.Storage;
+using QBDrumMap.Class.MapModels;
 using QBDrumMap.ViewModels;
 
 namespace QBDrumMap.Views;
 
 public partial class ConvertMidiPage : UserControl
 {
+    private const double DragThresholdPixels = 4.0;
+
+    private Point? _dragStartPoint;
+    private PointerPressedEventArgs _dragPressedEventArgs;
+    private KitListItem _dragKitItem;
+    private bool _isDragging;
+
     public ConvertMidiPage()
     {
         InitializeComponent();
@@ -20,6 +30,121 @@ public partial class ConvertMidiPage : UserControl
         : this()
     {
         DataContext = viewModel;
+    }
+
+    private void OnMidiDragPointerPressed(object sender, PointerPressedEventArgs e)
+    {
+        if (sender is not Control control
+            || DataContext is not ConvertMidiViewModel { CanDragMidi: true }
+            || control.DataContext is not KitListItem kitItem)
+        {
+            return;
+        }
+
+        if (!e.GetCurrentPoint(control).Properties.IsLeftButtonPressed)
+        {
+            return;
+        }
+
+        _dragStartPoint = e.GetPosition(control);
+        _dragPressedEventArgs = e;
+        _dragKitItem = kitItem;
+        _isDragging = false;
+        e.Handled = true;
+    }
+
+    private async void OnMidiDragPointerMoved(object sender, PointerEventArgs e)
+    {
+        if (sender is not Control control
+            || _dragStartPoint is not Point startPoint
+            || _dragPressedEventArgs is not PointerPressedEventArgs pressedArgs
+            || _isDragging
+            || _dragKitItem is not KitListItem kitItem)
+        {
+            return;
+        }
+
+        if (!e.GetCurrentPoint(control).Properties.IsLeftButtonPressed)
+        {
+            ResetDragState();
+            return;
+        }
+
+        Point currentPoint = e.GetPosition(control);
+        double dx = currentPoint.X - startPoint.X;
+        double dy = currentPoint.Y - startPoint.Y;
+        if (Math.Sqrt((dx * dx) + (dy * dy)) < DragThresholdPixels)
+        {
+            return;
+        }
+
+        _isDragging = true;
+        _dragStartPoint = null;
+        _dragPressedEventArgs = null;
+        e.Handled = true;
+
+        if (DataContext is not ConvertMidiViewModel vm)
+        {
+            ResetDragState();
+            return;
+        }
+
+        try
+        {
+            if (!vm.TryCreateDragMidiFile(kitItem.KitName, out string midiPath, out string errorMessage))
+            {
+                await vm.ShowDragErrorAsync(errorMessage);
+                return;
+            }
+
+            var storageProvider = TopLevel.GetTopLevel(this)?.StorageProvider;
+            if (storageProvider == null)
+            {
+                return;
+            }
+
+            var storageFile = await storageProvider.TryGetFileFromPathAsync(midiPath);
+            if (storageFile == null)
+            {
+                return;
+            }
+
+            using var dataTransfer = new DataTransfer();
+            dataTransfer.Add(DataTransferItem.CreateFile(storageFile));
+            await DragDrop.DoDragDropAsync(pressedArgs, dataTransfer, DragDropEffects.Copy);
+        }
+        catch (Exception ex)
+        {
+            Trace.TraceError($"[ConvertMidiPage] MIDI drag-and-drop failed: {ex}");
+        }
+        finally
+        {
+            ResetDragState();
+        }
+    }
+
+    private void OnMidiDragPointerReleased(object sender, PointerReleasedEventArgs e)
+    {
+        if (!_isDragging)
+        {
+            ResetDragState();
+        }
+    }
+
+    private void OnMidiDragPointerCaptureLost(object sender, PointerCaptureLostEventArgs e)
+    {
+        if (!_isDragging)
+        {
+            ResetDragState();
+        }
+    }
+
+    private void ResetDragState()
+    {
+        _dragStartPoint = null;
+        _dragPressedEventArgs = null;
+        _dragKitItem = null;
+        _isDragging = false;
     }
 
     private void OnDragOver(object sender, DragEventArgs e)
@@ -44,7 +169,7 @@ public partial class ConvertMidiPage : UserControl
     {
         command = null;
         path = null;
-        if (DataContext is not ConvertMidiViewModel vm || (e.DragEffects & DragDropEffects.Copy) == 0)
+        if (_isDragging || DataContext is not ConvertMidiViewModel vm || (e.DragEffects & DragDropEffects.Copy) == 0)
         {
             return false;
         }

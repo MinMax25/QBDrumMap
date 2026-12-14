@@ -449,4 +449,10 @@
   <data name="About_Version" xml:space="preserve">
     <value>バージョン {0}</value>
   </data>
+  <data name="Label_DragMidi" xml:space="preserve">
+    <value>MIDI</value>
+  </data>
+  <data name="Tooltip_DragMidi" xml:space="preserve">
+    <value>ドラッグしてこのキット向けに変換したMIDIファイル（Format 0）を出力します（未割り当てノートは含まれません）。</value>
+  </data>
 </root>

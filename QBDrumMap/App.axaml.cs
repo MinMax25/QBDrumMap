@@ -21,6 +21,7 @@ using QBDrumMap.Contracts.Services;
 using QBDrumMap.Contracts.Views;
 using QBDrumMap.Models;
 using QBDrumMap.Services;
+using QBDrumMap.Utilities;
 
 namespace QBDrumMap;
 
@@ -55,6 +56,15 @@ public partial class App
     private void OnStartup(IClassicDesktopStyleApplicationLifetime desktop)
     {
         Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+
+        try
+        {
+            MidiDragDropTempStorage.CleanupExpiredTempFiles();
+        }
+        catch (Exception ex)
+        {
+            Trace.TraceWarning($"[App] Failed to clean up temporary MIDI drag-and-drop files: {ex.Message}");
+        }
 
         var appLocation = Path.GetDirectoryName(Assembly.GetEntryAssembly().Location);
 

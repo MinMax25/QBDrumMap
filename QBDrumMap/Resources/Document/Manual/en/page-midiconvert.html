@@ -3,6 +3,9 @@
 <body><main class="container">
 <h1>Convert MIDI</h1>
 <h2 id="howtouse">How to use</h2><ol><li>Choose the source kit under Base On Kit.</li><li>Use the file button beside Select MIDI File to choose a <code>.mid</code> file, or drop one onto the page.</li><li>Choose Format0 or Format1 under Convert To, check one or more destination Kits, and choose Convert.</li></ol>
+<h3>Single-Kit Drag &amp; Drop Output</h3>
+<p>When both Base On Kit and the input MIDI file are valid, you can drag the <code>MIDI</code> label at the right end of any Kit row directly into a DAW or folder to export a converted single-kit MIDI file (Format 0). This works independently of row checkboxes and row selection.</p>
+<ul><li>Single-kit drag &amp; drop outputs only the notes mapped to that target Kit and does not include a separate unmapped-notes output (<code>#&lt;source kit&gt;</code>). Use batch Convert when you also need the unmapped-notes output.</li><li>Temporary files generated during drag are saved in <code>%APPDATA%\QBDrumMap\Temp</code> and are not deleted immediately after drop. Temporary <code>.mid</code> files older than 24 hours are automatically cleaned up on application startup.</li></ul>
 <h3>Target Kits</h3>
 <p>Use the checkbox beside each Kit to include it. Checked rows are highlighted. Ordinary row selection is independent of the checkboxes. The Export and Convert MIDI pages keep separate check states.</p>
 <ul><li><strong>Select All</strong>: Check every Kit.</li><li><strong>Clear All</strong>: Uncheck every Kit.</li><li><strong>Select Range</strong>: Check at least two Kits, then use this command to check every Kit between the first and last checked rows in list order. The range can span groups and includes Kits in collapsed groups.</li><li><strong>Expand All</strong> and <strong>Shrink All</strong>: Expand or collapse all groups.</li></ul>

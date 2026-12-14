@@ -449,4 +449,10 @@ Reason:
   <data name="About_Version" xml:space="preserve">
     <value>Version {0}</value>
   </data>
+  <data name="Label_DragMidi" xml:space="preserve">
+    <value>MIDI</value>
+  </data>
+  <data name="Tooltip_DragMidi" xml:space="preserve">
+    <value>Drag to export a converted MIDI file (Format 0) for this Kit. Unmapped notes are not included.</value>
+  </data>
 </root>

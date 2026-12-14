@@ -161,8 +161,39 @@
                         <DataGridTextColumn
                             Header="{loc:Loc Key=QBDrumMap.Resources.Label_Kit}"
                             Binding="{Binding KitName}"
-                            Width="300"
+                            Width="*"
+                            MinWidth="200"
                             IsReadOnly="True" />
+                        <DataGridTemplateColumn Width="Auto" CanUserResize="False" CanUserSort="False">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Border
+                                        Classes="MidiDragHandle"
+                                        Margin="4,2"
+                                        Padding="6,1"
+                                        CornerRadius="3"
+                                        BorderThickness="1"
+                                        BorderBrush="{DynamicResource SystemControlForegroundBaseMediumLowBrush}"
+                                        Background="{DynamicResource SystemControlBackgroundAltHighBrush}"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        Cursor="Hand"
+                                        IsEnabled="{Binding $parent[UserControl].DataContext.CanDragMidi}"
+                                        ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.Tooltip_DragMidi}"
+                                        PointerPressed="OnMidiDragPointerPressed"
+                                        PointerMoved="OnMidiDragPointerMoved"
+                                        PointerReleased="OnMidiDragPointerReleased"
+                                        PointerCaptureLost="OnMidiDragPointerCaptureLost">
+                                        <TextBlock
+                                            Text="{loc:Loc Key=QBDrumMap.Resources.Label_DragMidi}"
+                                            FontSize="11"
+                                            FontWeight="SemiBold"
+                                            VerticalAlignment="Center"
+                                            HorizontalAlignment="Center" />
+                                    </Border>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
                     </DataGrid.Columns>
                 </DataGrid>
                 <ctrl:CheckedGridStatusBar

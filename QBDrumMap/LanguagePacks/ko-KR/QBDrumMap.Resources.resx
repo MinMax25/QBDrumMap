@@ -573,4 +573,10 @@
   <data name="About_Version" xml:space="preserve">
     <value>버전 {0}</value>
   </data>
+  <data name="Label_DragMidi" xml:space="preserve">
+    <value>MIDI</value>
+  </data>
+  <data name="Tooltip_DragMidi" xml:space="preserve">
+    <value>드래그하여 이 키트용으로 변환된 MIDI 파일(Format 0)을 내보냅니다. 매핑되지 않은 노트는 포함되지 않습니다.</value>
+  </data>
 </root>
