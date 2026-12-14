@@ -5,14 +5,14 @@
     xmlns:loc="using:libQBAvalonia.Localization"
     xmlns:vm="using:QBDrumMap.ViewModels"
     x:DataType="vm:AboutViewModel"
-    Title="{Binding Title}" Icon="/Resources/QB.ico"
+    Title="{Binding Title}" Icon="/Resources/QBDrumMap.ico"
     WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
     CanMinimize="False" CanMaximize="False"
     Width="680" Height="540" MinWidth="460" MinHeight="380"
     Background="{DynamicResource QBWorkspaceBackground}">
     <Grid Margin="24" RowDefinitions="Auto,*,Auto" RowSpacing="16">
         <Grid ColumnDefinitions="72,*" ColumnSpacing="16">
-            <Image Width="64" Height="64" Source="/Resources/QB.ico" />
+            <Image Width="64" Height="64" Source="/Resources/QBDrumMap.ico" />
             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
                 <TextBlock Text="{Binding ApplicationName}" FontSize="22" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                 <TextBlock Text="{Binding Version}" Foreground="{DynamicResource QBSecondaryText}" TextTrimming="CharacterEllipsis" />

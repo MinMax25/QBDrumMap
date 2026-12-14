@@ -7,7 +7,7 @@
     xmlns:bhqb="using:libQBAvalonia.Behaviors"
     xmlns:loc="using:libQBAvalonia.Localization"
     Title="{loc:Loc Key=QBDrumMap.Resources.Label_Articulations}"
-    Icon="/Resources/QB.ico"
+    Icon="/Resources/QBDrumMap.ico"
     WindowStartupLocation="CenterOwner"
     CanResize="False"
     CanMinimize="False"

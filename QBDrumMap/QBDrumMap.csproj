@@ -9,7 +9,7 @@
     <!-- XAMLは従来の反射バインディング前提で書かれており、x:DataTypeを持たない -->
     <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
     <LangVersion>latest</LangVersion>
-    <ApplicationIcon>Resources\QB.ico</ApplicationIcon>
+    <ApplicationIcon>Resources\QBDrumMap.ico</ApplicationIcon>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
     <Version>3.0.1</Version>
     <AssemblyVersion>3.0.1.0</AssemblyVersion>
@@ -23,7 +23,7 @@
     <Content Include="DrumMap.qbd">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="Resources\QB.ico">
+    <Content Include="Resources\QBDrumMap.ico">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
     <Content Include="Resources\Flags\*.png">
@@ -38,7 +38,7 @@
     <Content Include="Resources\Document\Manual\**\*.*">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <AvaloniaResource Include="Resources\QB.ico" />
+    <AvaloniaResource Include="Resources\QBDrumMap.ico" />
   </ItemGroup>
 
   <ItemGroup>

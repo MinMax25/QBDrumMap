@@ -7,7 +7,7 @@
     xmlns:bh="using:Avalonia.Xaml.Interactivity"
     xmlns:bhqb="using:libQBAvalonia.Behaviors"
     Title="{loc:Loc Key=QBDrumMap.Resources.Title_ArticulationMap}"
-    Icon="/Resources/QB.ico"
+    Icon="/Resources/QBDrumMap.ico"
     WindowStartupLocation="CenterOwner"
     ShowInTaskbar="False"
     KeyDown="OnKeyDown"
