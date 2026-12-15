@@ -7,17 +7,17 @@
 [![libMidi 2.1.0](https://img.shields.io/badge/libMidi-2.1.0-teal)](https://www.nuget.org/packages/libMidi/2.1.0)
 [![libQBAvalonia 2.0.0](https://img.shields.io/badge/libQBAvalonia-2.0.0-slateblue)](https://www.nuget.org/packages/libQBAvalonia/2.0.0)
 
-QBDrumMapは、音源ごとに異なるMIDIノートの割り当てや奏法を一元管理し、DAW用のドラムマップを作るWindowsアプリです。3.0.0は、従来のWPF版QBDrumMapを引き継ぐAvalonia版です。
+QBDrumMapは、音源ごとに異なるMIDIノートの割り当てや奏法を一元管理し、DAW用のドラムマップを作るWindowsアプリです。3.0系は、従来のWPF版QBDrumMapを引き継ぐAvalonia版です。
 
-QBDrumMap is a Windows drum map editor for managing MIDI note assignments and articulations across drum instruments and exporting maps for DAWs. Version 3.0.0 continues the original WPF application with an Avalonia interface.
+QBDrumMap is a Windows drum map editor for managing MIDI note assignments and articulations across drum instruments and exporting maps for DAWs. The 3.0 series continues the original WPF application with an Avalonia interface.
 
-![QBDrumMap 3.0.0のプラグイン画面。音源、選択中のキット、ピッチ一覧を表示。 / The Avalonia Plugin page showing instruments, the selected kit, and its pitch list.](QBDrumMap/Resources/Document/Manual/ja/image/plugin-kit-pitch.png)
+![QBDrumMap 3.0.1のプラグイン画面。音源、選択中のキット、ピッチ一覧を表示。 / The Avalonia Plugin page showing instruments, the selected kit, and its pitch list.](QBDrumMap/Resources/Document/Manual/ja/image/plugin-kit-pitch.png)
 
 **目次 | Contents**
 
 - [ダウンロードと動作環境 / Downloads and requirements](#配布と動作環境--downloads-and-requirements)
 - [導入・更新・削除 / Install, update, and uninstall](#導入更新アンインストール--install-update-and-uninstall)
-- [旧版からの移行 / Migration](#旧版からの手動移行)
+- [WPF版からの移行 / Migration from WPF](#wpf版からの手動移行)
 - [開発環境 / Build and test](#開発環境の準備)
 
 ## 主な機能 / Features
@@ -26,9 +26,12 @@ QBDrumMap is a Windows drum map editor for managing MIDI note assignments and ar
 - Studio One用 `.pitchlist`、Cubase用 `.drm`、REAPER用Luaスクリプト、テキスト `.tsv` などを出力できます。
 - キット間の奏法の対応を使って、MIDI Format 0／1のファイルを別の音源向けに変換できます。Windows MIDI出力を設定すると、編集中に試聴できます。
 
+- 変換先キット別のMIDIファイルや、基準キットで未割り当てのノートを、Format 0のMIDIファイルとしてDAWなどへドラッグ＆ドロップで出力できます。
+
 - Manage plugins, kits, pitches, parts, and articulations in QBD files.
 - Export Studio One `.pitchlist`, Cubase `.drm`, REAPER Lua scripts, and text `.tsv`, among other formats.
 - Use articulation mappings between kits to convert MIDI files in Format 0 or 1 for a different instrument. Set up a Windows MIDI output device to audition notes while editing.
+- Drag and drop a converted MIDI file for an individual target kit, or notes unassigned in the source kit, into a DAW or another application. Both drag outputs use MIDI Format 0.
 
 Cubaseのスコア表示指定は、Doricoエンジンを採用したCubase 14以降に対応します。Cubase 13以前ではこの指定は無効です。ドラムマップ出力など、ほかの機能の対応条件はスコア表示指定と個別です。
 
@@ -71,11 +74,11 @@ Download from the Releases page of this repository and check the release version
 
 ## 導入・更新・アンインストール / Install, update, and uninstall
 
-1. **導入するには**、本体ZIPを展開し、`QBDrumMap.exe` を実行します。付属の `Resources/` などは展開したときの配置を保ってください。旧版の設定を使う場合は、初回起動前に[手動移行](#旧版からの手動移行)を行います。
+1. **導入するには**、本体ZIPを展開し、`QBDrumMap.exe` を実行します。付属の `Resources/` などは展開したときの配置を保ってください。WPF版の設定を引き継ぐ場合は、初回起動前に[手動移行](#wpf版からの手動移行)を行います。Avalonia版3.0.0から更新する場合は手動移行は不要です。
 2. **更新するには**、アプリを終了し、自分のQBDファイルと設定をバックアップします。新しい本体ZIPを別のフォルダーに展開し、必要に応じて、その版に対応する追加言語パックを導入してください。設定は同じユーザーの `%APPDATA%\QBDrumMap` に保存されます。
 3. **アンインストールするには**、アプリを終了し、残したいQBDファイルや言語パックを別の場所に移してから、アプリのフォルダーを削除します。設定も不要なら `%APPDATA%\QBDrumMap` を削除できます。
 
-1. **To install**, extract the main ZIP and run `QBDrumMap.exe`. Keep `Resources/` and the other bundled files in their extracted locations. To keep settings from an earlier version, [migrate them manually](#migration-from-earlier-versions) before the first launch.
+1. **To install**, extract the main ZIP and run `QBDrumMap.exe`. Keep `Resources/` and the other bundled files in their extracted locations. To carry over settings from the WPF version, [migrate them manually](#migration-from-wpf) before the first launch. Manual migration is not required when updating from Avalonia version 3.0.0.
 2. **To update**, close the app and back up your QBD files and settings. Extract the new main ZIP to a separate folder and install any matching optional language packs. Settings for the same Windows user are stored in `%APPDATA%\QBDrumMap`.
 3. **To uninstall**, close the app, move any QBD files or language packs you want to keep, and delete the application folder. You can also delete `%APPDATA%\QBDrumMap` if you no longer need your settings.
 
@@ -91,9 +94,9 @@ Product, kit, and instrument names in the sample are used to identify the produc
 
 ## 操作ガイドと言語 / User guides and languages
 
-日本語と英語は本体に含まれます。設定画面で言語を選び、「ヘルプ」から「ドキュメント」を開いてください。選択中の言語にガイドがない場合は英語版を開きます。
+日本語と英語は本体に含まれます。設定画面で言語を選び、「ヘルプ」から「操作ガイド」を開いてください。選択中の言語にガイドがない場合は英語版を開きます。
 
-Japanese and English are built in. Select a language on the **Setting** page and choose **Help > Document**. If a guide is unavailable in the selected language, the app opens the English guide.
+Japanese and English are built in. Select a language on the **Setting** page and choose **Help > User Guide**. If a guide is unavailable in the selected language, the app opens the English guide.
 
 | カルチャーコード | 追加言語 / Optional language |
 | --- | --- |
@@ -111,41 +114,41 @@ Japanese and English are built in. Select a language on the **Setting** page and
 - **To install a language**, close the app and copy only the desired culture folder from the language pack ZIP into the app's `Languages/` folder. For German, the resource file should be at `Languages/de-DE/QBDrumMap.Resources.resx`. Start the app and select the language on the **Setting** page.
 - **To update or remove a language**, close the app and replace or delete only its culture folder. If you remove the selected pack, the app switches to English and shows a notice the next time it starts.
 
-追加言語では、翻訳文の長さにより一部のUI表示が見切れる場合があります。必要に応じて、公開リポジトリの3.0.0ソースをクローンし、利用者自身で表示を調整してビルドできます。
+追加言語では、翻訳文の長さにより一部のUI表示が見切れる場合があります。必要に応じて、公開リポジトリの使用中のバージョンのソースをクローンし、利用者自身で表示を調整してビルドできます。
 
-Some UI text in optional languages may be clipped because translations can be longer. You can clone the public 3.0.0 source, adjust the layout, and build it yourself.
+Some UI text in optional languages may be clipped because translations can be longer. You can clone the public source for your version, adjust the layout, and build it yourself.
 
 [言語パックの詳細 / Language pack details](QBDrumMap/Languages/README.md) · [開発環境 / Build and test](#開発環境の準備)
 
-## 旧版からの手動移行
+## WPF版からの手動移行
 
-QBDと `Setting.toml` の互換性を確認した旧版はWPF版2.1.0です。QBDは双方で読み込み・保存できることを確認しています。改行がLFのQBDは3.0.0で保存するとCRLFになります。初めて開く前にQBDを別の場所へバックアップしてください。
+この手順はWPF版からAvalonia版へ移行する場合のものです。QBDと `Setting.toml` の互換性はWPF版2.1.0とAvalonia版3.0.0の組み合わせで確認しました。QBDは双方で読み込み・保存できることを確認しています。改行がLFのQBDは3.0.0で保存するとCRLFになります。初めて開く前にQBDを別の場所へバックアップしてください。
 
-1. 旧版・新版の両方を終了します。起動中に設定をコピーすると、アプリの終了時に上書きされる場合があります。
-2. 旧版の実行ファイルと同じフォルダーにある `Setting.toml` を別の場所へ退避します。新版の `%APPDATA%\QBDrumMap\Setting.toml` がある場合は、そのファイルも別名で退避します。
-3. 追加言語を使う場合は、対応する3.0.0用パックを新版の `Languages/` に先に配置します。未導入のまま起動すると保存済みの言語は英語に戻ります。WPF版のパックをそのまま使えるかは未確認です。
-4. 旧版の `Setting.toml` を `%APPDATA%\QBDrumMap` にコピーしてから新版を起動し、設定とパーツ名辞書を確認します。辞書は設定と一緒に引き継がれ、空の場合は既定の項目が補われます。
+1. WPF版・Avalonia版の両方を終了します。起動中に設定をコピーすると、アプリの終了時に上書きされる場合があります。
+2. WPF版の実行ファイルと同じフォルダーにある `Setting.toml` を別の場所へ退避します。Avalonia版の `%APPDATA%\QBDrumMap\Setting.toml` がある場合は、そのファイルも別名で退避します。
+3. 追加言語を使う場合は、使用するAvalonia版に対応した言語パックを `Languages/` に先に配置します。未導入のまま起動すると保存済みの言語は英語に戻ります。WPF版のパックをそのまま使えるかは未確認です。
+4. WPF版の `Setting.toml` を `%APPDATA%\QBDrumMap` にコピーしてからAvalonia版を起動し、設定とパーツ名辞書を確認します。辞書は設定と一緒に引き継がれ、空の場合は既定の項目が補われます。
 
 プラグインオプションで、必要なMIDI機器が選択され、接続済みと表示されることを確認してください。入力デバイスと入力固定ピッチは `Setting.toml` に、出力デバイスと出力チャンネルはプラグインごとにQBDへ保存されます。出力設定を変更したらQBDを保存してください。付属サンプルのMIDI出力先は未設定です。
 
 1.x系の `Setting.json` は3.0.0では読み込めません。設定とパーツ名辞書は設定画面で入力し直してください。
 
-移行後の確認と復旧の手順は、3.0.0を起動して「ヘルプ」から「ドキュメント」を開き、目次の「旧版からの移行」を参照してください。
+移行後の確認と復旧の手順は、Avalonia版を起動して「ヘルプ」から「操作ガイド」を開き、目次の「旧版からの移行」を参照してください。
 
-### Migration from earlier versions
+### Migration from WPF
 
-QBD and `Setting.toml` compatibility was checked with WPF version 2.1.0. Both versions were able to open and save QBD files. Saving a QBD file with LF line endings in 3.0.0 changes them to CRLF. Back up your QBD files before opening them in 3.0.0.
+These steps apply when migrating from WPF to Avalonia. QBD and `Setting.toml` compatibility was checked between WPF version 2.1.0 and Avalonia version 3.0.0. Both versions were able to open and save QBD files. Saving a QBD file with LF line endings in 3.0.0 changes them to CRLF. Back up your QBD files before opening them in Avalonia.
 
-1. Close both versions. If you copy settings while either app is running, the file may be overwritten when it exits.
-2. Back up `Setting.toml` from the folder containing the earlier version's executable. If `%APPDATA%\QBDrumMap\Setting.toml` already exists, back it up separately.
-3. If you use an optional language, place the matching 3.0.0 pack in the new app's `Languages/` folder before launching it. Without that pack, the saved language switches to English. Compatibility with the earlier WPF language packs is unverified.
-4. Copy the earlier `Setting.toml` to `%APPDATA%\QBDrumMap`, then launch 3.0.0 and check your settings and Part Name Dictionary. The dictionary is carried over with the settings. An empty dictionary is filled with default entries.
+1. Close both the WPF and Avalonia versions. If you copy settings while either app is running, the file may be overwritten when it exits.
+2. Back up `Setting.toml` from the folder containing the WPF executable. If `%APPDATA%\QBDrumMap\Setting.toml` already exists, back it up separately.
+3. If you use an optional language, place the language pack matching your Avalonia version in the new app's `Languages/` folder before launching it. Without that pack, the saved language switches to English. Compatibility with the earlier WPF language packs is unverified.
+4. Copy the WPF `Setting.toml` to `%APPDATA%\QBDrumMap`, then launch the Avalonia version and check your settings and Part Name Dictionary. The dictionary is carried over with the settings. An empty dictionary is filled with default entries.
 
 In **Plugin Options**, check that the MIDI devices you need are selected and shown as connected. The input device and fixed input pitch are stored in `Setting.toml`. The output device and channel are saved per plugin in the QBD file. Save the QBD file after changing the output settings. The sample has no MIDI output device selected.
 
 Version 3.0.0 cannot read `Setting.json` from version 1.x. Re-enter your settings and Part Name Dictionary on the **Setting** page.
 
-For post-migration checks and recovery, start 3.0.0, choose **Help > Document**, and open **Moving from earlier versions** in the contents.
+For post-migration checks and recovery, start the Avalonia version, choose **Help > User Guide**, and open **Moving from earlier versions** in the contents.
 
 ## 開発環境の準備
 
