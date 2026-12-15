@@ -455,4 +455,13 @@
   <data name="Tooltip_DragMidi" xml:space="preserve">
     <value>ドラッグしてこのキット向けに変換したMIDIファイル（Format 0）を出力します（未割り当てノートは含まれません）。</value>
   </data>
+  <data name="Label_UnassignedMidi" xml:space="preserve">
+    <value>未割り当てノート</value>
+  </data>
+  <data name="Tooltip_UnassignedMidi" xml:space="preserve">
+    <value>基準キットで未割り当てのノートをFormat 0 MIDIファイルとしてドラッグ出力します。</value>
+  </data>
+  <data name="Message_NoUnassignedMidi" xml:space="preserve">
+    <value>出力する未割り当てノートがありません。</value>
+  </data>
 </root>

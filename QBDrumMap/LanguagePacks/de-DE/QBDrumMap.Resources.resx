@@ -579,4 +579,13 @@ Grund:
   <data name="Tooltip_DragMidi" xml:space="preserve">
     <value>Ziehen, um eine konvertierte MIDI-Datei (Format 0) für dieses Kit zu exportieren. Nicht zugeordnete Noten sind nicht enthalten.</value>
   </data>
+  <data name="Label_UnassignedMidi" xml:space="preserve">
+    <value>Nicht zugewiesene Noten</value>
+  </data>
+  <data name="Tooltip_UnassignedMidi" xml:space="preserve">
+    <value>Nicht zugewiesene Noten des Ausgangskits als MIDI-Datei (Format 0) ziehen.</value>
+  </data>
+  <data name="Message_NoUnassignedMidi" xml:space="preserve">
+    <value>Keine nicht zugewiesenen Noten zum Exportieren vorhanden.</value>
+  </data>
 </root>

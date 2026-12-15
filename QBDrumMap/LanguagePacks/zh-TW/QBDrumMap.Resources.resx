@@ -579,4 +579,13 @@
   <data name="Tooltip_DragMidi" xml:space="preserve">
     <value>拖曳以匯出此鼓組的轉換後 MIDI 檔案（Format 0）。不包含未對應的音符。</value>
   </data>
+  <data name="Label_UnassignedMidi" xml:space="preserve">
+    <value>未指派音符</value>
+  </data>
+  <data name="Tooltip_UnassignedMidi" xml:space="preserve">
+    <value>將基準套件中未指派的音符拖出為格式 0 MIDI 檔案。</value>
+  </data>
+  <data name="Message_NoUnassignedMidi" xml:space="preserve">
+    <value>沒有可匯出的未指派音符。</value>
+  </data>
 </root>

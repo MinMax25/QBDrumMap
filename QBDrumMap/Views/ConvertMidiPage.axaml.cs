@@ -17,6 +17,7 @@ public partial class ConvertMidiPage : UserControl
     private Point? _dragStartPoint;
     private PointerPressedEventArgs _dragPressedEventArgs;
     private KitListItem _dragKitItem;
+    private bool _dragUnassigned;
     private bool _isDragging;
 
     public ConvertMidiPage()
@@ -36,7 +37,7 @@ public partial class ConvertMidiPage : UserControl
     {
         if (sender is not Control control
             || DataContext is not ConvertMidiViewModel { CanDragMidi: true }
-            || control.DataContext is not KitListItem kitItem)
+            || (control.Name != "UnassignedMidiDragHandle" && control.DataContext is not KitListItem))
         {
             return;
         }
@@ -48,7 +49,8 @@ public partial class ConvertMidiPage : UserControl
 
         _dragStartPoint = e.GetPosition(control);
         _dragPressedEventArgs = e;
-        _dragKitItem = kitItem;
+        _dragUnassigned = control.Name == "UnassignedMidiDragHandle";
+        _dragKitItem = control.DataContext as KitListItem;
         _isDragging = false;
         e.Handled = true;
     }
@@ -59,7 +61,7 @@ public partial class ConvertMidiPage : UserControl
             || _dragStartPoint is not Point startPoint
             || _dragPressedEventArgs is not PointerPressedEventArgs pressedArgs
             || _isDragging
-            || _dragKitItem is not KitListItem kitItem)
+            || (!_dragUnassigned && _dragKitItem == null))
         {
             return;
         }
@@ -91,7 +93,10 @@ public partial class ConvertMidiPage : UserControl
 
         try
         {
-            if (!vm.TryCreateDragMidiFile(kitItem.KitName, out string midiPath, out string errorMessage))
+            bool created = _dragUnassigned
+                ? vm.TryCreateUnassignedDragMidiFile(out string midiPath, out string errorMessage)
+                : vm.TryCreateDragMidiFile(_dragKitItem.KitName, out midiPath, out errorMessage);
+            if (!created)
             {
                 await vm.ShowDragErrorAsync(errorMessage);
                 return;
@@ -144,6 +149,7 @@ public partial class ConvertMidiPage : UserControl
         _dragStartPoint = null;
         _dragPressedEventArgs = null;
         _dragKitItem = null;
+        _dragUnassigned = false;
         _isDragging = false;
     }
 

@@ -98,6 +98,76 @@ public sealed class MidiDragDropOutputTests : IDisposable
     }
 
     [Fact]
+    public async Task UnassignedDrag_MatchesEveryByteOfBatchOutput_AndAvoidsCollisions()
+    {
+        string workDir = CreateTempDir();
+        string dragDir = Path.Combine(workDir, "DragTemp");
+        string input = CreateSampleMidiFile(workDir, "beat.mid", 36, 99);
+        var map = CreateTwoKitMap();
+        var settings = new SettingService(null!, null!) { ConvertMIDIFormat = MIDIFormat.Format1 };
+        using var vm = new ConvertMidiViewModel(map, new RecordingDialog(), settings);
+        vm.BaseOn = map.Plugins[0].Kits[0];
+        vm.LastConvertMIDIFilePath = input;
+        Assert.Equal(0, vm.CheckedKitsCount);
+        Assert.True(vm.TryCreateUnassignedDragMidiFile(out string first, out string error, dragDir));
+        Assert.Null(error);
+        Assert.EndsWith("beat_#Source Kit.mid", first);
+        Assert.True(vm.TryCreateUnassignedDragMidiFile(out string second, out _, dragDir));
+        Assert.NotEqual(first, second);
+        Assert.Equal(File.ReadAllBytes(first), File.ReadAllBytes(second));
+
+        settings.ConvertMIDIFormat = MIDIFormat.Format0;
+        vm.KitListView.OfType<KitListItem>().First().IsChecked = true;
+        await vm.ConvertCommand.ExecuteAsync(null);
+        string batch = Path.Combine(workDir, "beat Converted", "#Source Kit.mid");
+        Assert.Equal(File.ReadAllBytes(batch), File.ReadAllBytes(first));
+        var events = SMFLoader.Load(first).GetAllEvents().ToArray();
+        Assert.Contains(events, e => e.Message is NoteOn on && on.Pitch == 99 && on.Velocity == 90 && e.AbsoluteTick == 480);
+        Assert.Contains(events, e => e.Message is NoteOff off && off.Pitch == 99 && e.AbsoluteTick == 720);
+        Assert.Contains(events, e => e.Message is ProgramChange);
+        Assert.DoesNotContain(events, e => e.Message is NoteOn on && on.Pitch == 36);
+    }
+
+    [Fact]
+    public void UnassignedDrag_NoNotesInputChangeAndErrors_DoNotLeaveFiles()
+    {
+        string workDir = CreateTempDir();
+        string dragDir = Path.Combine(workDir, "DragTemp");
+        string noNotes = CreateSampleMidiFile(workDir, "mapped.mid", 36, 36);
+        string hasNotes = CreateSampleMidiFile(workDir, "unmapped.mid", 36, 99);
+        var map = CreateTwoKitMap();
+        using var vm = new ConvertMidiViewModel(map, new RecordingDialog(), new SettingService(null!, null!));
+        vm.BaseOn = map.Plugins[0].Kits[0];
+        vm.LastConvertMIDIFilePath = noNotes;
+        Assert.False(vm.TryCreateUnassignedDragMidiFile(out _, out string emptyMessage, dragDir));
+        Assert.False(string.IsNullOrEmpty(emptyMessage));
+        Assert.False(Directory.Exists(dragDir));
+        vm.LastConvertMIDIFilePath = hasNotes;
+        Assert.True(vm.TryCreateUnassignedDragMidiFile(out _, out _, dragDir));
+        int count = Directory.GetFiles(dragDir).Length;
+        // Map edits are re-evaluated at drag time, without caching the input MIDI.
+        vm.BaseOn.Pitches.Add(new KitPitch { Pitch = 99, ArticulationID = 1, Name = "Added" });
+        Assert.False(vm.TryCreateUnassignedDragMidiFile(out _, out _, dragDir));
+        Assert.Equal(count, Directory.GetFiles(dragDir).Length);
+        vm.BaseOn.Pitches.Remove(vm.BaseOn.Pitches.Last());
+        string blockedDir = Path.Combine(workDir, "not-a-directory");
+        File.WriteAllText(blockedDir, "preserve");
+        Assert.False(vm.TryCreateUnassignedDragMidiFile(out _, out string writeError, blockedDir));
+        Assert.False(string.IsNullOrEmpty(writeError));
+        Assert.Equal("preserve", File.ReadAllText(blockedDir));
+        string corrupt = Path.Combine(workDir, "bad.mid");
+        File.WriteAllText(corrupt, "invalid");
+        vm.LastConvertMIDIFilePath = corrupt;
+        Assert.False(vm.TryCreateUnassignedDragMidiFile(out _, out string corruptMessage, dragDir));
+        Assert.False(string.IsNullOrEmpty(corruptMessage));
+        Assert.Equal(count, Directory.GetFiles(dragDir).Length);
+        vm.LastConvertMIDIFilePath = Path.Combine(workDir, "missing.mid");
+        Assert.False(vm.TryCreateUnassignedDragMidiFile(out _, out string missingMessage, dragDir));
+        Assert.False(string.IsNullOrEmpty(missingMessage));
+        Assert.Equal(count, Directory.GetFiles(dragDir).Length);
+    }
+
+    [Fact]
     public void DragMidiOutput_InvalidConditions_ReturnsFalseWithoutCreatingFiles()
     {
         string workDir = CreateTempDir();
@@ -278,6 +348,7 @@ public sealed class MidiDragDropOutputTests : IDisposable
         Track track = new(midi);
         track.EventAdd(new MidiEvent(track) { AbsoluteTick = 0, Message = new SequenceTrackName("Drums") });
         track.EventAdd(new MidiEvent(track) { AbsoluteTick = 0, Message = new NoteOn(10, mappedPitch, 100) });
+        track.EventAdd(new MidiEvent(track) { AbsoluteTick = 60, Message = new ProgramChange(10, 7) });
         track.EventAdd(new MidiEvent(track) { AbsoluteTick = 240, Message = new NoteOff(10, mappedPitch, 0) });
         track.EventAdd(new MidiEvent(track) { AbsoluteTick = 480, Message = new NoteOn(10, unmappedPitch, 90) });
         track.EventAdd(new MidiEvent(track) { AbsoluteTick = 720, Message = new NoteOff(10, unmappedPitch, 0) });

@@ -66,6 +66,20 @@
                             TextWrapping="Wrap"
                             TextTrimming="CharacterEllipsis"
                             ToolTip.Tip="{Binding LastConvertMIDIFilePath}" />
+                        <Grid ColumnDefinitions="*,Auto" Margin="4,0,4,4">
+                            <Label VerticalContentAlignment="Center" Content="{loc:Loc Key=QBDrumMap.Resources.Label_UnassignedMidi}" ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.Label_UnassignedMidi}" />
+                            <Border x:Name="UnassignedMidiDragHandle" Grid.Column="1"
+                                    Classes="MidiDragHandle"
+                                    Margin="4,2" Padding="6,1" VerticalAlignment="Center"
+                                    IsEnabled="{Binding CanDragMidi}"
+                                    ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.Tooltip_UnassignedMidi}"
+                                    PointerPressed="OnMidiDragPointerPressed"
+                                    PointerMoved="OnMidiDragPointerMoved"
+                                    PointerReleased="OnMidiDragPointerReleased"
+                                    PointerCaptureLost="OnMidiDragPointerCaptureLost">
+                                <TextBlock Text="{loc:Loc Key=QBDrumMap.Resources.Label_DragMidi}" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                            </Border>
+                        </Grid>
                         <Button
                             Classes="Action"
                             HorizontalAlignment="Stretch"

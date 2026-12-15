@@ -579,4 +579,13 @@
   <data name="Tooltip_DragMidi" xml:space="preserve">
     <value>드래그하여 이 키트용으로 변환된 MIDI 파일(Format 0)을 내보냅니다. 매핑되지 않은 노트는 포함되지 않습니다.</value>
   </data>
+  <data name="Label_UnassignedMidi" xml:space="preserve">
+    <value>할당되지 않은 노트</value>
+  </data>
+  <data name="Tooltip_UnassignedMidi" xml:space="preserve">
+    <value>기준 키트의 미할당 노트를 Format 0 MIDI 파일로 드래그합니다.</value>
+  </data>
+  <data name="Message_NoUnassignedMidi" xml:space="preserve">
+    <value>내보낼 미할당 노트가 없습니다.</value>
+  </data>
 </root>

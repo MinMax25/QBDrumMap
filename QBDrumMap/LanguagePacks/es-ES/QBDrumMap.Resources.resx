@@ -579,4 +579,13 @@ Motivo:
   <data name="Tooltip_DragMidi" xml:space="preserve">
     <value>Arrastra para exportar un archivo MIDI convertido (Format 0) para este kit. Las notas no asignadas no se incluyen.</value>
   </data>
+  <data name="Label_UnassignedMidi" xml:space="preserve">
+    <value>Notas sin asignar</value>
+  </data>
+  <data name="Tooltip_UnassignedMidi" xml:space="preserve">
+    <value>Arrastre las notas sin asignar del kit base como archivo MIDI de formato 0.</value>
+  </data>
+  <data name="Message_NoUnassignedMidi" xml:space="preserve">
+    <value>No hay notas sin asignar para exportar.</value>
+  </data>
 </root>

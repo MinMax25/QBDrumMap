@@ -579,4 +579,13 @@ Raison :
   <data name="Tooltip_DragMidi" xml:space="preserve">
     <value>Glissez pour exporter un fichier MIDI converti (Format 0) pour ce kit. Les notes non assignées ne sont pas incluses.</value>
   </data>
+  <data name="Label_UnassignedMidi" xml:space="preserve">
+    <value>Notes non attribuées</value>
+  </data>
+  <data name="Tooltip_UnassignedMidi" xml:space="preserve">
+    <value>Glissez les notes non attribuées du kit de base en fichier MIDI au format 0.</value>
+  </data>
+  <data name="Message_NoUnassignedMidi" xml:space="preserve">
+    <value>Aucune note non attribuée à exporter.</value>
+  </data>
 </root>

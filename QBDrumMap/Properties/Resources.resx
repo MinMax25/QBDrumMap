@@ -455,4 +455,13 @@ Reason:
   <data name="Tooltip_DragMidi" xml:space="preserve">
     <value>Drag to export a converted MIDI file (Format 0) for this Kit. Unmapped notes are not included.</value>
   </data>
+  <data name="Label_UnassignedMidi" xml:space="preserve">
+    <value>Unassigned notes</value>
+  </data>
+  <data name="Tooltip_UnassignedMidi" xml:space="preserve">
+    <value>Drag to export notes unassigned in the base Kit as a Format 0 MIDI file.</value>
+  </data>
+  <data name="Message_NoUnassignedMidi" xml:space="preserve">
+    <value>There are no unassigned notes to export.</value>
+  </data>
 </root>

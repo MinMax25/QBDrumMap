@@ -192,16 +192,9 @@ public partial class ConvertMidiViewModel : KitListViewModelBase
 
         var generatedFiles = new List<string>();
 
-        MidiData dstMIDI = new(baseMIDI.Division);
-        Track outTrack = new(dstMIDI);
-        outTrack.EventAdd(new MidiEvent(outTrack) { AbsoluteTick = 0, Message = new SequenceTrackName(baseTrackName) });
-
-        ConvertChannelEvents(channelEvents, baseArticMap, baseArticMap, outTrack, true);
-
-        if (outTrack.Events.Any(x => x.Message is NoteOn))
+        MidiData dstMIDI = CreateUnassignedFormat0Midi(baseMIDI, baseArticMap, channelEvents);
+        if (dstMIDI != null)
         {
-            dstMIDI.AddTrack(outTrack);
-            dstMIDI.Organize();
             dstMIDI.FilePath = batch.ResolveFile(convertedFilePath, baseTrackName, ".mid", checkFileSystem: true);
             SMFConverter.SaveMidiData(dstMIDI, filter: false);
             generatedFiles.Add(dstMIDI.FilePath);
@@ -221,11 +214,17 @@ public partial class ConvertMidiViewModel : KitListViewModelBase
     }
 
     public bool TryCreateDragMidiFile(string kitName, out string outputPath, out string errorMessage, string tempDirectory = null)
+        => TryCreateDragMidiFileCore(kitName, false, out outputPath, out errorMessage, tempDirectory);
+
+    public bool TryCreateUnassignedDragMidiFile(out string outputPath, out string errorMessage, string tempDirectory = null)
+        => TryCreateDragMidiFileCore(null, true, out outputPath, out errorMessage, tempDirectory);
+
+    private bool TryCreateDragMidiFileCore(string kitName, bool unassigned, out string outputPath, out string errorMessage, string tempDirectory)
     {
         outputPath = null;
         errorMessage = null;
 
-        if (!CanDragMidi || string.IsNullOrWhiteSpace(kitName))
+        if (!CanDragMidi || (!unassigned && string.IsNullOrWhiteSpace(kitName)))
         {
             return false;
         }
@@ -242,10 +241,23 @@ public partial class ConvertMidiViewModel : KitListViewModelBase
         {
             MidiData baseMIDI = SMFLoader.Load(LastConvertMIDIFilePath);
             ArticulationMap baseArticMap = ArticulationMap.GetArticulationMap(_mapData, BaseOn.Name);
-            ArticulationMap dstArticMap = ArticulationMap.GetArticulationMap(_mapData, kitName);
             var channelEvents = baseMIDI.GetAllEvents().Where(x => x.Channel > 0).ToList();
-
-            MidiData dstMIDI = CreateSingleKitFormat0Midi(baseMIDI, baseArticMap, dstArticMap, kitName, channelEvents);
+            MidiData dstMIDI;
+            if (unassigned)
+            {
+                kitName = $"#{baseArticMap.Name}";
+                dstMIDI = CreateUnassignedFormat0Midi(baseMIDI, baseArticMap, channelEvents);
+                if (dstMIDI == null)
+                {
+                    errorMessage = Text("Message_NoUnassignedMidi", "There are no unassigned notes to export.");
+                    return false;
+                }
+            }
+            else
+            {
+                ArticulationMap dstArticMap = ArticulationMap.GetArticulationMap(_mapData, kitName);
+                dstMIDI = CreateSingleKitFormat0Midi(baseMIDI, baseArticMap, dstArticMap, kitName, channelEvents);
+            }
             string targetTempDir = string.IsNullOrWhiteSpace(tempDirectory)
                 ? MidiDragDropTempStorage.GetDefaultTempDirectory()
                 : tempDirectory;
@@ -294,6 +306,22 @@ public partial class ConvertMidiViewModel : KitListViewModelBase
 
         string title = string.Format(Text("Title_ConvertBaseOnKit", "Convert Base On Kit = '{0}'"), BaseOn?.Name);
         await _dialog.ShowErrorAsync(errorMessage, title);
+    }
+
+    private static MidiData CreateUnassignedFormat0Midi(MidiData source, ArticulationMap baseArticMap, List<MidiEvent> channelEvents)
+    {
+        MidiData result = new(source.Division);
+        Track track = new(result);
+        track.EventAdd(new MidiEvent(track) { AbsoluteTick = 0, Message = new SequenceTrackName($"#{baseArticMap.Name}") });
+        ConvertChannelEvents(channelEvents, baseArticMap, baseArticMap, track, true);
+        if (!track.Events.Any(x => x.Message is NoteOn))
+        {
+            return null;
+        }
+
+        result.AddTrack(track);
+        result.Organize();
+        return result;
     }
 
     private static MidiData CreateSingleKitFormat0Midi(
