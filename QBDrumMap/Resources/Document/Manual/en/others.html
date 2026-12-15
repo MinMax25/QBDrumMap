@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Articulation interpolation</title><link rel="stylesheet" href="../content.css"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Articulation interpolation</title><link rel="stylesheet" href="../content.css"><link rel="icon" type="image/x-icon" href="../../../QBDrumMap.ico"></head>
 <body><main class="container">
 <h1>Articulation interpolation</h1>
 <h2 id="interpolation">Automatic interpolation</h2><p>Converting MIDI, or creating a drum map based on a source kit, builds an articulation map for each kit and converts pitches from it. When an articulation has no assigned pitch, a substitute is filled in as follows.</p><ol><li>Go through each part's articulations from top to bottom and fill each undefined entry with the preceding pitch.</li><li>Go from bottom to top and fill each undefined entry with the preceding pitch.</li><li>If an entry is still undefined, use the pitch of the articulation set as its Complement.</li></ol><p class="note">The top-down and bottom-up passes require at least one assigned pitch in the same part. If still undefined, the explicit Complement is used when it has a pitch; its articulation can belong to another part.</p>
