@@ -113,6 +113,12 @@
         <Setter Property="Background" Value="{DynamicResource QBGroupRowBackground}" />
     </Style>
 
+    <!-- Group counts show all kits, regardless of checked state. -->
+    <Style Selector="DataGrid.CheckedHighlight DataGridRowGroupHeader">
+        <Setter Property="IsItemCountVisible" Value="True" />
+        <Setter Property="ItemCountFormat" Value="({0})" />
+    </Style>
+
     <!-- Checked-row highlight for Export / Convert MIDI DataGrids (suppresses standard selection highlight) -->
     <Style Selector="DataGrid.CheckedHighlight DataGridRow">
         <Setter Property="Tag" Value="{Binding IsChecked, FallbackValue=False}" />

@@ -65,6 +65,11 @@ public sealed class GroupedKitCountTests
                     var headers = grid.GetVisualDescendants().OfType<DataGridRowGroupHeader>().ToArray();
                     Assert.Equal(2, headers.Length);
                     Assert.All(headers, header => Assert.Equal(expanded, header.Classes.Contains(":expanded")));
+                    Assert.All(headers, header => Assert.True(header.IsItemCountVisible));
+                    var headerTexts = headers.SelectMany(header => header.GetVisualDescendants().OfType<TextBlock>())
+                        .Select(text => text.Text).ToArray();
+                    Assert.Contains("(2)", headerTexts);
+                    Assert.Contains("(1)", headerTexts);
                     Assert.Matches(@"^(Rows|行数): 3$", bar.GetVisualDescendants().OfType<TextBlock>().First(t => t.Name == "RowsText").Text);
                     Assert.Matches(@"^(Checked|チェック): 1$", bar.GetVisualDescendants().OfType<TextBlock>().First(t => t.Name == "CheckedText").Text);
                     Assert.True(items[0].IsChecked);
