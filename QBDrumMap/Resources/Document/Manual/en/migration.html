@@ -2,19 +2,19 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Moving from earlier versions</title><link rel="stylesheet" href="../content.css"><link rel="icon" type="image/x-icon" href="../../../QBDrumMap.ico"></head>
 <body><main class="container">
 <h1>Moving from earlier versions</h1>
-<p>How to move from the earlier WPF edition to the Avalonia edition 3.0.0. Migration was verified with data from <strong>WPF version 2.1.0</strong>. Compatibility with other versions has not been verified.</p>
+<p>How to move from the earlier WPF edition to the Avalonia edition. Migration to 3.0.0 was verified with data from <strong>WPF version 2.1.0</strong>. Compatibility with other versions has not been verified.</p>
 <h2 id="qbd">QBD files</h2>
 <p>QBD files saved by WPF 2.1.0 can be loaded and saved by 3.0.0. A file saved by 3.0.0 was also verified to load and save again in WPF 2.1.0. A file with LF line endings is rewritten with CRLF when saved.</p>
-<p><strong>Backup</strong>: Before opening your QBD files in 3.0.0, copy them to another folder. Use these copies if anything goes wrong.</p>
+<p><strong>Backup</strong>: Before opening your QBD files in Avalonia, copy them to another folder. Use these copies if anything goes wrong.</p>
 <h2 id="settings">Moving settings</h2>
 <p>The settings file <code>Setting.toml</code> is stored in a new location. It is not moved automatically.</p>
-<table><tr><th>Version</th><th>Location</th></tr><tr><td>WPF 2.1.0</td><td>The folder containing the WPF executable</td></tr><tr><td>3.0.0</td><td><code>%APPDATA%\QBDrumMap\Setting.toml</code></td></tr></table>
+<table><tr><th>Version</th><th>Location</th></tr><tr><td>WPF 2.1.0</td><td>The folder containing the WPF executable</td></tr><tr><td>Avalonia edition</td><td><code>%APPDATA%\QBDrumMap\Setting.toml</code></td></tr></table>
 <p>You can open <code>%APPDATA%\QBDrumMap</code> by typing it in the File Explorer address bar.</p>
 <ol>
 <li><strong>Close both the old and the new application.</strong> A file copied while the new application is running is overwritten when it closes.</li>
 <li>Copy the old <code>Setting.toml</code> to a separate folder as a backup.</li>
 <li>If <code>%APPDATA%\QBDrumMap</code> already contains <code>Setting.toml</code>, back that up too under another name. Create the folder if it does not exist.</li>
-<li>If you used an additional language, place a language pack that supports 3.0.0 in <code>Languages/&lt;culture-code&gt;/</code> under the new application folder <strong>before starting</strong>. Without it, the language is replaced with English (en-US) and saved that way. Whether WPF language packs work unchanged has not been verified.</li>
+<li>If you used an additional language, place a language pack matching your Avalonia version in <code>Languages/&lt;culture-code&gt;/</code> under the new application folder <strong>before starting</strong>. Without it, the language is replaced with English (en-US) and saved that way. Whether WPF language packs work unchanged has not been verified.</li>
 <li>Copy the old <code>Setting.toml</code> into <code>%APPDATA%\QBDrumMap</code>.</li>
 <li>Start the new application and check the items below.</li>
 </ol>

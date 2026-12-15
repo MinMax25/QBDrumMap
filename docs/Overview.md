@@ -1,6 +1,6 @@
 # QBDrumMap 開発者向け概要
 
-QBDrumMapは、ドラム音源のピッチや奏法をQBDファイルで管理し、DAW用ドラムマップの出力やMIDIファイルの変換を行うWindowsアプリケーションです。3.0.0では、従来のQBDrumMapの編集・変換機能をAvaloniaの画面で利用できます。導入・移行・ビルド手順はルートREADMEにあります。 [README](../README.md)
+QBDrumMapは、ドラム音源のピッチや奏法をQBDファイルで管理し、DAW用ドラムマップの出力やMIDIファイルの変換を行うWindowsアプリケーションです。3.0系では、従来のQBDrumMapの編集・変換機能をAvaloniaの画面で利用できます。導入・移行・ビルド手順はルートREADMEにあります。 [README](../README.md)
 
 ## 主な処理と入口
 

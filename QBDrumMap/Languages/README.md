@@ -37,7 +37,7 @@ Languages/
 2. Extract the combined language pack ZIP and copy only the `<culture-code>/` folder(s) you need into `Languages/` under the application folder (for example, `Languages/de-DE/`).
 3. Start QBDrumMap and select the language on the **Setting** page.
 
-**Migrating settings from an earlier version:** If your migrated `Setting.toml` specifies an additional language, place the matching 3.0.0 language pack in `Languages/<culture-code>/` **before the first start**. Otherwise, the language is replaced with English (`en-US`) and saved that way.
+**Migrating settings from the WPF version:** If your migrated `Setting.toml` specifies an additional language, place the language pack matching your Avalonia version in `Languages/<culture-code>/` **before the first start**. Otherwise, the language is replaced with English (`en-US`) and saved that way.
 
 ## Update
 
