@@ -156,6 +156,8 @@ public sealed class PartComboBoxDirtyTests
             };
             f.Window.UpdateLayout();
             var combo = f.Combo(items);
+            combo.BringIntoView();
+            f.Window.UpdateLayout();
             var button = Assert.Single(combo.GetVisualDescendants().OfType<Button>(), candidate => candidate.Name == "ClearButton");
             Assert.True(button.IsVisible);
             var point = button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), f.Window)!.Value;

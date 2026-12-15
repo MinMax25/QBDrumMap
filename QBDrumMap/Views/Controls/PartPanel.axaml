@@ -122,7 +122,7 @@
             <Expander.Header>
                 <TextBlock Text="{loc:Loc Key=QBDrumMap.Resources.Label_Score}" TextTrimming="CharacterEllipsis" />
             </Expander.Header>
-            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+            <ScrollViewer MaxHeight="340" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
             <Grid ColumnDefinitions="160,*" MinWidth="560">
                 <controls:ScorePitchSelector
                     Grid.Column="0"
