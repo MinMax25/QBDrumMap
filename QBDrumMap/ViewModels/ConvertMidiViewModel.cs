@@ -89,11 +89,13 @@ public partial class ConvertMidiViewModel : KitListViewModelBase
     private void DropFile(string path)
     {
         if (!string.IsNullOrWhiteSpace(path)
-            && Path.GetExtension(path).Equals(".mid", StringComparison.OrdinalIgnoreCase)
-            && File.Exists(path))
+            && Path.GetExtension(path).Equals(".mid", StringComparison.OrdinalIgnoreCase))
         {
             LastConvertMIDIFilePath = path;
-            Setting.LastConvertMidiFilePath = path;
+            if (File.Exists(path))
+            {
+                Setting.LastConvertMidiFilePath = path;
+            }
         }
     }
 
