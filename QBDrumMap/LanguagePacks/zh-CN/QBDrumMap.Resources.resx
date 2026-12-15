@@ -80,7 +80,7 @@
     <value>帮助 (_H)</value>
   </data>
   <data name="Help_Document" xml:space="preserve">
-    <value>操作说明</value>
+    <value>用户指南</value>
   </data>
   <data name="Alert_FileNotFound" xml:space="preserve">
     <value>找不到文件！</value>

@@ -80,7 +80,7 @@
     <value>Ayuda (_H)</value>
   </data>
   <data name="Help_Document" xml:space="preserve">
-    <value>Documento</value>
+    <value>Guía del usuario</value>
   </data>
   <data name="Alert_FileNotFound" xml:space="preserve">
     <value>¡Archivo no encontrado!</value>

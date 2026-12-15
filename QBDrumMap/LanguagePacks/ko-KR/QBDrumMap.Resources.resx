@@ -80,7 +80,7 @@
     <value>도움말(_H)</value>
   </data>
   <data name="Help_Document" xml:space="preserve">
-    <value>문서</value>
+    <value>사용자 가이드</value>
   </data>
   <data name="Alert_FileNotFound" xml:space="preserve">
     <value>파일을 찾을 수 없습니다!</value>
