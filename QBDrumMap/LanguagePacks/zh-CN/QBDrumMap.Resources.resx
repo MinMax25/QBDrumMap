@@ -588,4 +588,7 @@
   <data name="Message_NoUnassignedMidi" xml:space="preserve">
     <value>没有可导出的未分配音符。</value>
   </data>
+  <data name="Label_FenderStudioPro" xml:space="preserve">
+    <value>Fender Studio Pro</value>
+  </data>
 </root>

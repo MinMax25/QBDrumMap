@@ -588,4 +588,7 @@ Motivo:
   <data name="Message_NoUnassignedMidi" xml:space="preserve">
     <value>Não há notas não atribuídas para exportar.</value>
   </data>
+  <data name="Label_FenderStudioPro" xml:space="preserve">
+    <value>Fender Studio Pro</value>
+  </data>
 </root>

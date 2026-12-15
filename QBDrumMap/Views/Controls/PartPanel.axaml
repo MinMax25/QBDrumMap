@@ -122,13 +122,16 @@
             <Expander.Header>
                 <TextBlock Text="{loc:Loc Key=QBDrumMap.Resources.Label_Score}" TextTrimming="CharacterEllipsis" />
             </Expander.Header>
-            <Grid ColumnDefinitions="160,*">
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+            <Grid ColumnDefinitions="160,*" MinWidth="560">
                 <controls:ScorePitchSelector
                     Grid.Column="0"
                     ScorePitch="{Binding Part?.ScorePitch, TargetNullValue=0}"
                     NoteHead="{Binding Part?.NoteHead, TargetNullValue={x:Static studio:StudioOneNoteHead.None}}"
                     Technique="{Binding Part?.Technique, TargetNullValue={x:Static studio:StudioOneTechnique.None}}" />
                 <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                    <HeaderedContentControl Classes="GroupBox" Header="{loc:Loc Key=QBDrumMap.Resources.Label_FenderStudioPro}">
+                    <StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="2">
                         <Label Width="120" VerticalContentAlignment="Center" Content="Score Pitch" ToolTip.Tip="Score Pitch" />
                         <ComboBox
@@ -192,12 +195,14 @@
                             ItemsSource="{Binding StudioOneTechniques}" />
                     </StackPanel>
 
+                    </StackPanel>
+                    </HeaderedContentControl>
                     <HeaderedContentControl
                         Classes="GroupBox"
                         Header="Cubase">
                         <StackPanel>
                             <DockPanel Margin="2">
-                                <Label Width="130" VerticalContentAlignment="Center" Content="Instrument Entity ID" ToolTip.Tip="Instrument Entity ID" />
+                                <Label Width="170" VerticalContentAlignment="Center" Content="Instrument Entity ID" ToolTip.Tip="Instrument Entity ID" />
                                 <ComboBox
                                     HorizontalAlignment="Stretch"
                                     SelectedValue="{Binding Part?.InstrumentEntityID, Mode=TwoWay, Converter={StaticResource IgnoreNullConvertBackConverter}}"
@@ -215,7 +220,7 @@
                                 </ComboBox>
                             </DockPanel>
                             <DockPanel Margin="2">
-                                <Label Width="130" VerticalContentAlignment="Center" Content="Voice" ToolTip.Tip="Voice" />
+                                <Label Width="170" VerticalContentAlignment="Center" Content="Voice" ToolTip.Tip="Voice" />
                                 <ComboBox
                                     HorizontalAlignment="Stretch"
                                     SelectedItem="{Binding Part?.Voice, Mode=TwoWay}"
@@ -225,7 +230,7 @@
                                     ItemsSource="{Binding VoiceTypes}" />
                             </DockPanel>
                             <DockPanel Margin="2">
-                                <Label Width="130" VerticalContentAlignment="Center" Content="Note Head Set" ToolTip.Tip="Note Head Set" />
+                                <Label Width="170" VerticalContentAlignment="Center" Content="Note Head Set" ToolTip.Tip="Note Head Set" />
                                 <ComboBox
                                     HorizontalAlignment="Stretch"
                                     SelectedValue="{Binding Part?.NoteHeadSet, Mode=TwoWay, Converter={StaticResource IgnoreNullConvertBackConverter}}"
@@ -243,7 +248,7 @@
                                 </ComboBox>
                             </DockPanel>
                             <DockPanel Margin="2">
-                                <Label Width="130" VerticalContentAlignment="Center" Content="Technique Entity ID" ToolTip.Tip="Technique Entity ID" />
+                                <Label Width="170" VerticalContentAlignment="Center" Content="Technique Entity ID" ToolTip.Tip="Technique Entity ID" />
                                 <ComboBox
                                     HorizontalAlignment="Stretch"
                                     SelectedValue="{Binding Part?.TechniqueEntityID, Mode=TwoWay, Converter={StaticResource IgnoreNullConvertBackConverter}}"
@@ -264,6 +269,7 @@
                     </HeaderedContentControl>
                 </StackPanel>
             </Grid>
+            </ScrollViewer>
         </Expander>
     </Grid>
 </UserControl>

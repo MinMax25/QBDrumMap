@@ -588,4 +588,7 @@ Grund:
   <data name="Message_NoUnassignedMidi" xml:space="preserve">
     <value>Keine nicht zugewiesenen Noten zum Exportieren vorhanden.</value>
   </data>
+  <data name="Label_FenderStudioPro" xml:space="preserve">
+    <value>Fender Studio Pro</value>
+  </data>
 </root>
