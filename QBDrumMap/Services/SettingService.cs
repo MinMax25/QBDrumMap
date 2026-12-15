@@ -303,6 +303,14 @@ public partial class SettingService : ObservableObject, ISettingService
         Thread.CurrentThread.CurrentCulture = culture;
         Thread.CurrentThread.CurrentUICulture = culture;
 
+        // Avalonia's system fallback may choose Yu Gothic UI before Meiryo UI for Japanese glyphs.
+        // Keep the existing font policy for other languages.
+        if (Avalonia.Application.Current is { } application)
+        {
+            application.Resources["ContentControlThemeFontFamily"] = new Avalonia.Media.FontFamily(
+                culture.TwoLetterISOLanguageName == "ja" ? "Meiryo UI" : "Segoe UI, Meiryo UI");
+        }
+
         libQBAvalonia.Localization.LocalizationManager.Instance.SetCulture(cultureCode);
     }
 

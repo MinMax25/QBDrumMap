@@ -146,7 +146,7 @@
                             Binding="{Binding Pitch}"
                             IsReadOnly="True" />
                         <DataGridTextColumn
-                            Width="60"
+                            Width="75"
                             Header="{loc:Loc Key=QBDrumMap.Resources.Label_Note}"
                             Binding="{Binding Note}"
                             IsReadOnly="True" />
