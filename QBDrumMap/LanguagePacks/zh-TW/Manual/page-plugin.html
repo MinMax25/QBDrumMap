@@ -9,6 +9,7 @@
 <h2 id="pitchlist">音高清單</h2><p>設定由鼓組音源（例如 VST 外掛）定義的對應資訊。</p>
 <figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/pitch-sound-check.png" alt="顯示名稱、奏法與喇叭按鈕的 GM 音高清單"><figcaption>音高清單將 MIDI 音高連接至名稱與奏法。</figcaption></figure>
 <ul><li>名稱：輸入音高名稱。空白名稱代表未設定該音高，且無法設定奏法與分隔符號。</li><li>奏法：按搜尋按鈕開啟選取視窗並選擇技法。若多個音高同名，系統會詢問是否全部套用。</li><li>分隔符號：在下拉式方塊選取適當的值。</li></ul>
+<p>Separator 用於分類：None 為一般項目，Separate、Not Loaded、Duplicate 為個別群組。有效奏法分別加上 (-)、(+) 和 (*)。同一奏法有多個音高時，依 Separator 順序的第一個作為目標音高；來源音符需要明確指派。</p>
 <h3 id="filter">篩選</h3><p>可依音高名稱（名稱篩選）與奏法名稱（奏法篩選）進行篩選。兩者皆設定時須同時符合。奏法篩選會排除未指派奏法的音高。</p>
 <figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/pitch-filter.png" alt="顯示包含 Snare 之音高的名稱篩選"><figcaption>Snare 與 *Snare* 皆會顯示包含 Snare 的名稱。</figcaption></figure>
 <p>比對不區分大小寫。留空或僅輸入空白字元可關閉該篩選。點擊欄位內的 × 可清除。篩選啟用期間，列移動與右鍵選單無法使用。</p>
@@ -26,7 +27,7 @@
 <li><strong>按音高升序排列</strong>：依音高遞增排序各列。</li>
 <li><strong>將有名稱的音高移到前面</strong>：將已命名音高排在前方，空白音高排在後方。</li>
 <li><strong>複製奏法</strong>：在下方下拉式方塊選取來源套件後執行。依音高編號複製奏法與分隔符號；目標中名稱為空白的音高不會被設定。</li>
-<li><strong>自動指派奏法</strong>：利用部件名稱詞典、其他套件設定與相似度為尚未指派奏法的音高指派奏法並回報數量。GM/GS/XG 外掛會排除標準打擊樂音符。未能決定奏法的已命名音高會獲得 Separate 分隔符號。</li>
+<li><strong>自動指派奏法</strong>：利用部件名稱詞典、其他套件設定與相似度為尚未指派奏法的音高指派奏法並回報數量。GM/GM2/GS/XG 外掛會排除標準打擊樂音符。未能決定奏法的已命名音高會獲得 Separate 分隔符號。</li>
 <li><strong>清除奏法和分隔符號</strong>：清除套件中所有音高的這兩項設定，不變更音高名稱。</li>
 </ul>
 <h2 id="articulationmap">奏法對應</h2><p>從右鍵選單開啟以檢視各奏法關聯的音高。「補間」欄打勾表示該音高為自動補間結果。點擊顏色欄以外的欄標題即可排序：第一次點擊為遞增，第二次為遞減，第三次恢復原本的順序。</p>

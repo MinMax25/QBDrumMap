@@ -3,10 +3,12 @@
 <body><main class="container">
 <h1>匯出</h1>
 <h2 id="howtouse">使用方式</h2><ol><li>開啟匯出並在清單勾選一或多個目標套件。</li><li>若要「依基準套件匯出」，請在「基準套件」選取來源。</li><li>點擊所需的匯出按鈕並選擇目標資料夾。</li></ol><p>「使用奏法名稱作為音高名稱」優先以奏法名稱作為音高名稱。「匯出時使用奏法」控制基本對應是否由奏法資訊決定順序；停用時使用音高清單順序。樂譜與顏色資訊取決於匯出格式與奏法設定。</p>
-<h3>目標套件</h3>
+<h3 id="target-kits">目標套件</h3>
 <p>使用各套件旁的核取方塊將其納入。已勾選列會醒目顯示。一般列選取與核取方塊彼此獨立。匯出與轉換 MIDI 頁面各自保存獨立的勾選狀態。</p>
 <ul><li><strong>全選</strong>：勾選所有套件。</li><li><strong>全部取消</strong>：取消勾選所有套件。</li><li><strong>範圍選擇</strong>：至少勾選兩個套件後執行此命令，即可勾選清單順序中首尾兩個已勾選列之間的所有套件。範圍可跨群組，並包含已折疊群組中的套件。</li><li><strong>全部展開</strong>與<strong>全部折疊</strong>：展開或折疊所有群組。</li></ul>
 <p>將滑鼠移至工具列圖示上可檢視名稱，或在套件清單按右鍵使用相同命令。清單下方的<strong>列數</strong>顯示套件總數，<strong>已勾選</strong>顯示納入操作的數量。折疊群組會保留勾選狀態，已折疊群組中勾選的套件仍會處理。</p>
 <figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/export.png" alt="已勾選目標套件並顯示匯出選項的匯出頁面"><figcaption>勾選目標套件並選擇匯出格式。</figcaption></figure>
+<p>群組中的數字是該外掛的套件總數，不是勾選數。</p>
+<p>音高選單的單項匯出直接寫入所選資料夾；批次匯出依外掛建立子資料夾，Note Mapper 除外。Studio One、Cubase 和 TSV 的單項與批次匯出共用記憶路徑，匯入也記住上次檔案。輸出名稱會安全化並處理衝突；資料夾不存在時對話框使用系統預設位置。</p>
 <h2 id="filename">檔案名稱與覆寫</h2><p>Studio One、Cubase、REAPER、文字與 QB Drummer 匯出會為每個外掛建立資料夾，並使用依套件命名的檔案。同名的現有檔案可能會被覆寫。Note Mapper 會在所選資料夾寫入 <code>Templates.txt</code>。匯出前請確認目標位置。各格式所選資料夾會記住於設定中供下次使用。</p><h2 id="filetype">檔案類型</h2><ul><li>匯出基本對應：Studio One <code>.pitchlist</code>、Cubase <code>.drm</code> 與 REAPER <code>.lua</code>。</li><li>依基準套件匯出：依所選來源套件產生的 Cubase 鼓組對應或 Note Mapper 範本。</li><li>其他匯出：文字 <code>.tsv</code> 與 QB Drummer 預設集 <code>.csv</code>。</li></ul><p>QB Drummer 會為奏法指派編號（最多 4095）。變更奏法設定或順序可能改變編號；變更後請重新匯出所有搭配使用的套件。</p>
 </main></body></html>

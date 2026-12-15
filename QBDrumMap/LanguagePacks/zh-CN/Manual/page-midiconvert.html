@@ -3,11 +3,15 @@
 <body><main class="container">
 <h1>转换 MIDI</h1>
 <h2 id="howtouse">使用方法</h2><ol><li>在“基准套件”中选择源套件。</li><li>点击“选择 MIDI 文件”旁的文件按钮选择 <code>.mid</code> 文件，或将文件拖放到页面上。</li><li>在“输出格式”中选择 Format0 或 Format1，勾选一个或多个目标套件，然后点击“转换”。</li></ol>
-<h3>目标套件</h3>
+<h3 id="target-kits">目标套件</h3>
 <p>勾选每个套件旁的复选框将其纳入操作。已勾选行会高亮显示。普通行选择与复选框相互独立。导出页面和转换 MIDI 页面各自保存独立的勾选状态。</p>
 <ul><li><strong>全选</strong>：勾选所有套件。</li><li><strong>全部取消</strong>：取消勾选所有套件。</li><li><strong>范围选择</strong>：先勾选至少两个套件，执行此命令即可勾选列表顺序中首个与最后一个已勾选行之间的全部套件。范围可跨分组，且包含已折叠分组中的套件。</li><li><strong>全部展开</strong>与<strong>全部折叠</strong>：展开或折叠所有分组。</li></ul>
 <p>将鼠标悬停在工具栏图标上可查看命令名称，也可在套件列表中右键调用相同命令。列表下方的<strong>行数</strong>显示套件总数，<strong>已勾选</strong>显示纳入操作的数量。折叠分组不会丢失勾选状态，已折叠分组中勾选的套件仍会被处理。</p>
 <figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/midi-convert.png" alt="包含基准套件选择器、格式选择器和已勾选目标套件的转换 MIDI 页面"><figcaption>选择源套件、MIDI 文件和输出格式，然后勾选目标套件。</figcaption></figure>
+<p>选择基准套件和 MIDI 文件。拖动套件旁的 MIDI 可输出该套件；拖动未分配音符旁的 MIDI 可输出基准套件未分配的音符。两种输出均固定为 Format 0，与勾选、行选择及输出格式无关。没有未分配 note-on 时不会创建文件。若仅目标套件缺少对应奏法，该音符不会进入该目标或未分配输出。上次 MIDI 路径仅用于文件对话框，不会在启动时自动选中；文件不存在时使用桌面。</p>
+<p>分组中的数字是该插件的套件总数，不是勾选数。</p>
+<h3 id="drag-output">拖动 MIDI</h3>
+<p>非音符通道事件会复制到每条输出轨道。系统事件保留在 Format 1 系统轨道中；Format 0 拖动输出不含系统轨道。临时文件保留在 %APPDATA%\QBDrumMap\Temp，超过 24 小时后在启动时清理。</p>
 <h2 id="specifications">转换规范</h2><p>转换使用源套件和目标套件的奏法映射。未映射奏法的源音符会按原音高单独保留，例如可将未分配的打击乐与已映射的鼓组音符分开。单独输出以 <code>#</code> 加源套件名称命名，仅在包含音符开事件时创建。</p>
 <p>Format 0 会在源文件旁创建一个以源文件名加 <code> Converted</code> 命名的文件夹，为每个已勾选目标套件生成单独的 <code>.mid</code> 文件。若有未映射音符，会写入该文件夹中的 <code>#&lt;源套件&gt;.mid</code>。同时会在该文件夹中直接写入隐藏清单文件 <code>.qbdrummap-manifest</code>，用于跟踪生成的 <code>.mid</code> 文件名。</p>
 <ul><li><strong>安全清理与重新转换时的拒绝机制</strong>：如果目标文件夹已存在且不为空，重新生成输出前仅会删除 <code>.qbdrummap-manifest</code> 中列出的受管 <code>.mid</code> 文件。如果存在非 MIDI 文件、子文件夹、重解析点（符号链接/联接点）或未列入清单的 <code>.mid</code> 文件，为保护用户数据，将报错拒绝重新转换且不删除任何文件。</li><li><strong>旧版本创建的无清单文件夹</strong>：不含 <code>.qbdrummap-manifest</code> 的非空文件夹（如旧版本创建的文件夹）会被视为非受管文件夹而在重新转换时被拒绝。请将所需文件移至别处并清空或删除该文件夹后再重新转换。</li><li><strong>手动替换同名文件的限制</strong>：由于清单仅按文件名跟踪文件，若您手动将输出文件夹中的 <code>.mid</code> 文件替换为清单中同名的其他文件，它仍会被视为受管文件并在下次重新转换时被覆盖或删除。请将需要保留的文件备份或移至其他文件夹。</li><li><strong>不同 QBD 文件共享同一输出文件夹的注意事项</strong>：从不同的 <code>.qbd</code> 项目对同一源 MIDI 文件（同一 <code> Converted</code> 文件夹）执行 Format 0 转换时，会删除上一个项目生成的受管 <code>.mid</code> 文件。请为不同项目使用各自的 MIDI 文件或文件夹。</li></ul>

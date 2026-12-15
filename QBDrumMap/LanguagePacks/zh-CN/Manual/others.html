@@ -2,5 +2,5 @@
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>奏法补间</title><link rel="stylesheet" href="../../../Resources/Document/Manual/content.css"></head>
 <body><main class="container">
 <h1>奏法补间</h1>
-<h2 id="interpolation">自动补间</h2><p>转换 MIDI 或基于源套件创建鼓组映射时，会为每个套件构建奏法映射并据此转换音高。当某个奏法未分配音高时，按以下规则填补替代音高。</p><ol><li>从上到下遍历每个部件的奏法，用前一个音高填补每个未定义条目。</li><li>从下到上遍历，用前一个音高填补每个未定义条目。</li><li>如果仍未定义，则使用其“补间”所设奏法的音高。</li></ol><p class="note">这些规则要求该部件的奏法中至少已分配一个音高。</p>
+<h2 id="interpolation">自动补间</h2><p>转换 MIDI 或基于源套件创建鼓组映射时，会为每个套件构建奏法映射并据此转换音高。当某个奏法未分配音高时，按以下规则填补替代音高。</p><ol><li>从上到下遍历每个部件的奏法，用前一个音高填补每个未定义条目。</li><li>从下到上遍历，用前一个音高填补每个未定义条目。</li><li>如果仍未定义，则使用其“补间”所设奏法的音高。</li></ol><p class="note">同一部件内的上下补间要求该部件至少分配一个音高。若仍未定义，显式补间目标也可来自其他部件。</p>
 </main></body></html>

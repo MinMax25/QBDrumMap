@@ -2,7 +2,7 @@
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>はじめに</title><link rel="stylesheet" href="../content.css"></head>
 <body><main class="container">
 <h1>はじめに</h1>
-<figure class="image-wrapper"><img src="image/plugin-kit-pitch.png" alt="プラグイン、キット、ピッチリストを表示したプラグインページ"><figcaption>プラグインページでは音源とキットに対応するピッチリストを編集します。</figcaption></figure><h2 id="overview">概要</h2>
+<h2 id="overview">概要</h2>
 <p>DAW標準のドラムマップエディターは、DAWごとに操作方法や機能が異なり、同じドラム音源でもDAWごとにマップを登録・管理する手間がかかります。さらに、ドラム音源によって楽器やアーティキュレーション（奏法）、MIDIノートの割り当てが異なるため、打ち込み済みのMIDIデータを別の音源で使う際にも修正が必要になります。</p>
 <p>QBDrumMapは、こうした問題を減らすためのドラムマップ管理・変換ツールです。ドラムマップをDAWから独立して一元管理し、各DAW向けのファイルを生成できます。また、楽器と奏法の対応関係を共通化することで、異なるドラム音源間のMIDIノート変換を支援します。</p>
 <p>ドラム音源は、同じ音が常に同じMIDIノートに割り当てられているとは限りません。例えば、スネアのヒットに使うピッチはキットごとに異なる場合があります。QBDrumMapでは、各キットのピッチを登録し、スネアのヒットなど共通のアーティキュレーションを介して対応する音を結び付けます。両方のキットを設定すれば、MIDIコンバートで元のキットからチェックしたキットへノートを変換できます。</p>
@@ -11,7 +11,7 @@
 <p>編集中はスピーカーボタンから設定済みのMIDI出力先へノートを送り、サウンドチェックができます。キットのProgram ChangeではMSB、LSB、プログラム値を設定でき、対応音源の切り替え作業を減らせます。利用できる機能は接続した音源とMIDI設定に依存します。</p>
 <h3>開発の背景</h3>
 <p>QBDrumMapを開発した経緯や、ドラムマップ管理に感じていた問題については、noteの連載記事 <a href="https://note.com/quirky_poppy7602/m/m8d4bb805f654" target="_blank" rel="noopener noreferrer">「QBDrumMap制作裏話」</a> で紹介しています。</p>
-<h2 id="system-requirements">システム要件</h2><p>本ガイドはAvalonia版3.0.0を対象とします。このアプリはWindows用で、MIDI機器への接続にWindows MIDI APIを使用します。Windows（x64）と.NET 10ランタイム（x64）が必要です。配布はZIPで、.NETランタイムは含みません。対応するWindowsの版は.NET 10の対応OSに従います。開発と動作確認はWindows 11（x64）で行っていて、ほかの版のWindowsでは確認していません。</p>
+<h2 id="system-requirements">システム要件</h2><p>本ガイドはAvalonia版3.0.1を対象とします。このアプリはWindows用で、MIDI機器への接続にWindows MIDI APIを使用します。Windows（x64）と.NET 10ランタイム（x64）が必要です。配布はZIPで、.NETランタイムは含みません。対応するWindowsの版は.NET 10の対応OSに従います。開発と動作確認はWindows 11（x64）で行っていて、ほかの版のWindowsでは確認していません。</p>
 <h2 id="disclaimer">ライセンスと免責事項</h2>
 <ul><li>QBDrumMapはMITライセンスで提供する無償のソフトウェアです。利用条件の原文は、ヘルプ &gt; QBDrumMapについて、または<code>Resources/license.txt</code>で確認できます。</li><li>同梱・使用している第三者のライブラリや素材は、それぞれの権利者のライセンス条件に従います。</li><li>本ソフトウェアの不具合、または利用することによって生じたあらゆる損害について、作者または提供者は一切の責任を負いません。</li><li>ソフトウェアの入手と利用は、利用者の自己の責任と費用で行ってください。</li><li>本ソフトウェアは予告なく提供を中止することがあります。提供の終了によって利用者や第三者に生じた損失や損害について、作者または提供者は一切の責任を負いません。</li></ul>
 </main></body></html>
