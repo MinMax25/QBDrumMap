@@ -60,6 +60,9 @@ public partial class SettingService : ObservableObject, ISettingService
     private string lastImportFilePath = string.Empty;
 
     [ObservableProperty]
+    private string lastConvertMidiFilePath = string.Empty;
+
+    [ObservableProperty]
     private string exportStudioOneDefaultPath = string.Empty;
 
     [ObservableProperty]
@@ -203,6 +206,7 @@ public partial class SettingService : ObservableObject, ISettingService
         IsPartScoreViewExtended = settings.IsPartScoreViewExtended;
         LastOpenedFilePath = settings.LastOpenedFilePath ?? string.Empty;
         LastImportFilePath = settings.LastImportFilePath ?? string.Empty;
+        LastConvertMidiFilePath = settings.LastConvertMidiFilePath ?? string.Empty;
         ExportStudioOneDefaultPath = settings.ExportStudioOneDefaultPath ?? string.Empty;
         ExportCubaseDefaultPath = settings.ExportCubaseDefaultPath ?? string.Empty;
         ExportReaperDefaultPath = settings.ExportReaperDefaultPath ?? string.Empty;
@@ -333,6 +337,7 @@ public partial class SettingService : ObservableObject, ISettingService
             IsPartScoreViewExtended = IsPartScoreViewExtended,
             LastOpenedFilePath = LastOpenedFilePath ?? string.Empty,
             LastImportFilePath = LastImportFilePath ?? string.Empty,
+            LastConvertMidiFilePath = LastConvertMidiFilePath ?? string.Empty,
             ExportStudioOneDefaultPath = ExportStudioOneDefaultPath ?? string.Empty,
             ExportCubaseDefaultPath = ExportCubaseDefaultPath ?? string.Empty,
             ExportReaperDefaultPath = ExportReaperDefaultPath ?? string.Empty,

@@ -35,6 +35,8 @@ public sealed class AppSettings
 
     public string LastImportFilePath { get; set; } = string.Empty;
 
+    public string LastConvertMidiFilePath { get; set; } = string.Empty;
+
     public string ExportStudioOneDefaultPath { get; set; } = string.Empty;
 
     public string ExportCubaseDefaultPath { get; set; } = string.Empty;

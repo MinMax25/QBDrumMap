@@ -74,7 +74,7 @@ public partial class ConvertMidiViewModel : KitListViewModelBase
         var path = await _dialog.ShowOpenFileDialog(
             Text("Common_OpenFile", "Open File"),
             $"{Text("FileType_Midi", "MIDI File")} (*.mid)|*.mid",
-            GetValidFilePath(LastConvertMIDIFilePath));
+            GetValidFilePath(string.IsNullOrWhiteSpace(LastConvertMIDIFilePath) ? Setting.LastConvertMidiFilePath : LastConvertMIDIFilePath));
 
         if (string.IsNullOrWhiteSpace(path))
         {
@@ -82,15 +82,18 @@ public partial class ConvertMidiViewModel : KitListViewModelBase
         }
 
         LastConvertMIDIFilePath = path;
+        Setting.LastConvertMidiFilePath = path;
     }
 
     [RelayCommand]
     private void DropFile(string path)
     {
         if (!string.IsNullOrWhiteSpace(path)
-            && Path.GetExtension(path).Equals(".mid", StringComparison.OrdinalIgnoreCase))
+            && Path.GetExtension(path).Equals(".mid", StringComparison.OrdinalIgnoreCase)
+            && File.Exists(path))
         {
             LastConvertMIDIFilePath = path;
+            Setting.LastConvertMidiFilePath = path;
         }
     }
 

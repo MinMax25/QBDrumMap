@@ -31,6 +31,8 @@ public interface ISettingService : INotifyPropertyChanged, IDisposable
 
     string LastImportFilePath { get; set; }
 
+    string LastConvertMidiFilePath { get; set; }
+
     string ExportStudioOneDefaultPath { get; set; }
 
     string ExportCubaseDefaultPath { get; set; }
