@@ -592,54 +592,54 @@
     <value>Fender Studio Pro</value>
   </data>
   <data name="Comparison_Title" xml:space="preserve">
-    <value>Compare</value>
+    <value>비교</value>
   </data>
   <data name="Comparison_Reference" xml:space="preserve">
-    <value>Reference</value>
+    <value>기준</value>
   </data>
   <data name="Comparison_Target" xml:space="preserve">
-    <value>Target</value>
+    <value>대상</value>
   </data>
   <data name="Comparison_Filter" xml:space="preserve">
-    <value>Filter by name</value>
+    <value>이름으로 필터</value>
   </data>
   <data name="Comparison_Assign" xml:space="preserve">
-    <value>Assign</value>
+    <value>할당</value>
   </data>
   <data name="Comparison_Release" xml:space="preserve">
-    <value>Release</value>
+    <value>해제</value>
   </data>
   <data name="Comparison_SourceDirect" xml:space="preserve">
-    <value>Assigned</value>
+    <value>할당됨</value>
   </data>
   <data name="Comparison_SourceNeighbor" xml:space="preserve">
-    <value>Borrowed from the part</value>
+    <value>같은 파트에서 가져옴</value>
   </data>
   <data name="Comparison_SourceComplement" xml:space="preserve">
-    <value>Complement</value>
+    <value>보간에서 가져옴</value>
   </data>
   <data name="Comparison_SourceNone" xml:space="preserve">
-    <value>Not assigned</value>
+    <value>할당 없음</value>
   </data>
   <data name="Comparison_Overwrite" xml:space="preserve">
-    <value>{0} {1} is assigned to {2}. Replace it with {3}?</value>
+    <value>{0} {1}은(는) {2}에 할당되어 있습니다. {3}(으)로 바꾸시겠습니까?</value>
   </data>
   <data name="Comparison_SelectionChanged" xml:space="preserve">
-    <value>The selection changed, so nothing was assigned.</value>
+    <value>선택이 변경되어 할당하지 않았습니다.</value>
   </data>
   <data name="Comparison_Unavailable" xml:space="preserve">
-    <value>The MIDI output device is not available.</value>
+    <value>MIDI 출력 장치를 사용할 수 없습니다.</value>
   </data>
   <data name="Comparison_Restricted" xml:space="preserve">
-    <value>Different plugin types on the same output device cannot be compared.</value>
+    <value>같은 출력 장치에서 플러그인 유형이 다른 조합은 비교할 수 없습니다.</value>
   </data>
   <data name="Comparison_Failed" xml:space="preserve">
-    <value>Failed to send the MIDI message.</value>
+    <value>MIDI 메시지를 보내지 못했습니다.</value>
   </data>
   <data name="Comparison_StopFailed" xml:space="preserve">
-    <value>Failed to stop the note. It may still be sounding.</value>
+    <value>노트를 정지하지 못했습니다. 계속 울리고 있을 수 있습니다.</value>
   </data>
   <data name="Comparison_AuditionHint" xml:space="preserve">
-    <value>Click: play. Ctrl+click: play the reference sound. Position sets the velocity (left soft, right strong).</value>
+    <value>클릭: 재생. Ctrl+클릭: 기준 소리 재생. 누르는 위치로 벨로시티를 지정합니다(왼쪽은 약하게, 오른쪽은 세게).</value>
   </data>
 </root>

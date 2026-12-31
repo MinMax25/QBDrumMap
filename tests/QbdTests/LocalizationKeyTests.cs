@@ -173,6 +173,46 @@ public class LocalizationKeyTests
                 e => e.Element("value")?.Value ?? string.Empty,
                 StringComparer.Ordinal);
 
+    // 比較ペインの文言は各言語へ翻訳し、操作ガイドにも節と目次を持たせる
+    [Theory]
+    [InlineData("ja", "Properties/Resources.ja.resx", "Resources/Document/Manual/ja")]
+    [InlineData("de-DE", "LanguagePacks/de-DE/QBDrumMap.Resources.resx", "LanguagePacks/de-DE/Manual")]
+    [InlineData("es-ES", "LanguagePacks/es-ES/QBDrumMap.Resources.resx", "LanguagePacks/es-ES/Manual")]
+    [InlineData("fr-FR", "LanguagePacks/fr-FR/QBDrumMap.Resources.resx", "LanguagePacks/fr-FR/Manual")]
+    [InlineData("ko-KR", "LanguagePacks/ko-KR/QBDrumMap.Resources.resx", "LanguagePacks/ko-KR/Manual")]
+    [InlineData("pt-BR", "LanguagePacks/pt-BR/QBDrumMap.Resources.resx", "LanguagePacks/pt-BR/Manual")]
+    [InlineData("zh-CN", "LanguagePacks/zh-CN/QBDrumMap.Resources.resx", "LanguagePacks/zh-CN/Manual")]
+    [InlineData("zh-TW", "LanguagePacks/zh-TW/QBDrumMap.Resources.resx", "LanguagePacks/zh-TW/Manual")]
+    public void ComparisonPane_IsTranslatedAndDocumented(string culture, string resx, string manual)
+    {
+        var projectDir = FindProjectDirectory();
+        var english = ReadResx(Path.Combine(projectDir, "Properties", "Resources.resx"));
+        var translated = ReadResx(Path.Combine(projectDir, resx));
+
+        var untranslated = english.Keys
+            .Where(key => key.StartsWith("Comparison_", StringComparison.Ordinal) && translated[key] == english[key])
+            .ToArray();
+        Assert.True(untranslated.Length == 0, $"{culture}: {string.Join(", ", untranslated)}");
+
+        var page = File.ReadAllText(Path.Combine(projectDir, manual, "page-parts.html"));
+        Assert.Contains("<h2 id=\"comparison\">", page);
+        Assert.Contains("href=\"page-parts.html#comparison\"", File.ReadAllText(Path.Combine(projectDir, manual, "index.html")));
+
+        // ガイドは画面の項目名と同じ文言を使う
+        foreach (var key in new[] { "Comparison_Reference", "Comparison_Target", "Comparison_Filter", "Comparison_SourceNone" })
+        {
+            Assert.Contains(translated[key], page);
+        }
+    }
+
+    [Fact]
+    public void ComparisonPane_EnglishGuideExists()
+    {
+        var manual = Path.Combine(FindProjectDirectory(), "Resources", "Document", "Manual", "en");
+        Assert.Contains("<h2 id=\"comparison\">", File.ReadAllText(Path.Combine(manual, "page-parts.html")));
+        Assert.Contains("href=\"page-parts.html#comparison\"", File.ReadAllText(Path.Combine(manual, "index.html")));
+    }
+
     [Theory]
     [InlineData("de-DE", "de.png")]
     [InlineData("es-ES", "es.png")]

@@ -4,7 +4,12 @@
 <h1>部件与乐谱</h1>
 <h2 id="parts">编辑部件</h2><ol><li>打开部件页面并选择一个部件，或点击 + 添加部件并输入名称。</li><li>在其奏法列表中，添加该部件使用的奏法并输入名称。</li><li>使用箭头调整行顺序，选中行后点击删除按钮移除。</li></ol>
 <figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/parts-articulations.png" alt="选中 Snare 并显示其奏法的部件列表"><figcaption>选择部件以编辑其奏法。</figcaption></figure>
-<h2 id="articulationlist">奏法与补间</h2><p>在奏法的“补间”列点击搜索按钮可选择替代奏法，用于在构建奏法映射时填补缺失音高。清除按钮可移除该选择。在插件页面为奏法分配音高。选择窗口使用与<a href="page-plugin.html#filter">音高列表相同的筛选规则</a>，点击筛选框中的 × 可重新显示全部选项。</p><h2 id="score">乐谱</h2><p>展开所选部件的乐谱面板，按需设置 Score Pitch、颜色、Note Head 和 Technique；旁边的清除按钮可重置各项选择。乐谱预览会反映当前设置。如不需要乐谱显示，可保持默认值不变。</p>
+<h2 id="articulationlist">奏法与补间</h2><p>在奏法的“补间”列点击搜索按钮可选择替代奏法，用于在构建奏法映射时填补缺失音高。清除按钮可移除该选择。可在插件页面或<a href="#comparison">比较窗格</a>中为奏法分配音高。选择窗口使用与<a href="page-plugin.html#filter">音高列表相同的筛选规则</a>，点击筛选框中的 × 可重新显示全部选项。</p><h2 id="comparison">比较窗格</h2><p>可以在基准套件和目标套件中对比试听所选奏法，并直接分配。</p>
+<h3>打开窗格与选择套件</h3><ul><li>点击奏法工具栏中的右侧窗格按钮（工具提示“比较”）可打开或关闭窗格。打开时图标右侧为填充状态。拖动分隔线可调整宽度。打开状态和宽度会被保存。</li><li>在“基准”和“目标”中选择插件和套件，显示为“插件 / 套件”。切换部件时保留所选内容，打开或新建文件时清除。</li><li>“音高”显示所选奏法在基准套件中使用的代表音高和名称（仅显示）。规则<a href="others.html#interpolation">与奏法映射相同</a>：没有直接分配时显示补充的音高，没有可用音高时显示“未分配”。</li><li>“目标”下方的一行显示目标套件当前使用的音高及其来源（已分配、取自同一部件、取自补间或未分配）。</li><li>列表显示目标套件中所有已命名的音高，无论是否已分配。用“按名称筛选”按名称缩小范围（<a href="page-plugin.html#filter">规则与音高列表相同</a>）。</li></ul>
+<h3>试听</h3><ul><li>按住试听按钮时发声，松开后停止。按下的左右位置决定力度（1～127），左弱右强。指针停在按钮上时显示数值。此处不使用插件页面的试听力度。</li><li>Ctrl+单击以相同力度播放基准套件的代表音高。基准未分配时不发声。播放哪个声音在按下时确定，按住期间松开 Ctrl 也不会改变。</li></ul>
+<h3>分配与解除</h3><p>对勾按钮将所选奏法分配给该音高。× 按钮解除分配（只解除所选奏法的分配）。如果该音高已被其他奏法使用，替换前会要求确认。一个奏法可以分配给多个音高。Ctrl+Z / Ctrl+Y 用于撤销和重做。保存 QBD 文件后更改才会保留。</p>
+<h3>没有声音时与限制</h3><ul><li>每个插件都需要设置“MIDI 输出设备”和“MIDI 输出通道”（插件页面的“插件选项”）。试听时会按需发送音源复位和音色切换消息。</li><li>使用同一输出设备但“插件类型”不同的组合无法比较，试听按钮会被禁用。请使用不同的输出端口。</li><li>当输出设备不可用或音符无法停止时，窗格中会显示提示。</li><li>MIDI 键盘输入仅在插件页面转发。比较后返回插件页面时，会恢复所选套件的音色。</li></ul>
+<h2 id="score">乐谱</h2><p>展开所选部件的乐谱面板，按需设置 Score Pitch、颜色、Note Head 和 Technique；旁边的清除按钮可重置各项选择。乐谱预览会反映当前设置。如不需要乐谱显示，可保持默认值不变。</p>
 <figure class="image-wrapper"><img src="../../../Resources/Document/Manual/en/image/score-cubase.png" alt="Snare 的 Fender Studio Pro 和 Cubase 乐谱设置"><figcaption>乐谱预览以及 Fender Studio Pro 和 Cubase 设置。</figcaption></figure>
 <p>在 Fender Studio Pro 区域设置 Score Pitch、颜色、Note Head 和 Technique。颜色与 Cubase 共用。</p>
 <p>Fender Studio Pro 与 Cubase 设置并排显示。窗口较窄时可滚动乐谱区域。</p>

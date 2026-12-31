@@ -592,54 +592,54 @@ Motivo:
     <value>Fender Studio Pro</value>
   </data>
   <data name="Comparison_Title" xml:space="preserve">
-    <value>Compare</value>
+    <value>Comparar</value>
   </data>
   <data name="Comparison_Reference" xml:space="preserve">
-    <value>Reference</value>
+    <value>Referência</value>
   </data>
   <data name="Comparison_Target" xml:space="preserve">
-    <value>Target</value>
+    <value>Destino</value>
   </data>
   <data name="Comparison_Filter" xml:space="preserve">
-    <value>Filter by name</value>
+    <value>Filtrar por nome</value>
   </data>
   <data name="Comparison_Assign" xml:space="preserve">
-    <value>Assign</value>
+    <value>Atribuir</value>
   </data>
   <data name="Comparison_Release" xml:space="preserve">
-    <value>Release</value>
+    <value>Remover</value>
   </data>
   <data name="Comparison_SourceDirect" xml:space="preserve">
-    <value>Assigned</value>
+    <value>Atribuído</value>
   </data>
   <data name="Comparison_SourceNeighbor" xml:space="preserve">
-    <value>Borrowed from the part</value>
+    <value>Emprestado da mesma parte</value>
   </data>
   <data name="Comparison_SourceComplement" xml:space="preserve">
-    <value>Complement</value>
+    <value>Vindo do complemento</value>
   </data>
   <data name="Comparison_SourceNone" xml:space="preserve">
-    <value>Not assigned</value>
+    <value>Não atribuído</value>
   </data>
   <data name="Comparison_Overwrite" xml:space="preserve">
-    <value>{0} {1} is assigned to {2}. Replace it with {3}?</value>
+    <value>{0} {1} está atribuído a {2}. Substituir por {3}?</value>
   </data>
   <data name="Comparison_SelectionChanged" xml:space="preserve">
-    <value>The selection changed, so nothing was assigned.</value>
+    <value>A seleção mudou, então nada foi atribuído.</value>
   </data>
   <data name="Comparison_Unavailable" xml:space="preserve">
-    <value>The MIDI output device is not available.</value>
+    <value>O dispositivo de saída MIDI não está disponível.</value>
   </data>
   <data name="Comparison_Restricted" xml:space="preserve">
-    <value>Different plugin types on the same output device cannot be compared.</value>
+    <value>Não é possível comparar tipos de plugin diferentes no mesmo dispositivo de saída.</value>
   </data>
   <data name="Comparison_Failed" xml:space="preserve">
-    <value>Failed to send the MIDI message.</value>
+    <value>Falha ao enviar a mensagem MIDI.</value>
   </data>
   <data name="Comparison_StopFailed" xml:space="preserve">
-    <value>Failed to stop the note. It may still be sounding.</value>
+    <value>Não foi possível parar a nota. Ela pode continuar soando.</value>
   </data>
   <data name="Comparison_AuditionHint" xml:space="preserve">
-    <value>Click: play. Ctrl+click: play the reference sound. Position sets the velocity (left soft, right strong).</value>
+    <value>Clique: tocar. Ctrl+clique: tocar o som de referência. A posição define a velocidade (esquerda suave, direita forte).</value>
   </data>
 </root>

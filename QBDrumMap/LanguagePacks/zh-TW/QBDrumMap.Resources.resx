@@ -592,54 +592,54 @@
     <value>Fender Studio Pro</value>
   </data>
   <data name="Comparison_Title" xml:space="preserve">
-    <value>Compare</value>
+    <value>比較</value>
   </data>
   <data name="Comparison_Reference" xml:space="preserve">
-    <value>Reference</value>
+    <value>基準</value>
   </data>
   <data name="Comparison_Target" xml:space="preserve">
-    <value>Target</value>
+    <value>目標</value>
   </data>
   <data name="Comparison_Filter" xml:space="preserve">
-    <value>Filter by name</value>
+    <value>依名稱篩選</value>
   </data>
   <data name="Comparison_Assign" xml:space="preserve">
-    <value>Assign</value>
+    <value>指派</value>
   </data>
   <data name="Comparison_Release" xml:space="preserve">
-    <value>Release</value>
+    <value>解除</value>
   </data>
   <data name="Comparison_SourceDirect" xml:space="preserve">
-    <value>Assigned</value>
+    <value>已指派</value>
   </data>
   <data name="Comparison_SourceNeighbor" xml:space="preserve">
-    <value>Borrowed from the part</value>
+    <value>取自同一部件</value>
   </data>
   <data name="Comparison_SourceComplement" xml:space="preserve">
-    <value>Complement</value>
+    <value>取自補間</value>
   </data>
   <data name="Comparison_SourceNone" xml:space="preserve">
-    <value>Not assigned</value>
+    <value>未指派</value>
   </data>
   <data name="Comparison_Overwrite" xml:space="preserve">
-    <value>{0} {1} is assigned to {2}. Replace it with {3}?</value>
+    <value>{0} {1} 已指派給 {2}。是否替換為 {3}？</value>
   </data>
   <data name="Comparison_SelectionChanged" xml:space="preserve">
-    <value>The selection changed, so nothing was assigned.</value>
+    <value>所選項目已變更，未進行指派。</value>
   </data>
   <data name="Comparison_Unavailable" xml:space="preserve">
-    <value>The MIDI output device is not available.</value>
+    <value>MIDI 輸出裝置無法使用。</value>
   </data>
   <data name="Comparison_Restricted" xml:space="preserve">
-    <value>Different plugin types on the same output device cannot be compared.</value>
+    <value>無法比較使用同一輸出裝置但外掛類型不同的組合。</value>
   </data>
   <data name="Comparison_Failed" xml:space="preserve">
-    <value>Failed to send the MIDI message.</value>
+    <value>無法傳送 MIDI 訊息。</value>
   </data>
   <data name="Comparison_StopFailed" xml:space="preserve">
-    <value>Failed to stop the note. It may still be sounding.</value>
+    <value>無法停止音符，它可能仍在發聲。</value>
   </data>
   <data name="Comparison_AuditionHint" xml:space="preserve">
-    <value>Click: play. Ctrl+click: play the reference sound. Position sets the velocity (left soft, right strong).</value>
+    <value>點擊：試聽。Ctrl+點擊：試聽基準音。按下的位置決定力度（左弱右強）。</value>
   </data>
 </root>

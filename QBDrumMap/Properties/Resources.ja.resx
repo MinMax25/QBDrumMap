@@ -489,10 +489,10 @@
     <value>直接割当</value>
   </data>
   <data name="Comparison_SourceNeighbor" xml:space="preserve">
-    <value>同じPartから補完</value>
+    <value>同じパーツから補完</value>
   </data>
   <data name="Comparison_SourceComplement" xml:space="preserve">
-    <value>Complementから補完</value>
+    <value>補間の指定から補完</value>
   </data>
   <data name="Comparison_SourceNone" xml:space="preserve">
     <value>割当なし</value>
@@ -507,7 +507,7 @@
     <value>MIDI出力デバイスを使用できません。</value>
   </data>
   <data name="Comparison_Restricted" xml:space="preserve">
-    <value>同じ出力先で音源種別が異なる組み合わせは比較できません。</value>
+    <value>同じ出力先でプラグインタイプが異なる組み合わせは比較できません。</value>
   </data>
   <data name="Comparison_Failed" xml:space="preserve">
     <value>MIDIメッセージを送信できませんでした。</value>
@@ -516,6 +516,6 @@
     <value>音を停止できませんでした。鳴り続けている可能性があります。</value>
   </data>
   <data name="Comparison_AuditionHint" xml:space="preserve">
-    <value>クリックで試聴、Ctrl+クリックで基準の音を試聴。押す位置でVelocityを指定します（左が弱、右が強）。</value>
+    <value>クリックで試聴、Ctrl+クリックで基準の音を試聴。押す位置でベロシティを指定します（左が弱、右が強）。</value>
   </data>
 </root>
