@@ -57,6 +57,18 @@ public sealed class MidiAuditionService : IMidiAuditionService
 
             CancelCurrent();
 
+            // 止められない音がある間は、別の出力先でも新しい音を重ねない
+            if (!_hub.RetryStuckNotes())
+            {
+                // 試聴だけが使う接続は閉じる時にresetされ、次回は開き直せる
+                foreach (var stuck in _leases.Values.Select(x => x.Connection).Where(x => x.HasStuckNotes).ToArray())
+                {
+                    Discard(stuck);
+                }
+
+                return AuditionResult.StopFailed;
+            }
+
             if (target == null || pitch is < 0 or > 127 || velocity is < 1 or > 127)
             {
                 return AuditionResult.Unavailable;
@@ -120,9 +132,9 @@ public sealed class MidiAuditionService : IMidiAuditionService
 
                 _sounding = new SoundingNote(connection, target.Channel, pitch, velocity);
 
-                if (request.Released)
+                if (request.Released && !SendOff())
                 {
-                    SendOff();
+                    return AuditionResult.StopFailed;
                 }
 
                 return AuditionResult.Played;

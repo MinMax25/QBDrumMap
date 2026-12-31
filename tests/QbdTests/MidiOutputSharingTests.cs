@@ -49,7 +49,8 @@ public class MidiOutputSharingTests
 
         public bool SendShort(uint message)
         {
-            if (FailShort || FailStatuses.Contains((int)(message & 0xF0)))
+            if (FailShort || FailStatuses.Contains((int)(message & 0xF0)) || FailWhen?.Invoke(message) == true
+                || ((message & 0xF0) == 0x80 && FailNoteOffCount-- > 0))
             {
                 return false;
             }
@@ -69,6 +70,11 @@ public class MidiOutputSharingTests
 
         // 指定した状態バイトの短いメッセージだけを失敗させる
         public HashSet<int> FailStatuses { get; } = new();
+
+        public Func<uint, bool> FailWhen { get; set; }
+
+        // 指定した回数だけNote Offを失敗させる
+        public int FailNoteOffCount { get; set; }
 
         public void Reset() => Log.Add("reset");
 
@@ -203,7 +209,9 @@ public class MidiOutputSharingTests
         await service.NoteOnAsync(Target(), null, 38, 100);
         driver.Last.FailShort = true;
 
-        Assert.Equal(AuditionResult.Failed, await service.NoteOnAsync(Target(), null, 38, 100));
+        // 前の音を止められないため、この要求では発音せず、接続はresetして閉じる
+        Assert.Equal(AuditionResult.StopFailed, await service.NoteOnAsync(Target(), null, 38, 100));
+        Assert.Equal("reset", driver.Last.Log[^1]);
         Assert.True(driver.Last.IsDisposed);
 
         Assert.Equal(AuditionResult.Played, await service.NoteOnAsync(Target(), null, 38, 100));
@@ -459,6 +467,99 @@ public class MidiOutputSharingTests
         Assert.Equal(AuditionResult.Played, await second);
         Assert.False(driver.Last.IsDisposed);
         Assert.Single(driver.Opened);
+    }
+
+    [Fact]
+    public async Task SendFailureWithoutSoundingNote_IsFailed()
+    {
+        var (driver, _, service) = Create();
+        await service.NoteOnAsync(Target(), null, 38, 100);
+        service.NoteOff();
+        driver.Last.FailShort = true;
+
+        Assert.Equal(AuditionResult.Failed, await service.NoteOnAsync(Target(), null, 38, 100));
+        Assert.True(driver.Last.IsDisposed);
+    }
+
+    // Note OffとAll Notes Offだけが届かない状態
+    private static bool IsStopMessage(uint message) => (message & 0xF0) == 0x80 || (message & 0xFFF0) == 0x7BB0;
+
+    [Fact]
+    public async Task StuckNoteBeforePlay_FailsWithoutSendingProgramOrNote()
+    {
+        var wait = new TaskCompletionSource();
+        var (driver, hub, service) = Create(_ => wait.Task);
+        using var lease = hub.Acquire(Port);
+        var playing = service.NoteOnAsync(Target(), null, 38, 100);
+        driver.Last.FailWhen = IsStopMessage;
+        Assert.False(lease.Connection.ReleaseNote(10, 50, 100));
+        driver.Last.Log.Clear();
+
+        wait.SetResult();
+
+        Assert.Equal(AuditionResult.Failed, await playing);
+        Assert.Empty(driver.Last.Log);
+    }
+
+    [Fact]
+    public async Task StateInvalidatedDuringRecovery_RequiresPreparationAgain()
+    {
+        var (driver, hub, _) = Create();
+        using var lease = hub.Acquire(Port);
+        lease.Connection.SendProgramChange(PluginType.XG, 10, 127, 0, 32);
+        driver.Last.FailWhen = IsStopMessage;
+        Assert.False(lease.Connection.ReleaseNote(10, 50, 100));
+        lease.Connection.SendReset(PluginType.XG);
+        int generation = await lease.Connection.WaitUntilReadyAsync(_ => Task.CompletedTask);
+
+        // 再試行の1回目が失敗し、2回目で止まる
+        driver.Last.FailWhen = null;
+        driver.Last.FailNoteOffCount = 1;
+        driver.Last.Log.Clear();
+
+        Assert.Null(lease.Connection.TryPlay(generation, PluginType.XG, 10, 127, 0, 32, 38, 100));
+        Assert.DoesNotContain(Hex(NoteOn38), driver.Last.Log);
+        Assert.False(lease.Connection.HasStuckNotes);
+        Assert.Null(lease.Connection.ResetType);
+    }
+
+    [Fact]
+    public async Task ReleaseDuringResetWait_ReportsNoteOffFailure()
+    {
+        var wait = new TaskCompletionSource();
+        var (driver, _, service) = Create(_ => wait.Task);
+        var playing = service.NoteOnAsync(Target(), null, 38, 100);
+        service.NoteOff();
+        driver.Last.FailWhen = IsStopMessage;
+
+        wait.SetResult();
+
+        Assert.Equal(AuditionResult.StopFailed, await playing);
+        Assert.Contains(Hex(NoteOn38), driver.Last.Log);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task PreviousNoteNotStopped_BlocksNoteOnOtherPort_UntilRecovered(bool afterStopAll)
+    {
+        var (driver, hub, service) = Create();
+        using var other = hub.Acquire(Port);
+        await service.NoteOnAsync(Target(), null, 38, 100);
+        driver.Opened[0].FailWhen = IsStopMessage;
+        if (afterStopAll)
+        {
+            // 接続を手放した後も、停止できていないことを引き継ぐ
+            Assert.False(service.StopAll());
+        }
+
+        Assert.Equal(AuditionResult.StopFailed, await service.NoteOnAsync(Target(device: "Port B"), null, 40, 100));
+        Assert.Single(driver.Opened);
+
+        driver.Opened[0].FailWhen = null;
+        driver.Opened[0].Log.Clear();
+        Assert.Equal(AuditionResult.Played, await service.NoteOnAsync(Target(device: "Port B"), null, 40, 100));
+        Assert.Equal(new[] { "002689" }, driver.Opened[0].Log);
     }
 
     private sealed class FakeWinMm : IWinMmOutApi

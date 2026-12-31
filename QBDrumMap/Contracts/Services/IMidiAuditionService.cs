@@ -28,6 +28,9 @@ public enum AuditionResult
     Unavailable,
     Restricted,
     Failed,
+
+    // 音を止められず、鳴り続けている可能性がある
+    StopFailed,
 }
 
 // MidiThruEnabledに依存しない比較試聴。同時に鳴らすのは1音だけ

@@ -60,6 +60,21 @@ public sealed class MidiOutHub : IDisposable
         }
     }
 
+    // 手放した接続にも鳴り止まない音が残り得るため、開いている全接続を対象にする
+    public bool RetryStuckNotes()
+    {
+        lock (_gate)
+        {
+            bool stopped = true;
+            foreach (var connection in _connections.Values)
+            {
+                stopped &= connection.RetryStuckNotes();
+            }
+
+            return stopped;
+        }
+    }
+
     internal void Release(MidiOutConnection connection)
     {
         lock (_gate)
@@ -287,17 +302,22 @@ public sealed class MidiOutConnection
     }
 
     // 待機した世代のままなら、必要なProgram ChangeとNote Onを続けて送る。
-    // 状態が変わっていた場合はnullを返し、呼び出し元は準備からやり直す
+    // 状態が変わっていた場合はnullを返し、呼び出し元は準備からやり直す。
+    // 鳴り止まない音が残る場合と送信に失敗した場合はfalseを返す
     public bool? TryPlay(int generation, PluginType type, int channel, int msb, int lsb, int program, int pitch, int velocity)
     {
         lock (_gate)
         {
+            if (!RetryStuckNotes())
+            {
+                return false;
+            }
+
+            // 再試行中の送信失敗でも状態は無効になるため、確認は再試行の後に行う
             if (generation != _generation || (type != PluginType.None && _resetType != type))
             {
                 return null;
             }
-
-            RetryStuckNotes();
 
             if (_programs[ChannelIndex(channel)] != (msb, lsb, program) && !SendProgram(channel, msb, lsb, program))
             {
