@@ -302,8 +302,12 @@ public partial class MidiService : ObservableObject, IMidiService
             return;
         }
 
-        connection.SendReset(plugin.PluginType);
-        connection.SendProgram((int)plugin.SoundCheckChannel, kit.BankSelectMSB, kit.BankSelectLSB, kit.ProgramNumber);
+        connection.SendProgramChange(
+            plugin.PluginType,
+            (int)plugin.SoundCheckChannel,
+            kit.BankSelectMSB,
+            kit.BankSelectLSB,
+            kit.ProgramNumber);
     }
 
     public void Dispose()

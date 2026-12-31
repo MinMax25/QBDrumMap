@@ -49,7 +49,7 @@ public class MidiOutputSharingTests
 
         public bool SendShort(uint message)
         {
-            if (FailShort)
+            if (FailShort || FailStatuses.Contains((int)(message & 0xF0)))
             {
                 return false;
             }
@@ -61,8 +61,16 @@ public class MidiOutputSharingTests
         public Task<bool> SendSysExAsync(byte[] data)
         {
             Log.Add(Convert.ToHexString(data));
-            return Task.FromResult(!FailSysEx);
+            return PendingSysEx?.Task ?? Task.FromResult(!FailSysEx);
         }
+
+        // nullでなければ、SysExの完了をテストから制御する
+        public TaskCompletionSource<bool> PendingSysEx { get; set; }
+
+        // 指定した状態バイトの短いメッセージだけを失敗させる
+        public HashSet<int> FailStatuses { get; } = new();
+
+        public void Reset() => Log.Add("reset");
 
         public void Dispose() => IsDisposed = true;
     }
@@ -309,6 +317,148 @@ public class MidiOutputSharingTests
         Assert.IsType<MidiAuditionService>(provider.GetRequiredService<IMidiAuditionService>());
         Assert.Same(provider.GetRequiredService<MidiOutHub>(), provider.GetRequiredService<MidiOutHub>());
         Assert.IsType<WinMmMidiOutDriver>(provider.GetRequiredService<IMidiOutDriver>());
+    }
+
+    [Fact]
+    public async Task SameTypeResetDuringWait_DoesNotPlayOnOldWait()
+    {
+        var waits = new List<TaskCompletionSource>();
+        var (driver, hub, service) = Create(_ =>
+        {
+            waits.Add(new TaskCompletionSource());
+            return waits[^1].Task;
+        });
+        using var lease = hub.Acquire(Port);
+        var playing = service.NoteOnAsync(Target(), null, 38, 100);
+
+        // 待機中にPlugin画面が同じ種別のResetを送る
+        lease.Connection.SendProgramChange(PluginType.XG, 10, 127, 0, 0);
+        waits[0].SetResult();
+
+        Assert.False(playing.IsCompleted);
+        Assert.DoesNotContain(Hex(NoteOn38), driver.Last.Log);
+        Assert.Equal(2, waits.Count);
+
+        waits[1].SetResult();
+        Assert.Equal(AuditionResult.Played, await playing);
+        Assert.Equal(Program(32).Append(Hex(NoteOn38)), driver.Last.Log.TakeLast(4));
+        Assert.Single(driver.Last.Log, x => x == Hex(NoteOn38));
+    }
+
+    [Fact]
+    public async Task SettleTime_StartsWhenSysExCompletes()
+    {
+        var driver = new FakeDriver();
+        var now = new DateTime(2026, 1, 1);
+        using var hub = new MidiOutHub(driver, () => now);
+        var delays = new List<TimeSpan>();
+        using var service = new MidiAuditionService(hub, x =>
+        {
+            delays.Add(x);
+            return Task.CompletedTask;
+        });
+        using var lease = hub.Acquire(Port);
+        var sending = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        driver.Last.PendingSysEx = sending;
+
+        var playing = service.NoteOnAsync(Target(), null, 38, 100);
+        Assert.DoesNotContain(Hex(NoteOn38), driver.Last.Log);
+
+        now = now.AddSeconds(1);
+        sending.SetResult(true);
+
+        Assert.Equal(AuditionResult.Played, await playing);
+        Assert.Equal(new[] { MidiOutConnection.ResetSettleTime }, delays);
+    }
+
+    [Fact]
+    public async Task ConcurrentSends_KeepRecordedStateEqualToLastSentProgram()
+    {
+        var (driver, hub, _) = Create();
+        using var lease = hub.Acquire(Port);
+
+        await Task.WhenAll(Enumerable.Range(0, 200).Select(i => Task.Run(
+            () => lease.Connection.SendProgramChange(PluginType.XG, 10, 127, 0, i % 2))));
+
+        // 1回分の送信(SysEx 2件とProgram Change 3件)が他と混ざらない
+        var blocks = driver.Last.Log.Chunk(5).ToList();
+        Assert.Equal(200, blocks.Count);
+        Assert.All(blocks, x => Assert.Equal(new[] { GmOff, XgOn }, x.Take(2)));
+        Assert.All(blocks, x => Assert.StartsWith("00", x[4]));
+
+        int last = Convert.ToInt32(blocks[^1][4], 16) >> 8;
+        int generation = await lease.Connection.WaitUntilReadyAsync(_ => Task.CompletedTask);
+        driver.Last.Log.Clear();
+        Assert.True(lease.Connection.TryPlay(generation, PluginType.XG, 10, 127, 0, last, 38, 100));
+        Assert.Equal(new[] { Hex(NoteOn38) }, driver.Last.Log);
+    }
+
+    [Fact]
+    public async Task NoteOffFailure_FallsBackToAllNotesOff()
+    {
+        var (driver, _, service) = Create();
+        await service.NoteOnAsync(Target(), null, 38, 100);
+        driver.Last.FailStatuses.Add(0x80);
+        driver.Last.Log.Clear();
+
+        Assert.True(service.NoteOff());
+
+        Assert.Equal(new[] { "007BB9" }, driver.Last.Log);
+    }
+
+    [Fact]
+    public async Task NoteOffFailure_IsReported_AndUnsharedPortIsResetOnClose()
+    {
+        var (driver, _, service) = Create();
+        await service.NoteOnAsync(Target(), null, 38, 100);
+        driver.Last.FailShort = true;
+
+        Assert.False(service.NoteOff());
+
+        // 共有していない接続は、閉じる時にresetで止める
+        Assert.False(service.StopAll());
+        Assert.Equal("reset", driver.Last.Log[^1]);
+        Assert.True(driver.Last.IsDisposed);
+    }
+
+    [Fact]
+    public async Task NoteOffFailure_OnSharedPort_DoesNotResetOtherUser()
+    {
+        var (driver, hub, service) = Create();
+        using var other = hub.Acquire(Port);
+        await service.NoteOnAsync(Target(), null, 38, 100);
+        driver.Last.FailShort = true;
+
+        Assert.False(service.StopAll());
+        Assert.DoesNotContain("reset", driver.Last.Log);
+        Assert.True(other.Connection.HasStuckNotes);
+
+        driver.Last.FailShort = false;
+        driver.Last.Log.Clear();
+        await service.NoteOnAsync(Target(), null, 40, 100);
+
+        Assert.Equal("002689", driver.Last.Log.First(x => x.EndsWith("2689")));
+        Assert.False(other.Connection.HasStuckNotes);
+    }
+
+    [Fact]
+    public async Task CancelledRequest_DoesNotDisposeConnectionOfNextRequest()
+    {
+        var waits = new List<TaskCompletionSource>();
+        var (driver, _, service) = Create(_ =>
+        {
+            waits.Add(new TaskCompletionSource());
+            return waits[^1].Task;
+        });
+        var first = service.NoteOnAsync(Target(), null, 38, 100);
+        var second = service.NoteOnAsync(Target(), null, 40, 100);
+
+        waits.ForEach(x => x.SetResult());
+
+        Assert.Equal(AuditionResult.Cancelled, await first);
+        Assert.Equal(AuditionResult.Played, await second);
+        Assert.False(driver.Last.IsDisposed);
+        Assert.Single(driver.Opened);
     }
 
     private sealed class FakeWinMm : IWinMmOutApi

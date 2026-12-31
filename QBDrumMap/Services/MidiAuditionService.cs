@@ -85,14 +85,10 @@ public sealed class MidiAuditionService : IMidiAuditionService
                     return AuditionResult.Cancelled;
                 }
 
-                // 種別を持たない音源はResetを送らない
-                if (target.PluginType != PluginType.None && connection.ResetType != target.PluginType)
-                {
-                    connection.SendReset(target.PluginType);
-                }
+                connection.EnsureReset(target.PluginType);
             }
 
-            await connection.WaitUntilReadyAsync(_delay);
+            int generation = await connection.WaitUntilReadyAsync(_delay);
 
             lock (_gate)
             {
@@ -101,24 +97,53 @@ public sealed class MidiAuditionService : IMidiAuditionService
                     return AuditionResult.Cancelled;
                 }
 
-                if (target.PluginType != PluginType.None && connection.ResetType != target.PluginType)
+                bool? played = connection.TryPlay(
+                    generation,
+                    target.PluginType,
+                    target.Channel,
+                    target.BankSelectMsb,
+                    target.BankSelectLsb,
+                    target.ProgramNumber,
+                    pitch,
+                    velocity);
+
+                if (played == null)
                 {
                     continue;
                 }
 
-                return Play(connection, target, request, pitch, velocity);
+                if (played == false)
+                {
+                    Discard(connection);
+                    return AuditionResult.Failed;
+                }
+
+                _sounding = new SoundingNote(connection, target.Channel, pitch, velocity);
+
+                if (request.Released)
+                {
+                    SendOff();
+                }
+
+                return AuditionResult.Played;
             }
         }
 
         lock (_gate)
         {
+            // 取り消された要求は、後続の要求が使う接続に手を付けない
+            if (request.Cancelled)
+            {
+                return AuditionResult.Cancelled;
+            }
+
             Discard(connection);
         }
 
         return AuditionResult.Failed;
     }
 
-    public void NoteOff()
+    public bool NoteOff()
     {
         lock (_gate)
         {
@@ -127,22 +152,24 @@ public sealed class MidiAuditionService : IMidiAuditionService
                 _request.Released = true;
             }
 
-            SendOff();
+            return SendOff();
         }
     }
 
-    public void StopAll()
+    public bool StopAll()
     {
         lock (_gate)
         {
-            CancelCurrent();
+            bool stopped = CancelCurrent();
 
             foreach (var lease in _leases.Values)
             {
+                stopped &= lease.Connection.RetryStuckNotes();
                 lease.Dispose();
             }
 
             _leases.Clear();
+            return stopped;
         }
     }
 
@@ -153,28 +180,6 @@ public sealed class MidiAuditionService : IMidiAuditionService
             _disposed = true;
             StopAll();
         }
-    }
-
-    private AuditionResult Play(MidiOutConnection connection, AuditionTarget target, Request request, int pitch, int velocity)
-    {
-        bool sent = connection.HasProgram(target.Channel, target.BankSelectMsb, target.BankSelectLsb, target.ProgramNumber)
-            || connection.SendProgram(target.Channel, target.BankSelectMsb, target.BankSelectLsb, target.ProgramNumber);
-
-        sent = sent && connection.SendNoteOn(target.Channel, pitch, velocity);
-        if (!sent)
-        {
-            Discard(connection);
-            return AuditionResult.Failed;
-        }
-
-        _sounding = new SoundingNote(connection, target.Channel, pitch, velocity);
-
-        if (request.Released)
-        {
-            SendOff();
-        }
-
-        return AuditionResult.Played;
     }
 
     private MidiOutConnection GetConnection(string deviceName)
@@ -202,13 +207,16 @@ public sealed class MidiAuditionService : IMidiAuditionService
     private void Discard(MidiOutConnection connection)
     {
         connection.Invalidate();
-        if (_leases.Remove(connection.DeviceName, out var lease))
+
+        // 開き直された別の接続は手放さない
+        if (_leases.TryGetValue(connection.DeviceName, out var lease) && lease.Connection == connection)
         {
+            _leases.Remove(connection.DeviceName);
             lease.Dispose();
         }
     }
 
-    private void CancelCurrent()
+    private bool CancelCurrent()
     {
         if (_request != null)
         {
@@ -216,18 +224,19 @@ public sealed class MidiAuditionService : IMidiAuditionService
             _request = null;
         }
 
-        SendOff();
+        return SendOff();
     }
 
-    private void SendOff()
+    private bool SendOff()
     {
         var note = _sounding;
         if (note == null)
         {
-            return;
+            return true;
         }
 
+        // 失敗した音は接続側に記録され、次の発音や終了時に再試行する
         _sounding = null;
-        note.Connection.SendNoteOff(note.Channel, note.Pitch, note.Velocity);
+        return note.Connection.ReleaseNote(note.Channel, note.Pitch, note.Velocity);
     }
 }

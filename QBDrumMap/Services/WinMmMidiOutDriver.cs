@@ -66,6 +66,17 @@ internal sealed class WinMmMidiOutPort : IMidiOutPort
         }
     }
 
+    public void Reset()
+    {
+        lock (_gate)
+        {
+            if (!_closed)
+            {
+                _api.Reset(_handle);
+            }
+        }
+    }
+
     public async Task<bool> SendSysExAsync(byte[] data)
     {
         if (data == null || data.Length == 0)

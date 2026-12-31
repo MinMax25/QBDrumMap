@@ -40,8 +40,9 @@ public interface IMidiAuditionService : IDisposable
     Task<AuditionResult> NoteOnAsync(AuditionTarget target, AuditionTarget counterpart, int pitch, int velocity);
 
     // ボタンを離した時。発音の準備中なら、発音してすぐ止める
-    void NoteOff();
+    // falseはNote Offを送れず、鳴り続けている可能性があることを示す
+    bool NoteOff();
 
-    // 切替や画面を離れる時。準備中の発音は取り消し、接続を手放す
-    void StopAll();
+    // 切替や画面を離れる時。準備中の発音は取り消し、接続を手放す。falseの意味はNoteOffと同じ
+    bool StopAll();
 }

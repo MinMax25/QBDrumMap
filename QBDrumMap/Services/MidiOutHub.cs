@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using libMidi.Messages.enums;
 using libQBAvalonia.Attributes;
 using QBDrumMap.Class.MapModels;
@@ -124,15 +125,24 @@ public sealed class MidiOutConnection
     // XG System On / GS Reset は約50ms、GM系は100ms程度が目安とされるため長い方に合わせる
     public static readonly TimeSpan ResetSettleTime = TimeSpan.FromMilliseconds(100);
 
+    private const int AllNotesOffController = 123;
+
     private readonly IMidiOutPort _port;
     private readonly Func<DateTime> _now;
+    // 状態の更新と実送信を同じロック内で行い、記録の順序と音源へ届く順序を一致させる
     private readonly object _gate = new();
+
+    // 鳴り止まなかった音(channel, pitch)
+    private readonly HashSet<(int Channel, int Pitch)> _stuckNotes = new();
 
     // Resetは出力先全体、Bank/PGはチャンネル単位
     private readonly (int Msb, int Lsb, int Program)?[] _programs = new (int, int, int)?[16];
     private PluginType? _resetType;
     private DateTime _readyAt = DateTime.MinValue;
     private Task _pendingSysEx = Task.CompletedTask;
+
+    // Resetや状態の無効化のたびに進める。待機の前後で変わっていれば、待った条件は無効
+    private int _generation;
 
     internal MidiOutConnection(string deviceName, IMidiOutPort port, Func<DateTime> now)
     {
@@ -161,6 +171,7 @@ public sealed class MidiOutConnection
     {
         lock (_gate)
         {
+            _generation++;
             _resetType = null;
             Array.Clear(_programs);
         }
@@ -168,13 +179,16 @@ public sealed class MidiOutConnection
 
     public bool SendShort(uint message)
     {
-        bool sent = _port.SendShort(message);
-        if (!sent)
+        lock (_gate)
         {
-            Invalidate();
-        }
+            bool sent = _port.SendShort(message);
+            if (!sent)
+            {
+                Invalidate();
+            }
 
-        return sent;
+            return sent;
+        }
     }
 
     // GM System Offのあと種別ごとのResetを送る。送信の完了は待たない
@@ -182,61 +196,80 @@ public sealed class MidiOutConnection
     {
         lock (_gate)
         {
+            int generation = ++_generation;
             _resetType = type;
             Array.Clear(_programs);
             _readyAt = _now() + ResetSettleTime;
-        }
 
-        var tasks = new List<Task> { SendSysExAsync(SysExType.GMSystemOff) };
+            var tasks = new List<Task> { SendSysExAsync(SysExType.GMSystemOff) };
 
-        switch (type)
-        {
-            case PluginType.GM:
-                tasks.Add(SendSysExAsync(SysExType.GMSystemOn));
-                break;
-            case PluginType.GM2:
-                tasks.Add(SendSysExAsync(SysExType.GM2SytemOn));
-                break;
-            case PluginType.GS:
-                tasks.Add(SendSysExAsync(SysExType.GSReset));
-                break;
-            case PluginType.XG:
-                tasks.Add(SendSysExAsync(SysExType.XGSystemOn));
-                break;
-        }
+            switch (type)
+            {
+                case PluginType.GM:
+                    tasks.Add(SendSysExAsync(SysExType.GMSystemOn));
+                    break;
+                case PluginType.GM2:
+                    tasks.Add(SendSysExAsync(SysExType.GM2SytemOn));
+                    break;
+                case PluginType.GS:
+                    tasks.Add(SendSysExAsync(SysExType.GSReset));
+                    break;
+                case PluginType.XG:
+                    tasks.Add(SendSysExAsync(SysExType.XGSystemOn));
+                    break;
+            }
 
-        var all = Task.WhenAll(tasks);
-        lock (_gate)
-        {
-            _pendingSysEx = all;
+            _pendingSysEx = StartSettleTimeAsync(Task.WhenAll(tasks), generation);
         }
     }
 
-    // SysExの送信完了と、Reset後の待ち時間が過ぎるまで待つ
-    public async Task WaitUntilReadyAsync(Func<TimeSpan, Task> delay)
+    // ResetとProgram Changeを、他の送信を挟まずに続けて送る
+    public void SendProgramChange(PluginType type, int channel, int msb, int lsb, int program)
+    {
+        lock (_gate)
+        {
+            SendReset(type);
+            SendProgram(channel, msb, lsb, program);
+        }
+    }
+
+    // 必要な種別でなければResetを送る。種別を持たない音源には送らない
+    public void EnsureReset(PluginType type)
+    {
+        lock (_gate)
+        {
+            if (type != PluginType.None && _resetType != type)
+            {
+                SendReset(type);
+            }
+        }
+    }
+
+    // SysExの送信完了と、そこからのReset後の待ち時間が過ぎるまで待つ。戻り値は待機を始めた時点の世代
+    public async Task<int> WaitUntilReadyAsync(Func<TimeSpan, Task> delay)
     {
         Task pending;
-        TimeSpan remaining;
+        int generation;
         lock (_gate)
         {
             pending = _pendingSysEx;
-            remaining = _readyAt - _now();
+            generation = _generation;
         }
 
         await pending;
+
+        TimeSpan remaining;
+        lock (_gate)
+        {
+            remaining = _readyAt - _now();
+        }
 
         if (remaining > TimeSpan.Zero)
         {
             await delay(remaining);
         }
-    }
 
-    public bool HasProgram(int channel, int msb, int lsb, int program)
-    {
-        lock (_gate)
-        {
-            return _programs[ChannelIndex(channel)] == (msb, lsb, program);
-        }
+        return generation;
     }
 
     // channelは1～16
@@ -246,18 +279,33 @@ public sealed class MidiOutConnection
         lock (_gate)
         {
             _programs[index] = (msb, lsb, program);
+
+            return SendShort((uint)((0xB0 | index) | (((int)CtrlType.BankMSB & 0x7F) << 8) | ((msb & 0x7F) << 16)))
+                && SendShort((uint)((0xB0 | index) | (((int)CtrlType.BankLSB & 0x7F) << 8) | ((lsb & 0x7F) << 16)))
+                && SendShort((uint)((0xC0 | index) | ((program & 0x7F) << 8)));
         }
+    }
 
-        bool sent = SendShort((uint)((0xB0 | index) | (((int)CtrlType.BankMSB & 0x7F) << 8) | ((msb & 0x7F) << 16)));
-        sent &= SendShort((uint)((0xB0 | index) | (((int)CtrlType.BankLSB & 0x7F) << 8) | ((lsb & 0x7F) << 16)));
-        sent &= SendShort((uint)((0xC0 | index) | ((program & 0x7F) << 8)));
-
-        if (!sent)
+    // 待機した世代のままなら、必要なProgram ChangeとNote Onを続けて送る。
+    // 状態が変わっていた場合はnullを返し、呼び出し元は準備からやり直す
+    public bool? TryPlay(int generation, PluginType type, int channel, int msb, int lsb, int program, int pitch, int velocity)
+    {
+        lock (_gate)
         {
-            Invalidate();
-        }
+            if (generation != _generation || (type != PluginType.None && _resetType != type))
+            {
+                return null;
+            }
 
-        return sent;
+            RetryStuckNotes();
+
+            if (_programs[ChannelIndex(channel)] != (msb, lsb, program) && !SendProgram(channel, msb, lsb, program))
+            {
+                return false;
+            }
+
+            return SendNoteOn(channel, pitch, velocity);
+        }
     }
 
     public bool SendNoteOn(int channel, int pitch, int velocity)
@@ -266,7 +314,78 @@ public sealed class MidiOutConnection
     public bool SendNoteOff(int channel, int pitch, int velocity)
         => SendShort(NoteMessage(0x80, channel, pitch, velocity));
 
-    internal void Close() => _port.Dispose();
+    // 失敗時に回復を試みるNote Off。falseは鳴り続けている可能性があることを示す
+    public bool ReleaseNote(int channel, int pitch, int velocity)
+    {
+        lock (_gate)
+        {
+            // 1回の再送でも失敗する場合は、そのチャンネルに限ってAll Notes Offを送る
+            bool released = SendNoteOff(channel, pitch, velocity)
+                || SendNoteOff(channel, pitch, velocity)
+                || SendShort((uint)((0xB0 | ChannelIndex(channel)) | (AllNotesOffController << 8)));
+
+            if (released)
+            {
+                _stuckNotes.Remove((channel, pitch));
+            }
+            else
+            {
+                _stuckNotes.Add((channel, pitch));
+                Trace.TraceWarning($"[MidiOutConnection] Note Off failed: {DeviceName} ch{channel} pitch {pitch}");
+            }
+
+            return released;
+        }
+    }
+
+    public bool HasStuckNotes
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _stuckNotes.Count > 0;
+            }
+        }
+    }
+
+    public bool RetryStuckNotes()
+    {
+        lock (_gate)
+        {
+            foreach (var (channel, pitch) in _stuckNotes.ToArray())
+            {
+                ReleaseNote(channel, pitch, 0);
+            }
+
+            return _stuckNotes.Count == 0;
+        }
+    }
+
+    // 利用者がいなくなった時だけ呼ばれるため、resetしても他の利用者に影響しない
+    internal void Close()
+    {
+        if (HasStuckNotes && !RetryStuckNotes())
+        {
+            _port.Reset();
+        }
+
+        _port.Dispose();
+    }
+
+    private async Task StartSettleTimeAsync(Task sending, int generation)
+    {
+        await sending.ConfigureAwait(false);
+
+        // 非同期のドライバーでは送信完了が遅れるため、待ち時間は完了時点から数える
+        lock (_gate)
+        {
+            if (generation == _generation)
+            {
+                _readyAt = _now() + ResetSettleTime;
+            }
+        }
+    }
 
     private async Task SendSysExAsync(SysExType type)
     {
