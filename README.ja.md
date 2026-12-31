@@ -1,4 +1,4 @@
-# QBDrumMap 3.0.2
+# QBDrumMap 3.1.0
 
 [English](README.md) | **日本語**
 
@@ -9,9 +9,9 @@
 [![libMidi 2.1.0](https://img.shields.io/badge/libMidi-2.1.0-teal)](https://www.nuget.org/packages/libMidi/2.1.0)
 [![libQBAvalonia 2.0.0](https://img.shields.io/badge/libQBAvalonia-2.0.0-slateblue)](https://www.nuget.org/packages/libQBAvalonia/2.0.0)
 
-QBDrumMapは、音源ごとに異なるMIDIノートの割り当てや奏法を一元管理し、DAW用のドラムマップを作るWindowsアプリです。3.0系は、従来のWPF版QBDrumMapを引き継ぐAvalonia版です。
+QBDrumMapは、音源ごとに異なるMIDIノートの割り当てや奏法を一元管理し、DAW用のドラムマップを作るWindowsアプリです。3.x系は、従来のWPF版QBDrumMapを引き継ぐAvalonia版です。
 
-![QBDrumMap 3.0.2のプラグイン画面。音源、選択中のキット、ピッチ一覧を表示。](QBDrumMap/Resources/Document/Manual/ja/image/plugin-kit-pitch.png)
+![QBDrumMap 3.1.0のプラグイン画面。音源、選択中のキット、ピッチ一覧を表示。](QBDrumMap/Resources/Document/Manual/ja/image/plugin-kit-pitch.png)
 
 **目次**
 
@@ -23,6 +23,7 @@ QBDrumMapは、音源ごとに異なるMIDIノートの割り当てや奏法を�
 ## 主な機能
 
 - QBDファイルでプラグイン、キット、ピッチ、パーツ、アーティキュレーションを管理します。
+- **パーツ**ページの比較ペインで、基準キットと別のキットのピッチをベロシティを指定して聴き比べ（Ctrl+クリックで基準の音）、選択中のアーティキュレーションをその場で割り当て・解除できます。
 - Studio One用 `.pitchlist`、Cubase用 `.drm`、REAPER用Luaスクリプト、テキスト `.tsv` などを出力できます。
 - キット間の奏法の対応を使って、MIDI Format 0／1のファイルを別の音源向けに変換できます。Windows MIDI出力を設定すると、編集中に試聴できます。
 
@@ -40,7 +41,7 @@ Cubaseのスコア表示指定は、Doricoエンジンを採用したCubase 14�
 
 ## 配布と動作環境
 
-3.0.2は、Windows x64向けのフレームワーク依存形式で、次の2種類のZIPで配布します。
+3.1.0は、Windows x64向けのフレームワーク依存形式で、次の2種類のZIPで配布します。
 
 | ZIP | 内容 |
 | --- | --- |
@@ -57,7 +58,7 @@ Cubaseのスコア表示指定は、Doricoエンジンを採用したCubase 14�
 
 ## 導入・更新・アンインストール
 
-1. **導入するには**、本体ZIPを展開し、`QBDrumMap.exe` を実行します。付属の `Resources/` などは展開したときの配置を保ってください。WPF版の設定を引き継ぐ場合は、初回起動前に[手動移行](#wpf版からの手動移行)を行います。Avalonia版3.0.0または3.0.1から更新する場合は手動移行は不要です。
+1. **導入するには**、本体ZIPを展開し、`QBDrumMap.exe` を実行します。付属の `Resources/` などは展開したときの配置を保ってください。WPF版の設定を引き継ぐ場合は、初回起動前に[手動移行](#wpf版からの手動移行)を行います。以前のAvalonia版（3.0.x）から更新する場合は手動移行は不要です。
 2. **更新するには**、アプリを終了し、自分のQBDファイルと設定をバックアップします。新しい本体ZIPを別のフォルダーに展開し、必要に応じて、その版に対応する追加言語パックを導入してください。設定は同じユーザーの `%APPDATA%\QBDrumMap` に保存されます。
 3. **アンインストールするには**、アプリを終了し、残したいQBDファイルや言語パックを別の場所に移してから、アプリのフォルダーを削除します。設定も不要なら `%APPDATA%\QBDrumMap` を削除できます。
 
@@ -107,12 +108,12 @@ Cubaseのスコア表示指定は、Doricoエンジンを採用したCubase 14�
 
 Windows x64で、.NET 10を対象にビルドできる.NET SDKを使います。CLIのMicrosoft.Testing.Platformランナーの選択には.NET SDK 10以降が必要です。下記のNuGet復元・ビルド・テストは.NET SDK 11.0.100で確認しています。 [dotnet test ランナー設定](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-test)
 
-公開リポジトリをクローンして使う版のタグ（3.0.2は `v3.0.2`）に切り替え、以降のコマンドをリポジトリのルートで実行してください。
+公開リポジトリをクローンして使う版のタグ（3.1.0は `v3.1.0`）に切り替え、以降のコマンドをリポジトリのルートで実行してください。
 
 ```powershell
 git clone https://github.com/MinMax25/QBDrumMap.git
 cd QBDrumMap
-git checkout v3.0.2
+git checkout v3.1.0
 ```
 
 主な依存はAvalonia 12.2.1、CommunityToolkit.Mvvm 8.4.2、libQBAvalonia 2.0.0、libMidi 2.1.0です。依存はNuGetから復元し、参照と版はプロジェクトファイルで管理しています。 [アプリのプロジェクト](QBDrumMap/QBDrumMap.csproj) · [開発者向け概要](docs/Overview.md)

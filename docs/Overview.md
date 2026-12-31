@@ -1,6 +1,6 @@
 # QBDrumMap 開発者向け概要
 
-QBDrumMapは、ドラム音源のピッチや奏法をQBDファイルで管理し、DAW用ドラムマップの出力やMIDIファイルの変換を行うWindowsアプリケーションです。3.0系では、従来のQBDrumMapの編集・変換機能をAvaloniaの画面で利用できます。導入・移行・ビルド手順はルートREADMEにあります。 [README](../README.md)
+QBDrumMapは、ドラム音源のピッチや奏法をQBDファイルで管理し、DAW用ドラムマップの出力やMIDIファイルの変換を行うWindowsアプリケーションです。3.x系では、従来のQBDrumMapの編集・変換機能をAvaloniaの画面で利用できます。導入・移行・ビルド手順はルートREADMEにあります。 [README](../README.md)
 
 ## 主な処理と入口
 
@@ -9,7 +9,7 @@ QBDrumMapは、ドラム音源のピッチや奏法をQBDファイルで管理�
 | QBDの読み込み・保存 | [`ShellViewModel`](../QBDrumMap/ViewModels/ShellViewModel.cs) がファイル操作と未保存の確認を扱い、[`MapData`](../QBDrumMap/Class/MapModels/MapData.cs) がデータを保持して読み書きします |
 | プラグイン、パーツ、アーティキュレーションの編集 | 対応するViewModelがデータの操作と選択状態を扱います。 [ViewModels](../QBDrumMap/ViewModels/) |
 | ドラムマップとMIDIの入出力 | [`ExportViewModel`](../QBDrumMap/ViewModels/ExportViewModel.cs) と [`ConvertMidiViewModel`](../QBDrumMap/ViewModels/ConvertMidiViewModel.cs) が出力・変換を調整します |
-| MIDI機器 | [`MidiService`](../QBDrumMap/Services/MidiService.cs) がWindows MIDI入出力を扱います |
+| MIDI機器 | [`MidiService`](../QBDrumMap/Services/MidiService.cs) がWindows MIDI入出力を扱います。出力先の接続は [`MidiOutHub`](../QBDrumMap/Services/MidiOutHub.cs) が共有し、比較ペインの試聴は [`MidiAuditionService`](../QBDrumMap/Services/MidiAuditionService.cs) が扱います |
 | 設定、ページ遷移、ローカライズ | [設定](Settings.md)、[ページ遷移](Navigation.md)、[ローカライズ](Localization.md) |
 
 ## 依存関係

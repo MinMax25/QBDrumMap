@@ -1,4 +1,4 @@
-# QBDrumMap 3.0.2
+# QBDrumMap 3.1.0
 
 **English** | [日本語](README.ja.md)
 
@@ -9,7 +9,7 @@
 [![libMidi 2.1.0](https://img.shields.io/badge/libMidi-2.1.0-teal)](https://www.nuget.org/packages/libMidi/2.1.0)
 [![libQBAvalonia 2.0.0](https://img.shields.io/badge/libQBAvalonia-2.0.0-slateblue)](https://www.nuget.org/packages/libQBAvalonia/2.0.0)
 
-QBDrumMap is a Windows drum map editor for managing MIDI note assignments and articulations across drum instruments and exporting maps for DAWs. The 3.0 series continues the original WPF application with an Avalonia interface.
+QBDrumMap is a Windows drum map editor for managing MIDI note assignments and articulations across drum instruments and exporting maps for DAWs. The 3.x series continues the original WPF application with an Avalonia interface.
 
 ![The Avalonia Plugin page showing instruments, the selected kit, and its pitch list.](QBDrumMap/Resources/Document/Manual/ja/image/plugin-kit-pitch.png)
 
@@ -23,6 +23,7 @@ QBDrumMap is a Windows drum map editor for managing MIDI note assignments and ar
 ## Features
 
 - Manage plugins, kits, pitches, parts, and articulations in QBD files.
+- Compare a reference kit with another kit on the **Parts** page: audition pitches with a chosen velocity, Ctrl+click to hear the reference, and assign or release the selected articulation in place.
 - Export Studio One `.pitchlist`, Cubase `.drm`, REAPER Lua scripts, and text `.tsv`, among other formats.
 - Use articulation mappings between kits to convert MIDI files in Format 0 or 1 for a different instrument. Set up a Windows MIDI output device to audition notes while editing.
 - Drag and drop a converted MIDI file for an individual target kit, or notes unassigned in the source kit, into a DAW or another application. Both drag outputs use MIDI Format 0.
@@ -39,7 +40,7 @@ This demo introduces QBDrumMap and its map conversion and export workflow using 
 
 ## Downloads and requirements
 
-Version 3.0.2 is distributed as a framework-dependent Windows x64 release in two ZIP files.
+Version 3.1.0 is distributed as a framework-dependent Windows x64 release in two ZIP files.
 
 | ZIP | Contents |
 | --- | --- |
@@ -56,7 +57,7 @@ Download from the Releases page of this repository and check the release version
 
 ## Install, update, and uninstall
 
-1. **To install**, extract the main ZIP and run `QBDrumMap.exe`. Keep `Resources/` and the other bundled files in their extracted locations. To carry over settings from the WPF version, [migrate them manually](#migration-from-wpf) before the first launch. Manual migration is not required when updating from Avalonia version 3.0.0 or 3.0.1.
+1. **To install**, extract the main ZIP and run `QBDrumMap.exe`. Keep `Resources/` and the other bundled files in their extracted locations. To carry over settings from the WPF version, [migrate them manually](#migration-from-wpf) before the first launch. Manual migration is not required when updating from an earlier Avalonia version (3.0.x).
 2. **To update**, close the app and back up your QBD files and settings. Extract the new main ZIP to a separate folder and install any matching optional language packs. Settings for the same Windows user are stored in `%APPDATA%\QBDrumMap`.
 3. **To uninstall**, close the app, move any QBD files or language packs you want to keep, and delete the application folder. You can also delete `%APPDATA%\QBDrumMap` if you no longer need your settings.
 
@@ -106,12 +107,12 @@ For post-migration checks and recovery, start the Avalonia version, choose **Hel
 
 On Windows x64, use a .NET SDK that can target .NET 10. Selecting the Microsoft.Testing.Platform runner on the command line requires .NET SDK 10 or later. The restore, build, and test commands below were verified using .NET SDK 11.0.100. [dotnet test runner configuration](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-test)
 
-Clone the public repository, check out the tag for the version you want (`v3.0.2` for 3.0.2), and run the following commands from the repository root.
+Clone the public repository, check out the tag for the version you want (`v3.1.0` for 3.1.0), and run the following commands from the repository root.
 
 ```powershell
 git clone https://github.com/MinMax25/QBDrumMap.git
 cd QBDrumMap
-git checkout v3.0.2
+git checkout v3.1.0
 ```
 
 The main dependencies are Avalonia 12.2.1, CommunityToolkit.Mvvm 8.4.2, libQBAvalonia 2.0.0, and libMidi 2.1.0. NuGet restores the dependencies declared in the project files. [App project](QBDrumMap/QBDrumMap.csproj) · [Developer overview](docs/Overview.md)

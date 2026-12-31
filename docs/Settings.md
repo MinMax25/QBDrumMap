@@ -12,7 +12,7 @@
 | --- | --- |
 | 表示と言語 | `BaseTheme` は `Dark`、`ThemeColor` は `Steel`、`Language` は `en-US` |
 | 起動 | `StartUpPage` は `PluginPage`、`IsOpenTheLastFileOpened` は `true`、`LastOpenedFilePath` は空文字 |
-| 画面・インポート | `IsPartScoreViewExtended` は `false`、`LastImportFilePath` は空文字 |
+| 画面・インポート | `IsPartScoreViewExtended` は `false`、`IsPartComparisonPaneOpen` は `false`、`PartComparisonPaneWidth` は `440`、`LastImportFilePath` は空文字 |
 | ドラムマップ出力 | `UseArticulationPitchName` と `UseArticulation` は `true` |
 | 出力先 | `ExportStudioOneDefaultPath`、`ExportCubaseDefaultPath`、`ExportReaperDefaultPath`、`ExportTextDefaultPath`、`ExportCubaseBaseOnDefaultPath`、`ExportNoteMapperDefaultPath`、`ExportQBDrummerDefaultPath` は空文字 |
 | MIDI・Cubase | `ConvertMIDIFormat` は `Format1`、`CubaseInstallPath` と `MidiInDevice` は空文字、`MidiInFixedPitch` は `-1` |
