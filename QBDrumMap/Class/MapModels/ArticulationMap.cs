@@ -62,9 +62,15 @@ public record ArticulationMap
             throw new InvalidOperationException($"Kit '{kitName}' not found.");
         }
 
+        return GetArticulationMap(data, kit);
+    }
+
+    // Kit名が重複していても、指定した実体を対象にする
+    public static ArticulationMap GetArticulationMap(MapData data, Kit kit)
+    {
         ArticulationMap articMap = new()
         {
-            Name = kitName
+            Name = kit.Name
         };
 
         foreach (var part in data.Parts)

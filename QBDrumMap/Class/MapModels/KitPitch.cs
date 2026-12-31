@@ -39,6 +39,21 @@ public partial class KitPitch : ModelBase
         }
     }
 
+    // 指定の履歴に1件だけ記録して割当を変える。他画面が登録したUndoManagerがあっても二重に記録しない
+    public void ChangeArticulation(int newArticulationID, IUndoManager undoManager)
+    {
+        var registered = UndoManager;
+        UndoManager = undoManager;
+        try
+        {
+            ArticulationID = newArticulationID;
+        }
+        finally
+        {
+            UndoManager = registered;
+        }
+    }
+
     partial void OnPitchChanged(int oldValue, int newValue)
     {
         UndoManager?.RegisterPropertyChange(() => Pitch, oldValue, newValue);
