@@ -78,6 +78,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- MIDI出力の接続管理を、実機なしでテストするために公開する -->
+    <InternalsVisibleTo Include="UnitTest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Compile Update="Properties\Resources.Designer.cs">
       <DesignTime>True</DesignTime>
       <AutoGen>True</AutoGen>

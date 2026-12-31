@@ -1,12 +1,10 @@
 using System.Collections.ObjectModel;
 using System.Runtime.InteropServices;
 using CommunityToolkit.Mvvm.ComponentModel;
-using libMidi.Messages.enums;
 using libQBAvalonia.Attributes;
 using QBDrumMap.Class.Enums;
 using QBDrumMap.Class.MapModels;
 using QBDrumMap.Contracts.Services;
-using QBDrumMap.Extensions;
 
 namespace QBDrumMap.Services;
 
@@ -30,36 +28,6 @@ public partial class MidiService : ObservableObject, IMidiService
         public uint dwSupport;
     }
 
-    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
-    private struct MidiOutCaps
-    {
-        public ushort wMid;
-        public ushort wPid;
-        public uint vDriverVersion;
-        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)]
-        public string szPname;
-        public ushort wTechnology;
-        public ushort wVoices;
-        public ushort wNotes;
-        public ushort wChannelMask;
-        public uint dwSupport;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct MidiHdr
-    {
-        public IntPtr lpData;
-        public uint dwBufferLength;
-        public uint dwBytesRecorded;
-        public IntPtr dwUser;
-        public uint dwFlags;
-        public IntPtr lpNext;
-        public IntPtr reserved;
-        public uint dwOffset;
-        [MarshalAs(UnmanagedType.ByValArray, SizeConst = 8)]
-        public IntPtr[] dwReserved;
-    }
-
     [DllImport("winmm.dll")]
     private static extern int midiInGetNumDevs();
 
@@ -81,33 +49,10 @@ public partial class MidiService : ObservableObject, IMidiService
     [DllImport("winmm.dll")]
     private static extern int midiInClose(IntPtr hMidiIn);
 
-    [DllImport("winmm.dll")]
-    private static extern int midiOutGetNumDevs();
-
-    [DllImport("winmm.dll", CharSet = CharSet.Unicode)]
-    private static extern int midiOutGetDevCapsW(IntPtr uDeviceID, out MidiOutCaps pmoc, uint cbmoc);
-
-    [DllImport("winmm.dll")]
-    private static extern int midiOutOpen(out IntPtr lphmo, int uDeviceID, IntPtr dwCallback, IntPtr dwInstance, int dwFlags);
-
-    [DllImport("winmm.dll")]
-    private static extern int midiOutShortMsg(IntPtr hmo, uint dwMsg);
-
-    [DllImport("winmm.dll")]
-    private static extern int midiOutPrepareHeader(IntPtr hmo, IntPtr lpMidiOutHdr, int uSize);
-
-    [DllImport("winmm.dll")]
-    private static extern int midiOutLongMsg(IntPtr hmo, IntPtr lpMidiOutHdr, int uSize);
-
-    [DllImport("winmm.dll")]
-    private static extern int midiOutUnprepareHeader(IntPtr hmo, IntPtr lpMidiOutHdr, int uSize);
-
-    [DllImport("winmm.dll")]
-    private static extern int midiOutClose(IntPtr hmo);
-
     private readonly MidiInProc _midiInCallback;
     private IntPtr _midiInHandle;
-    private IntPtr _midiOutHandle;
+    private readonly MidiOutHub _hub;
+    private MidiOutLease _outLease;
     private int _soundCheckPitch = -1;
     private int _keyVelocity;
     private bool _midiThruEnabled;
@@ -153,12 +98,13 @@ public partial class MidiService : ObservableObject, IMidiService
         }
     }
 
-    public MidiService()
+    public MidiService(MidiOutHub hub)
     {
+        _hub = hub;
         _midiInCallback = OnMidiInMessage;
         RescanDevices();
-        MidiInDevState = ConnectState(_midiInHandle);
-        MidiOutDevState = ConnectState(_midiOutHandle);
+        MidiInDevState = ConnectState(_midiInHandle != IntPtr.Zero);
+        MidiOutDevState = ConnectState(_outLease != null);
     }
 
     partial void OnMidiInDeviceChanged(string value)
@@ -189,43 +135,19 @@ public partial class MidiService : ObservableObject, IMidiService
             }
         }
 
-        MidiInDevState = ConnectState(_midiInHandle);
+        MidiInDevState = ConnectState(_midiInHandle != IntPtr.Zero);
     }
 
     partial void OnMidiOutDeviceChanged(string value)
     {
         FlushMidiOut();
-
-        if (!string.IsNullOrWhiteSpace(value) && OperatingSystem.IsWindows())
-        {
-            int count = midiOutGetNumDevs();
-            for (int i = 0; i < count; i++)
-            {
-                if (midiOutGetDevCapsW((IntPtr)i, out var caps, (uint)Marshal.SizeOf<MidiOutCaps>()) == 0
-                    && caps.szPname == value)
-                {
-                    try
-                    {
-                        if (midiOutOpen(out _midiOutHandle, i, IntPtr.Zero, IntPtr.Zero, 0) != 0)
-                        {
-                            _midiOutHandle = IntPtr.Zero;
-                        }
-                    }
-                    catch
-                    {
-                        _midiOutHandle = IntPtr.Zero;
-                    }
-                    break;
-                }
-            }
-        }
-
-        MidiOutDevState = ConnectState(_midiOutHandle);
+        _outLease = _hub.Acquire(value);
+        MidiOutDevState = ConnectState(_outLease != null);
     }
 
     private void OnMidiInMessage(IntPtr hMidiIn, int wMsg, IntPtr dwInstance, IntPtr dwParam1, IntPtr dwParam2)
     {
-        if (wMsg != MimData || !MidiThruEnabled || _midiOutHandle == IntPtr.Zero)
+        if (wMsg != MimData || !MidiThruEnabled || _outLease == null)
         {
             return;
         }
@@ -267,17 +189,7 @@ public partial class MidiService : ObservableObject, IMidiService
     private static IReadOnlyList<string> GetMidiOutDevices()
     {
         var list = new List<string> { string.Empty };
-        if (OperatingSystem.IsWindows())
-        {
-            int count = midiOutGetNumDevs();
-            for (int i = 0; i < count; i++)
-            {
-                if (midiOutGetDevCapsW((IntPtr)i, out var caps, (uint)Marshal.SizeOf<MidiOutCaps>()) == 0)
-                {
-                    list.Add(caps.szPname);
-                }
-            }
-        }
+        list.AddRange(WinMmOutApi.GetDeviceNames().Select(x => x.Name));
         return list;
     }
 
@@ -296,7 +208,7 @@ public partial class MidiService : ObservableObject, IMidiService
         }
     }
 
-    private static string ConnectState(IntPtr handle) => handle == IntPtr.Zero ? "Not Connected" : "Connected";
+    private static string ConnectState(bool isConnected) => isConnected ? "Connected" : "Not Connected";
 
     private void FlushMidiIn()
     {
@@ -317,17 +229,10 @@ public partial class MidiService : ObservableObject, IMidiService
 
     private void FlushMidiOut()
     {
-        if (_midiOutHandle != IntPtr.Zero)
-        {
-            try
-            {
-                midiOutClose(_midiOutHandle);
-            }
-            catch
-            {
-            }
-            _midiOutHandle = IntPtr.Zero;
-        }
+        // 他で使用中の接続は閉じずに残る
+        var lease = _outLease;
+        _outLease = null;
+        lease?.Dispose();
     }
 
     private void SendNoteEvent(int pitch, Action<int, bool> action)
@@ -353,7 +258,9 @@ public partial class MidiService : ObservableObject, IMidiService
 
     public void SendNoteOn(int pitch, bool isFromMidiDevice = false)
     {
-        if (!MidiThruEnabled || _midiOutHandle == IntPtr.Zero || pitch is < 0 or > 127)
+        // MIDI入力のコールバックと出力切替が並行するため、ローカルに受けてから使う
+        var connection = _outLease?.Connection;
+        if (!MidiThruEnabled || connection == null || pitch is < 0 or > 127)
         {
             return;
         }
@@ -364,22 +271,19 @@ public partial class MidiService : ObservableObject, IMidiService
         }
 
         int velocity = isFromMidiDevice ? _keyVelocity : SoundCheckVelocity;
-        int channel = Math.Clamp(MidiOutChannel - 1, 0, 15);
-        uint msg = (uint)((0x90 | channel) | ((pitch & 0x7F) << 8) | ((velocity & 0x7F) << 16));
-        midiOutShortMsg(_midiOutHandle, msg);
+        connection.SendNoteOn(MidiOutChannel, pitch, velocity);
     }
 
     public void SendNoteOff(int pitch, bool isFromMidiDevice = false)
     {
-        if (!MidiThruEnabled || _midiOutHandle == IntPtr.Zero || pitch is < 0 or > 127)
+        var connection = _outLease?.Connection;
+        if (!MidiThruEnabled || connection == null || pitch is < 0 or > 127)
         {
             return;
         }
 
         int velocity = isFromMidiDevice ? _keyVelocity : SoundCheckVelocity;
-        int channel = Math.Clamp(MidiOutChannel - 1, 0, 15);
-        uint msg = (uint)((0x80 | channel) | ((pitch & 0x7F) << 8) | ((velocity & 0x7F) << 16));
-        midiOutShortMsg(_midiOutHandle, msg);
+        connection.SendNoteOff(MidiOutChannel, pitch, velocity);
     }
 
     public void SendProgramChange(Plugin plugin, Kit kit)
@@ -392,72 +296,14 @@ public partial class MidiService : ObservableObject, IMidiService
         MidiOutDevice = plugin.MidiOutDevice;
         MidiOutChannel = (int)plugin.SoundCheckChannel;
 
-        if (_midiOutHandle == IntPtr.Zero || kit == null)
+        var connection = _outLease?.Connection;
+        if (connection == null || kit == null)
         {
             return;
         }
 
-        SendSysExBuffer(SysExHelper.GetExclusiveData(SysExType.GMSystemOff));
-
-        switch (plugin.PluginType)
-        {
-            case PluginType.GM:
-                SendSysExBuffer(SysExHelper.GetExclusiveData(SysExType.GMSystemOn));
-                break;
-            case PluginType.GM2:
-                SendSysExBuffer(SysExHelper.GetExclusiveData(SysExType.GM2SytemOn));
-                break;
-            case PluginType.GS:
-                SendSysExBuffer(SysExHelper.GetExclusiveData(SysExType.GSReset));
-                break;
-            case PluginType.XG:
-                SendSysExBuffer(SysExHelper.GetExclusiveData(SysExType.XGSystemOn));
-                break;
-        }
-
-        int channel = Math.Clamp((int)plugin.SoundCheckChannel - 1, 0, 15);
-        uint msbMsg = (uint)((0xB0 | channel) | (((int)CtrlType.BankMSB & 0x7F) << 8) | ((kit.BankSelectMSB & 0x7F) << 16));
-        uint lsbMsg = (uint)((0xB0 | channel) | (((int)CtrlType.BankLSB & 0x7F) << 8) | ((kit.BankSelectLSB & 0x7F) << 16));
-        uint pgMsg = (uint)((0xC0 | channel) | ((kit.ProgramNumber & 0x7F) << 8));
-
-        midiOutShortMsg(_midiOutHandle, msbMsg);
-        midiOutShortMsg(_midiOutHandle, lsbMsg);
-        midiOutShortMsg(_midiOutHandle, pgMsg);
-    }
-
-    private void SendSysExBuffer(byte[] buffer)
-    {
-        if (_midiOutHandle == IntPtr.Zero || buffer == null || buffer.Length == 0)
-        {
-            return;
-        }
-
-        IntPtr dataPtr = Marshal.AllocHGlobal(buffer.Length);
-        IntPtr hdrPtr = Marshal.AllocHGlobal(Marshal.SizeOf<MidiHdr>());
-        try
-        {
-            Marshal.Copy(buffer, 0, dataPtr, buffer.Length);
-            var hdr = new MidiHdr
-            {
-                lpData = dataPtr,
-                dwBufferLength = (uint)buffer.Length,
-                dwBytesRecorded = (uint)buffer.Length,
-                dwReserved = new IntPtr[8]
-            };
-            Marshal.StructureToPtr(hdr, hdrPtr, false);
-
-            int size = Marshal.SizeOf<MidiHdr>();
-            if (midiOutPrepareHeader(_midiOutHandle, hdrPtr, size) == 0)
-            {
-                midiOutLongMsg(_midiOutHandle, hdrPtr, size);
-                midiOutUnprepareHeader(_midiOutHandle, hdrPtr, size);
-            }
-        }
-        finally
-        {
-            Marshal.FreeHGlobal(hdrPtr);
-            Marshal.FreeHGlobal(dataPtr);
-        }
+        connection.SendReset(plugin.PluginType);
+        connection.SendProgram((int)plugin.SoundCheckChannel, kit.BankSelectMSB, kit.BankSelectLSB, kit.ProgramNumber);
     }
 
     public void Dispose()
