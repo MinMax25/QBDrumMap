@@ -640,6 +640,6 @@ Grund:
     <value>Die Note konnte nicht gestoppt werden. Möglicherweise klingt sie noch.</value>
   </data>
   <data name="Comparison_AuditionHint" xml:space="preserve">
-    <value>Klick: abspielen. Strg+Klick: Referenzklang abspielen. Die Position bestimmt die Velocity (links leise, rechts laut).</value>
+    <value>Klick: abspielen. Strg+Klick: Referenzklang abspielen. Die Position bestimmt die Anschlagstärke (links leise, rechts laut).</value>
   </data>
 </root>

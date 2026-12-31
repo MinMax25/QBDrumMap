@@ -198,6 +198,12 @@ public class LocalizationKeyTests
         Assert.Contains("<h2 id=\"comparison\">", page);
         Assert.Contains("href=\"page-parts.html#comparison\"", File.ReadAllText(Path.Combine(projectDir, manual, "index.html")));
 
+        // 比較ペインの画像を載せ、参照先が存在する(言語パックは配置先が異なるため組み込みの画像名で確認する)
+        var image = Regex.Match(page, "src=\"[^\"]*?((?:en|ja)/)?image/comparison-pane\\.png\"");
+        Assert.True(image.Success, $"{culture}: comparison-pane.png");
+        var imageFolder = culture == "ja" ? "ja" : "en";
+        Assert.True(File.Exists(Path.Combine(projectDir, "Resources", "Document", "Manual", imageFolder, "image", "comparison-pane.png")));
+
         // ガイドは画面の項目名と同じ文言を使う
         foreach (var key in new[] { "Comparison_Reference", "Comparison_Target", "Comparison_Filter", "Comparison_SourceNone" })
         {

@@ -139,13 +139,13 @@
         <StackPanel Grid.Row="5">
             <TextBlock
                 x:Name="RestrictedText"
-                Foreground="Orange"
+                Foreground="{DynamicResource SystemControlErrorTextForegroundBrush}"
                 IsVisible="{Binding IsRestricted}"
                 Text="{loc:Loc Key=QBDrumMap.Resources.Comparison_Restricted}"
                 TextWrapping="Wrap" />
             <TextBlock
                 x:Name="StatusText"
-                Foreground="Orange"
+                Foreground="{DynamicResource SystemControlErrorTextForegroundBrush}"
                 IsVisible="{Binding HasStatus}"
                 Text="{Binding StatusText}"
                 TextWrapping="Wrap" />

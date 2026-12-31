@@ -3,6 +3,8 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Input;
+using Avalonia.Media;
+using Avalonia.Styling;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -943,6 +945,58 @@ public sealed class ComparisonPaneTests
                     window.MouseUp(edge, MouseButton.Left);
                     Dispatcher.UIThread.RunJobs();
                     Assert.NotEqual(before, pitch.ArticulationID);
+                }
+            }
+            finally
+            {
+                window.Close();
+            }
+        }, CancellationToken.None);
+    }
+
+    // 警告の文字は、ライトとダークのどちらの背景でも読める
+    [Theory]
+    [InlineData(false, "#FFFFFF")]
+    [InlineData(true, "#292D33")]
+    public async Task View_WarningText_IsReadableInBothThemes(bool dark, string background)
+    {
+        await HeadlessTestSession.Instance.Value.Dispatch(() =>
+        {
+            using var f = new Fixture();
+            using var vm = new PartPanelViewModel(f.Map, f.Dialog, null, f.Undo, f.Settings, f.Snare, f.Pane);
+            var window = new Window
+            {
+                Width = 1000,
+                Height = 600,
+                RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light,
+                Content = new PartPanel { DataContext = vm },
+            };
+            window.Show();
+            try
+            {
+                Dispatcher.UIThread.RunJobs();
+                var view = window.GetVisualDescendants().OfType<ComparisonPane>().Single();
+
+                static double Luminance(Color color)
+                {
+                    static double Channel(byte value)
+                    {
+                        double s = value / 255.0;
+                        return s <= 0.03928 ? s / 12.92 : Math.Pow((s + 0.055) / 1.055, 2.4);
+                    }
+
+                    return (0.2126 * Channel(color.R)) + (0.7152 * Channel(color.G)) + (0.0722 * Channel(color.B));
+                }
+
+                foreach (var name in new[] { "RestrictedText", "StatusText" })
+                {
+                    var brush = Assert.IsAssignableFrom<ISolidColorBrush>(view.FindControl<TextBlock>(name).Foreground);
+                    double text = Luminance(brush.Color);
+                    double back = Luminance(Color.Parse(background));
+                    double contrast = (Math.Max(text, back) + 0.05) / (Math.Min(text, back) + 0.05);
+
+                    // 通常の大きさの文字に必要とされる比(WCAG AA)
+                    Assert.True(contrast >= 4.5, $"{name} {brush.Color} contrast={contrast:0.00}");
                 }
             }
             finally
