@@ -456,10 +456,19 @@ public partial class ShellViewModel : ViewModelBase
             return;
         }
 
-        _navigation.NavigateTo(item.TargetPageType.FullName);
-        if (_midiService != null)
+        if (_midiService == null)
         {
-            _midiService.MidiThruEnabled = false;
+            _navigation.NavigateTo(item.TargetPageType.FullName);
+            return;
+        }
+
+        // 移動先のPlugin画面が有効に戻せるように、移動の前に無効にする
+        bool wasEnabled = _midiService.MidiThruEnabled;
+        _midiService.MidiThruEnabled = false;
+        if (!_navigation.NavigateTo(item.TargetPageType.FullName))
+        {
+            // 表示中のページは変わらないため、元の状態を保つ
+            _midiService.MidiThruEnabled = wasEnabled;
         }
     }
 

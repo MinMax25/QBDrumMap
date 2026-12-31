@@ -743,4 +743,42 @@ public sealed class ComparisonPaneTests
             }
         }, CancellationToken.None);
     }
+
+    // 基準と比較対象が同じKit・同じPitchでも、候補の試聴は候補として扱う
+    [Fact]
+    public void CandidateRemoval_Cancels_WhenKitAndPitchMatchReference()
+    {
+        using var f = new Fixture();
+        f.Choose();
+        f.Pane.SelectedReference = f.Pane.KitOptions[1];
+        f.Pane.SelectArticulation(f.Tap);
+        Assert.Equal(51, f.Pane.SelectedReferencePitch.Pitch);
+        f.Pane.NoteOnCandidateCommand.Execute(f.Row(51));
+        f.Audition.Log.Clear();
+
+        f.Pane.FilterName = "snare";
+
+        Assert.Equal(new[] { "cancel" }, f.Audition.Log);
+    }
+
+    // 相手側の変更で比較できなくなった場合も、鳴っている音と準備中の要求を止める
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Restriction_FromTheOtherSide_Cancels(bool reference)
+    {
+        using var f = new Fixture();
+        f.Choose();
+        f.Audition.Pending = new TaskCompletionSource<AuditionResult>();
+        if (reference) f.Pane.NoteOnReferenceCommand.Execute(null);
+        else f.Pane.NoteOnCandidateCommand.Execute(f.Row(50));
+        f.Audition.Log.Clear();
+
+        var other = reference ? f.TargetPlugin : f.ReferencePlugin;
+        other.PluginType = PluginType.GS;
+        other.MidiOutDevice = reference ? "Port A" : "Port B";
+
+        Assert.True(f.Pane.IsRestricted);
+        Assert.Equal(new[] { "cancel" }, f.Audition.Log);
+    }
 }

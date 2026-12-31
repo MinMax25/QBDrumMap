@@ -328,7 +328,7 @@ public sealed partial class ComparisonPaneViewModel : ObservableObject, IDisposa
     {
         if (CanPlayReference)
         {
-            _ = PlayAsync(Comparison.ReferenceKit, Comparison.TargetKit, Comparison.ReferencePitch.Pitch);
+            _ = PlayAsync(true, Comparison.ReferenceKit, Comparison.TargetKit, Comparison.ReferencePitch.Pitch);
         }
     }
 
@@ -337,7 +337,7 @@ public sealed partial class ComparisonPaneViewModel : ObservableObject, IDisposa
     {
         if (CanPlayCandidate && value is CandidateRow row)
         {
-            _ = PlayAsync(Comparison.TargetKit, Comparison.ReferenceKit, row.Pitch);
+            _ = PlayAsync(false, Comparison.TargetKit, Comparison.ReferenceKit, row.Pitch);
         }
     }
 
@@ -422,7 +422,7 @@ public sealed partial class ComparisonPaneViewModel : ObservableObject, IDisposa
         }
     }
 
-    private async Task PlayAsync(KitChoice choice, KitChoice other, int pitch)
+    private async Task PlayAsync(bool isReference, KitChoice choice, KitChoice other, int pitch)
     {
         var target = Target(choice);
         if (target == null || pitch < 0)
@@ -431,7 +431,6 @@ public sealed partial class ComparisonPaneViewModel : ObservableObject, IDisposa
         }
 
         int sequence = ++_playSequence;
-        bool isReference = choice == Comparison.ReferenceKit && pitch == Comparison.ReferencePitch.Pitch;
         _source = new AuditionSource(isReference, choice, target, pitch, Comparison.SelectedArticulation, Comparison.PinnedReferencePitch);
         AuditionResult result;
         try
@@ -488,7 +487,10 @@ public sealed partial class ComparisonPaneViewModel : ObservableObject, IDisposa
             return false;
         }
 
-        if (source.Articulation != Comparison.SelectedArticulation || Target(source.Kit) != source.Target)
+        // 相手側の変更で比較できなくなった場合も含める
+        if (IsRestricted
+            || source.Articulation != Comparison.SelectedArticulation
+            || Target(source.Kit) != source.Target)
         {
             return true;
         }

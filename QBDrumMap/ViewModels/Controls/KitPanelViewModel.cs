@@ -21,6 +21,7 @@ public partial class KitPanelViewModel : ViewModelBase
     private readonly IUndoManager _undoManager;
     private readonly ISettingService _settingService;
     private readonly IMidiService _midiService;
+    private bool _isPageActive = true;
     private readonly KitPitchesPanelFactory _kitPitchesPanelFactory;
     private bool _sameKit;
 
@@ -257,14 +258,22 @@ public partial class KitPanelViewModel : ViewModelBase
         return new ObservableCollection<Kit>();
     }
 
-    // 他の画面の試聴で音源の状態が変わっていれば、選択中のKitへ戻す
-    public void RestoreKit()
+    // Plugin画面の表示時。選択中のKitがあればMIDI Thruを有効に戻し、
+    // 他の画面の試聴で音源の状態が変わっていればKitも戻す
+    public void Activate()
     {
-        if (Plugin != null && SelectedKit != null && Plugin.Kits.Contains(SelectedKit))
+        _isPageActive = true;
+        bool hasKit = Plugin != null && SelectedKit != null && Plugin.Kits.Contains(SelectedKit);
+        if (hasKit)
         {
             _midiService.RestoreProgram(Plugin, SelectedKit);
         }
+
+        _midiService.MidiThruEnabled = hasKit;
     }
+
+    // 他の画面を表示している間
+    public void Deactivate() => _isPageActive = false;
 
     partial void OnSelectedKitChanged(Kit oldValue, Kit newValue)
     {
@@ -281,6 +290,12 @@ public partial class KitPanelViewModel : ViewModelBase
 
         ContentViewModel = _kitPitchesPanelFactory.Create(SelectedKit, _sameKit);
         _sameKit = true;
+
+        // Undoなどで非表示中に選択が変わっても、MIDI Thruは有効にしない
+        if (!_isPageActive)
+        {
+            _midiService.MidiThruEnabled = false;
+        }
 
         if (newValue != null)
         {

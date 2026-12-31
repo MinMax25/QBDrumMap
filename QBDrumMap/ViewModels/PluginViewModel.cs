@@ -20,6 +20,7 @@ public partial class PluginViewModel : ViewModelBase
     private readonly IDialogService _dialog;
     private readonly IUndoManager _undoManager;
     private readonly KitPanelFactory _kitPanelFactory;
+    private bool _isAway;
 
     [ObservableProperty]
     private ObservableCollection<Plugin> _selectedPlugins = new();
@@ -151,9 +152,23 @@ public partial class PluginViewModel : ViewModelBase
         }
 
         ContentViewModel = _kitPanelFactory.Create(newValue);
+        if (_isAway)
+        {
+            ContentViewModel.Deactivate();
+        }
     }
 
-    public override void OnNavigatedTo(object parameter) => ContentViewModel?.RestoreKit();
+    public override void OnNavigatedTo(object parameter)
+    {
+        _isAway = false;
+        ContentViewModel?.Activate();
+    }
+
+    public override void OnNavigatedFrom()
+    {
+        _isAway = true;
+        ContentViewModel?.Deactivate();
+    }
 
     private void OnSelfPropertyChanged(object sender, PropertyChangedEventArgs e)
     {
