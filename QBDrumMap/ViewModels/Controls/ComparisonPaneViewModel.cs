@@ -41,6 +41,10 @@ public sealed partial class CandidateRow : ObservableObject
     [ObservableProperty]
     private bool _canToggle;
 
+    // 選択中のArticulationが割当済み
+    [ObservableProperty]
+    private bool _isAssigned;
+
     public CandidateRow(KitPitch pitch) => KitPitch = pitch;
 
     public KitPitch KitPitch { get; }
@@ -50,6 +54,9 @@ public sealed partial class CandidateRow : ObservableObject
     public string Note => KitPitch.Note;
 }
 
+// 試聴ボタンを押した内容。UsesReferenceなら基準の代表Pitchを鳴らす
+public sealed record CandidateAudition(CandidateRow Row, int Velocity, bool UsesReference);
+
 // 最後に試聴を要求した時の表示内容。変わった場合は音と準備中の要求を止める
 internal sealed record AuditionSource(
     bool IsReference,
@@ -57,7 +64,8 @@ internal sealed record AuditionSource(
     AuditionTarget Target,
     int Pitch,
     Articulation Articulation,
-    int? Pinned);
+    KitChoice RowKit,
+    int RowPitch);
 
 // 比較ペインの画面状態。Partを切り替えても保つため、PartsViewModelが1つだけ持つ
 public sealed partial class ComparisonPaneViewModel : ObservableObject, IDisposable
@@ -65,7 +73,6 @@ public sealed partial class ComparisonPaneViewModel : ObservableObject, IDisposa
     private readonly MapData _mapData;
     private readonly IDialogService _dialog;
     private readonly ISettingService _settingService;
-    private readonly IMidiService _midiService;
     private readonly IMidiAuditionService _audition;
     private readonly List<Action> _unsubscribe = new();
 
@@ -84,20 +91,17 @@ public sealed partial class ComparisonPaneViewModel : ObservableObject, IDisposa
         ArticulationComparisonViewModel comparison,
         IDialogService dialog,
         ISettingService settingService,
-        IMidiService midiService,
         IMidiAuditionService audition)
     {
         _mapData = mapData;
         Comparison = comparison;
         _dialog = dialog;
         _settingService = settingService;
-        _midiService = midiService;
         _audition = audition;
 
         Comparison.PropertyChanged += OnComparisonPropertyChanged;
         _mapData.Loaded += OnMapDataLoaded;
         _mapData.EditStateChanged += OnMapDataEditStateChanged;
-        _midiService.PropertyChanged += OnMidiServicePropertyChanged;
         LocalizationManager.Instance.PropertyChanged += OnLanguageChanged;
 
         ObserveStructure();
@@ -107,8 +111,6 @@ public sealed partial class ComparisonPaneViewModel : ObservableObject, IDisposa
     public ArticulationComparisonViewModel Comparison { get; }
 
     public ObservableCollection<KitOption> KitOptions { get; } = new();
-
-    public ObservableCollection<KitPitch> ReferencePitchOptions { get; } = new();
 
     public ObservableCollection<CandidateRow> Candidates { get; } = new();
 
@@ -178,69 +180,32 @@ public sealed partial class ComparisonPaneViewModel : ObservableObject, IDisposa
         }
     }
 
-    // 追従中はArticulationに合わせて変わる。利用者が別の音を選んだら固定する
-    public KitPitch SelectedReferencePitch
-    {
-        get
-        {
-            int pitch = Comparison.ReferencePitch.Pitch;
-            return ReferencePitchOptions.FirstOrDefault(x => x.Pitch == pitch);
-        }
-        set
-        {
-            if (value == null || _isUpdating || value == SelectedReferencePitch)
-            {
-                return;
-            }
-
-            Comparison.PinnedReferencePitch = value.Pitch;
-        }
-    }
-
-    public bool IsPinned
-    {
-        get => Comparison.PinnedReferencePitch.HasValue;
-        set
-        {
-            if (_isUpdating || value == IsPinned)
-            {
-                return;
-            }
-
-            int current = Comparison.ReferencePitch.Pitch;
-            Comparison.PinnedReferencePitch = value && current >= 0 ? current : null;
-            OnPropertyChanged();
-        }
-    }
-
-    public bool CanPin => IsPinned || Comparison.ReferencePitch.Pitch >= 0;
-
     public string FilterName
     {
         get => Comparison.FilterName;
         set => Comparison.FilterName = value ?? string.Empty;
     }
 
-    public bool IsUnassignedOnly
+    // 基準の代表PitchとそのPitchの名前。表示だけで選択はできない
+    public string ReferencePitchText
     {
-        get => Comparison.IsUnassignedOnly;
-        set => Comparison.IsUnassignedOnly = value;
-    }
-
-    public int Velocity
-    {
-        get => _midiService.SoundCheckVelocity;
-        set
+        get
         {
-            if (value is >= 1 and <= 127 && _midiService.SoundCheckVelocity != value)
+            if (Comparison.SelectedArticulation == null || Comparison.ReferenceKit == null)
             {
-                _midiService.SoundCheckVelocity = value;
-                OnPropertyChanged();
+                return string.Empty;
             }
+
+            var resolved = Comparison.ReferencePitch;
+            if (resolved.Pitch < 0)
+            {
+                return SourceText(resolved);
+            }
+
+            var name = Comparison.ReferenceKit.Kit.Pitches.FirstOrDefault(x => x.Pitch == resolved.Pitch)?.Name;
+            return $"{resolved.Pitch} {name}";
         }
     }
-
-    public string ReferenceSourceText => SourceText(Comparison.ReferencePitch);
 
     // 比較対象Kitで、選択中のArticulationがいま使う音
     public string TargetSourceText
@@ -269,8 +234,6 @@ public sealed partial class ComparisonPaneViewModel : ObservableObject, IDisposa
             return !_audition.CanCompare(reference, target);
         }
     }
-
-    public bool CanPlayReference => !IsRestricted && Comparison.ReferencePitch.Pitch >= 0;
 
     public bool CanPlayCandidate => !IsRestricted;
 
@@ -324,20 +287,23 @@ public sealed partial class ComparisonPaneViewModel : ObservableObject, IDisposa
     private void Toggle() => IsOpen = !IsOpen;
 
     [RelayCommand]
-    private void NoteOnReference()
-    {
-        if (CanPlayReference)
-        {
-            _ = PlayAsync(true, Comparison.ReferenceKit, Comparison.TargetKit, Comparison.ReferencePitch.Pitch);
-        }
-    }
-
-    [RelayCommand]
     private void NoteOnCandidate(object value)
     {
-        if (CanPlayCandidate && value is CandidateRow row)
+        if (!CanPlayCandidate || value is not CandidateAudition audition)
         {
-            _ = PlayAsync(false, Comparison.TargetKit, Comparison.ReferenceKit, row.Pitch);
+            return;
+        }
+
+        var rowKit = Comparison.TargetKit;
+        int rowPitch = audition.Row.Pitch;
+        if (audition.UsesReference)
+        {
+            // 基準が未割当なら何も鳴らさない
+            _ = PlayAsync(true, Comparison.ReferenceKit, rowKit, Comparison.ReferencePitch.Pitch, audition.Velocity, rowKit, rowPitch);
+        }
+        else
+        {
+            _ = PlayAsync(false, rowKit, Comparison.ReferenceKit, rowPitch, audition.Velocity, rowKit, rowPitch);
         }
     }
 
@@ -422,7 +388,14 @@ public sealed partial class ComparisonPaneViewModel : ObservableObject, IDisposa
         }
     }
 
-    private async Task PlayAsync(bool isReference, KitChoice choice, KitChoice other, int pitch)
+    private async Task PlayAsync(
+        bool isReference,
+        KitChoice choice,
+        KitChoice other,
+        int pitch,
+        int velocity,
+        KitChoice rowKit,
+        int rowPitch)
     {
         var target = Target(choice);
         if (target == null || pitch < 0)
@@ -431,11 +404,11 @@ public sealed partial class ComparisonPaneViewModel : ObservableObject, IDisposa
         }
 
         int sequence = ++_playSequence;
-        _source = new AuditionSource(isReference, choice, target, pitch, Comparison.SelectedArticulation, Comparison.PinnedReferencePitch);
+        _source = new AuditionSource(isReference, choice, target, pitch, Comparison.SelectedArticulation, rowKit, rowPitch);
         AuditionResult result;
         try
         {
-            result = await _audition.NoteOnAsync(target, Target(other), pitch, Velocity);
+            result = await _audition.NoteOnAsync(target, Target(other), pitch, velocity);
         }
         catch (Exception ex)
         {
@@ -495,11 +468,14 @@ public sealed partial class ComparisonPaneViewModel : ObservableObject, IDisposa
             return true;
         }
 
+        // 押したボタンの行が消えた場合も止める
+        if (source.RowKit != Comparison.TargetKit || Candidates.All(x => x.Pitch != source.RowPitch))
+        {
+            return true;
+        }
+
         return source.IsReference
-            ? source.Kit != Comparison.ReferenceKit
-                || source.Pitch != Comparison.ReferencePitch.Pitch
-                || source.Pinned != Comparison.PinnedReferencePitch
-            : source.Kit != Comparison.TargetKit || Candidates.All(x => x.Pitch != source.Pitch);
+            && (source.Kit != Comparison.ReferenceKit || source.Pitch != Comparison.ReferencePitch.Pitch);
     }
 
     private void SetStatus(string key, string fallback)
@@ -545,13 +521,6 @@ public sealed partial class ComparisonPaneViewModel : ObservableObject, IDisposa
                 option.DisplayName = option.Choice.DisplayName;
             }
 
-            var reference = Comparison.ReferenceKit;
-            Synchronize(
-                ReferencePitchOptions,
-                reference == null || FindOption(reference) == null
-                    ? Array.Empty<KitPitch>()
-                    : reference.Kit.Pitches.Where(x => !x.IsEmpty).OrderBy(x => x.DisplayOrder).ToArray());
-
             var candidates = Comparison.Candidates;
             Synchronize(Candidates, candidates.Select(x => Candidates.FirstOrDefault(r => r.KitPitch == x) ?? new CandidateRow(x)).ToArray());
 
@@ -561,6 +530,7 @@ public sealed partial class ComparisonPaneViewModel : ObservableObject, IDisposa
                 bool isSelected = selected != null && row.KitPitch.ArticulationID == selected.ID;
                 row.Name = row.KitPitch.Name;
                 row.ArticulationName = ArticulationName(row.KitPitch.ArticulationID);
+                row.IsAssigned = isSelected;
                 row.ActionText = isSelected ? Text("Comparison_Release", "Release") : Text("Comparison_Assign", "Assign");
                 row.CanToggle = selected != null && !_mapData.EditState;
             }
@@ -578,10 +548,8 @@ public sealed partial class ComparisonPaneViewModel : ObservableObject, IDisposa
         // 一覧の更新後に選択を通知し直す
         foreach (var name in new[]
         {
-            nameof(SelectedReference), nameof(SelectedTarget), nameof(SelectedReferencePitch),
-            nameof(IsPinned), nameof(CanPin), nameof(ReferenceSourceText), nameof(TargetSourceText),
-            nameof(IsRestricted), nameof(CanPlayReference), nameof(CanPlayCandidate),
-            nameof(FilterName), nameof(IsUnassignedOnly),
+            nameof(SelectedReference), nameof(SelectedTarget), nameof(ReferencePitchText), nameof(TargetSourceText),
+            nameof(IsRestricted), nameof(CanPlayCandidate), nameof(FilterName),
         })
         {
             OnPropertyChanged(name);
@@ -696,14 +664,6 @@ public sealed partial class ComparisonPaneViewModel : ObservableObject, IDisposa
 
     private void OnMapDataEditStateChanged(object sender, PropertyChangedEventArgs e) => Update();
 
-    private void OnMidiServicePropertyChanged(object sender, PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName == nameof(IMidiService.SoundCheckVelocity))
-        {
-            OnPropertyChanged(nameof(Velocity));
-        }
-    }
-
     private void OnLanguageChanged(object sender, PropertyChangedEventArgs e)
     {
         Update();
@@ -727,7 +687,6 @@ public sealed partial class ComparisonPaneViewModel : ObservableObject, IDisposa
         Comparison.PropertyChanged -= OnComparisonPropertyChanged;
         _mapData.Loaded -= OnMapDataLoaded;
         _mapData.EditStateChanged -= OnMapDataEditStateChanged;
-        _midiService.PropertyChanged -= OnMidiServicePropertyChanged;
         LocalizationManager.Instance.PropertyChanged -= OnLanguageChanged;
         Comparison.Dispose();
     }

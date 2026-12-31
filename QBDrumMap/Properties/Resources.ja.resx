@@ -476,14 +476,8 @@
   <data name="Comparison_Target" xml:space="preserve">
     <value>比較対象</value>
   </data>
-  <data name="Comparison_Pin" xml:space="preserve">
-    <value>固定</value>
-  </data>
   <data name="Comparison_Filter" xml:space="preserve">
     <value>名前で絞り込み</value>
-  </data>
-  <data name="Comparison_UnassignedOnly" xml:space="preserve">
-    <value>未割当のみ</value>
   </data>
   <data name="Comparison_Assign" xml:space="preserve">
     <value>割当</value>
@@ -520,5 +514,8 @@
   </data>
   <data name="Comparison_StopFailed" xml:space="preserve">
     <value>音を停止できませんでした。鳴り続けている可能性があります。</value>
+  </data>
+  <data name="Comparison_AuditionHint" xml:space="preserve">
+    <value>クリックで試聴、Ctrl+クリックで基準の音を試聴。押す位置でVelocityを指定します（左が弱、右が強）。</value>
   </data>
 </root>

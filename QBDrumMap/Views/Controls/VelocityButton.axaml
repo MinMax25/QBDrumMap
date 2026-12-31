@@ -1,0 +1,47 @@
+<UserControl
+    x:Class="QBDrumMap.Views.Controls.VelocityButton"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:libQBAvalonia.Localization">
+    <Button
+        x:Name="PlayButton"
+        Width="150"
+        Height="24"
+        Padding="0"
+        HorizontalContentAlignment="Stretch"
+        VerticalContentAlignment="Stretch"
+        Focusable="False"
+        ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.Comparison_AuditionHint}">
+        <Panel>
+            <!--  左が弱く右が強いことを示す形  -->
+            <Path
+                Margin="4,3"
+                Data="M 0,10 L 100,10 L 100,0 Z"
+                Fill="Gray"
+                IsHitTestVisible="False"
+                Opacity="0.35"
+                Stretch="Fill" />
+            <PathIcon
+                Width="14"
+                Height="14"
+                Margin="6,0,0,0"
+                HorizontalAlignment="Left"
+                Classes="QBIcon"
+                Data="{StaticResource QBDrumMapPlayNoteIcon}" />
+            <Canvas IsHitTestVisible="False">
+                <Rectangle
+                    x:Name="Marker"
+                    Canvas.Top="2"
+                    Width="2"
+                    Height="18"
+                    Fill="{DynamicResource SystemAccentColorBrush}"
+                    IsVisible="False" />
+            </Canvas>
+            <TextBlock
+                x:Name="VelocityText"
+                Margin="26,0,0,0"
+                VerticalAlignment="Center"
+                IsHitTestVisible="False" />
+        </Panel>
+    </Button>
+</UserControl>

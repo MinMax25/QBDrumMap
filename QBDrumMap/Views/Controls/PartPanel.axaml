@@ -77,11 +77,18 @@
                     </StackPanel>
                     <ToggleButton
                         x:Name="ComparisonToggle"
-                        Padding="8,2"
-                        VerticalAlignment="Center"
-                        Content="{loc:Loc Key=QBDrumMap.Resources.Comparison_Title}"
+                        Width="32"
+                        Height="32"
+                        Margin="4,0,0,0"
+                        Padding="0"
+                        HorizontalContentAlignment="Center"
+                        VerticalContentAlignment="Center"
+                        AutomationProperties.Name="{loc:Loc Key=QBDrumMap.Resources.Comparison_Title}"
+                        IsChecked="{Binding Comparison.IsOpen, Mode=TwoWay}"
                         IsVisible="{Binding Comparison, Converter={x:Static ObjectConverters.IsNotNull}}"
-                        IsChecked="{Binding Comparison.IsOpen, Mode=TwoWay}" />
+                        ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.Comparison_Title}">
+                        <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapPlayNoteIcon}" Width="18" Height="18" />
+                    </ToggleButton>
                 </WrapPanel>
                 <Grid Grid.Row="1" RowDefinitions="*,Auto">
                     <DataGrid x:Name="countedGrid"

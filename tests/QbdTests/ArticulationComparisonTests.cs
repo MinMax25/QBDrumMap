@@ -98,19 +98,6 @@ public sealed class ArticulationComparisonTests
     }
 
     [Fact]
-    public void PinnedReferencePitch_IsKeptAcrossArticulations_AndReleasedWithKit()
-    {
-        using var f = new Fixture();
-        f.Comparison.PinnedReferencePitch = 40;
-
-        Assert.Equal(new ResolvedPitch(40, PitchSource.None), Select(f, f.Tap).ReferencePitch);
-
-        f.Comparison.ReferenceKit = f.Target;
-        Assert.Null(f.Comparison.PinnedReferencePitch);
-        Assert.Equal(new ResolvedPitch(51, PitchSource.Direct), f.Comparison.ReferencePitch);
-    }
-
-    [Fact]
     public void Candidates_ExcludeEmptyPitch_AndFilter()
     {
         using var f = new Fixture();
@@ -118,9 +105,6 @@ public sealed class ArticulationComparisonTests
         Assert.Equal(new[] { 50, 51 }, f.Comparison.Candidates.Select(x => x.Pitch));
         f.Pitch(51).DisplayOrder = 0;
         Assert.Equal(new[] { 51, 50 }, f.Comparison.Candidates.Select(x => x.Pitch));
-        f.Comparison.IsUnassignedOnly = true;
-        Assert.Equal(new[] { 50 }, f.Comparison.Candidates.Select(x => x.Pitch));
-        f.Comparison.IsUnassignedOnly = false;
         f.Comparison.FilterName = "brush";
         Assert.Equal(new[] { 51 }, f.Comparison.Candidates.Select(x => x.Pitch));
     }
@@ -279,17 +263,15 @@ public sealed class ArticulationComparisonTests
     public void UndoRedo_UpdatesCandidatesAndResolution()
     {
         using var f = new Fixture();
-        f.Comparison.IsUnassignedOnly = true;
         var changed = new List<string>();
         f.Comparison.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
         f.Comparison.Assign(f.Pitch(50));
-        Assert.Empty(f.Comparison.Candidates);
         changed.Clear();
 
         f.Undo.Undo();
 
         Assert.Contains(nameof(ArticulationComparisonViewModel.Candidates), changed);
-        Assert.Single(f.Comparison.Candidates);
+        Assert.Equal(0, f.Pitch(50).ArticulationID);
     }
 
     [Fact]

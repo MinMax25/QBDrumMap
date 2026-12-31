@@ -5,7 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:loc="using:libQBAvalonia.Localization"
     xmlns:controls="using:QBDrumMap.Views.Controls">
-    <Grid Margin="8,0,0,0" RowDefinitions="Auto,Auto,Auto,Auto,Auto,*,Auto,Auto">
+    <Grid Margin="8,0,0,0" RowDefinitions="Auto,Auto,Auto,Auto,*,Auto">
 
         <!--  基準Kit  -->
         <Grid Grid.Row="0" Margin="0,2" ColumnDefinitions="80,*">
@@ -24,43 +24,19 @@
             </ComboBox>
         </Grid>
 
-        <!--  基準Pitch  -->
-        <Grid Grid.Row="1" Margin="0,2" ColumnDefinitions="80,*,Auto,Auto">
+        <!--  基準Pitch(表示のみ)  -->
+        <Grid Grid.Row="1" Margin="0,2" ColumnDefinitions="80,*">
             <Label Grid.Column="0" VerticalContentAlignment="Center" Content="{loc:Loc Key=QBDrumMap.Resources.Label_Pitch}" />
-            <ComboBox
-                x:Name="ReferencePitchBox"
+            <TextBlock
+                x:Name="ReferencePitchText"
                 Grid.Column="1"
-                HorizontalAlignment="Stretch"
-                ItemsSource="{Binding ReferencePitchOptions}"
-                SelectedItem="{Binding SelectedReferencePitch, Mode=TwoWay}">
-                <ComboBox.ItemTemplate>
-                    <DataTemplate>
-                        <StackPanel Orientation="Horizontal" Spacing="6">
-                            <TextBlock Text="{Binding Pitch}" />
-                            <TextBlock Text="{Binding Name}" />
-                        </StackPanel>
-                    </DataTemplate>
-                </ComboBox.ItemTemplate>
-            </ComboBox>
-            <CheckBox
-                x:Name="PinCheckBox"
-                Grid.Column="2"
-                Margin="6,0"
-                MinWidth="0"
-                Content="{loc:Loc Key=QBDrumMap.Resources.Comparison_Pin}"
-                IsEnabled="{Binding CanPin}"
-                IsChecked="{Binding IsPinned, Mode=TwoWay}" />
-            <controls:ButtonSound
-                x:Name="ReferencePlayButton"
-                Grid.Column="3"
-                IsEnabled="{Binding CanPlayReference}"
-                NoteOnCommand="{Binding NoteOnReferenceCommand}"
-                NoteOffCommand="{Binding NoteOffCommand}" />
+                VerticalAlignment="Center"
+                Text="{Binding ReferencePitchText}"
+                TextTrimming="CharacterEllipsis" />
         </Grid>
-        <TextBlock Grid.Row="2" Margin="80,0,0,4" Opacity="0.7" Text="{Binding ReferenceSourceText}" TextTrimming="CharacterEllipsis" />
 
         <!--  比較対象Kit  -->
-        <Grid Grid.Row="3" Margin="0,2" ColumnDefinitions="80,*">
+        <Grid Grid.Row="2" Margin="0,2" ColumnDefinitions="80,*">
             <Label Grid.Column="0" VerticalContentAlignment="Center" Content="{loc:Loc Key=QBDrumMap.Resources.Comparison_Target}" />
             <ComboBox
                 x:Name="TargetKitBox"
@@ -76,37 +52,30 @@
             </ComboBox>
         </Grid>
 
-        <StackPanel Grid.Row="4" Margin="0,2">
-            <Grid ColumnDefinitions="*,Auto">
-                <TextBox
-                    Grid.Column="0"
-                    PlaceholderText="{loc:Loc Key=QBDrumMap.Resources.Comparison_Filter}"
-                    Text="{Binding FilterName, Mode=TwoWay}" />
-                <CheckBox
-                    Grid.Column="1"
-                    Margin="6,0,0,0"
-                    MinWidth="0"
-                    Content="{loc:Loc Key=QBDrumMap.Resources.Comparison_UnassignedOnly}"
-                    IsChecked="{Binding IsUnassignedOnly, Mode=TwoWay}" />
-            </Grid>
+        <StackPanel Grid.Row="3" Margin="0,2">
+            <TextBox
+                PlaceholderText="{loc:Loc Key=QBDrumMap.Resources.Comparison_Filter}"
+                Text="{Binding FilterName, Mode=TwoWay}" />
             <TextBlock Margin="0,2" Opacity="0.7" Text="{Binding TargetSourceText}" TextTrimming="CharacterEllipsis" />
         </StackPanel>
 
         <!--  候補  -->
         <DataGrid
             x:Name="CandidatesGrid"
-            Grid.Row="5"
+            Grid.Row="4"
             Classes="Standard"
             MinHeight="80"
             AutoGenerateColumns="False"
             CanUserSortColumns="False"
+            HeadersVisibility="Column"
             IsReadOnly="True"
             ItemsSource="{Binding Candidates}">
             <DataGrid.Columns>
-                <DataGridTemplateColumn Width="36">
+                <DataGridTemplateColumn Width="Auto">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
-                            <controls:ButtonSound
+                            <controls:VelocityButton
+                                Margin="2,0"
                                 CommandParameter="{Binding}"
                                 IsEnabled="{Binding #pane.DataContext.CanPlayCandidate}"
                                 NoteOnCommand="{Binding #pane.DataContext.NoteOnCandidateCommand}"
@@ -118,38 +87,43 @@
                 <DataGridTextColumn Width="Auto" Header="{loc:Loc Key=QBDrumMap.Resources.Label_Note}" Binding="{Binding Note, Mode=OneWay}" />
                 <DataGridTextColumn Width="*" Header="{loc:Loc Key=QBDrumMap.Resources.Label_Name}" Binding="{Binding Name, Mode=OneWay}" />
                 <DataGridTextColumn Width="*" Header="{loc:Loc Key=QBDrumMap.Resources.Label_Articulation}" Binding="{Binding ArticulationName, Mode=OneWay}" />
-                <DataGridTemplateColumn Width="84">
+                <DataGridTemplateColumn Width="Auto">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <Button
+                                Width="24"
+                                Height="24"
                                 Margin="2,0"
-                                Padding="6,1"
-                                HorizontalAlignment="Stretch"
+                                Padding="0"
                                 HorizontalContentAlignment="Center"
+                                VerticalContentAlignment="Center"
+                                AutomationProperties.Name="{Binding ActionText}"
                                 Command="{Binding #pane.DataContext.ToggleAssignmentCommand}"
                                 CommandParameter="{Binding}"
-                                Content="{Binding ActionText}"
-                                IsEnabled="{Binding CanToggle}" />
+                                IsEnabled="{Binding CanToggle}"
+                                ToolTip.Tip="{Binding ActionText}">
+                                <Panel>
+                                    <PathIcon
+                                        Width="14"
+                                        Height="14"
+                                        Classes="QBIcon"
+                                        Data="{StaticResource QBDrumMapConfirmSelectionIcon}"
+                                        IsVisible="{Binding !IsAssigned}" />
+                                    <PathIcon
+                                        Width="14"
+                                        Height="14"
+                                        Classes="QBIcon"
+                                        Data="{StaticResource QBDrumMapClearIcon}"
+                                        IsVisible="{Binding IsAssigned}" />
+                                </Panel>
+                            </Button>
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
             </DataGrid.Columns>
         </DataGrid>
 
-        <Grid Grid.Row="6" Margin="0,4,0,0" ColumnDefinitions="Auto,*,32">
-            <Label Grid.Column="0" VerticalContentAlignment="Center" Content="{loc:Loc Key=QBDrumMap.Resources.SoundCheckVelocity}" />
-            <Slider
-                Grid.Column="1"
-                Margin="8,0"
-                Maximum="127"
-                Minimum="1"
-                IsSnapToTickEnabled="True"
-                TickFrequency="1"
-                Value="{Binding Velocity, Mode=TwoWay}" />
-            <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="{Binding Velocity}" />
-        </Grid>
-
-        <StackPanel Grid.Row="7">
+        <StackPanel Grid.Row="5">
             <TextBlock
                 x:Name="RestrictedText"
                 Foreground="Orange"

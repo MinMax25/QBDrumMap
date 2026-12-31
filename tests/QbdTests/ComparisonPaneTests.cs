@@ -9,6 +9,7 @@ using Microsoft.Extensions.Hosting;
 using libQBAvalonia.Settings;
 using QBDrumMap.Models;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -145,8 +146,6 @@ public sealed class ComparisonPaneTests
 
         public SettingService Settings { get; } = new(null, null);
 
-        public MidiService Midi { get; } = new(new MidiOutHub(new FakeDriver()));
-
         public Part Snare { get; } = new() { ID = 1, Name = "Snare", DisplayOrder = 1 };
 
         public Part Brush { get; } = new() { ID = 2, Name = "Brush", DisplayOrder = 2 };
@@ -176,7 +175,7 @@ public sealed class ComparisonPaneTests
             Pane = Factory().Create();
         }
 
-        public ComparisonPaneFactory Factory() => new(Map, Undo, Dialog, Settings, Midi, Audition);
+        public ComparisonPaneFactory Factory() => new(Map, Undo, Dialog, Settings, Audition);
 
         public void Choose()
         {
@@ -187,6 +186,10 @@ public sealed class ComparisonPaneTests
         }
 
         public CandidateRow Row(int pitch) => Pane.Candidates.Single(x => x.Pitch == pitch);
+
+        // 候補行の試聴ボタンを押したのと同じ指示を出す。referenceはCtrlクリック
+        public void Play(int rowPitch = 50, bool reference = false, int velocity = 100)
+            => Pane.NoteOnCandidateCommand.Execute(new CandidateAudition(Row(rowPitch), velocity, reference));
 
         private Plugin AddPlugin(int id, string name, string device, int program, params (int Pitch, string Name, int Articulation)[] pitches)
         {
@@ -205,7 +208,6 @@ public sealed class ComparisonPaneTests
         public void Dispose()
         {
             Pane.Dispose();
-            Midi.Dispose();
         }
     }
 
@@ -215,51 +217,67 @@ public sealed class ComparisonPaneTests
         using var f = new Fixture();
         f.Choose();
 
-        Assert.Equal(38, f.Pane.SelectedReferencePitch.Pitch);
+        Assert.Equal("38 Snare", f.Pane.ReferencePitchText);
         Assert.Equal(new[] { 50, 51 }, f.Pane.Candidates.Select(x => x.Pitch));
         Assert.Equal("Tap", f.Row(51).ArticulationName);
 
-        // TapはBrushに直接割当がある比較対象と、割当がなくComplementから補う基準で結果が分かれる
-        f.Pane.SelectArticulation(f.Tap);
-        Assert.Equal(38, f.Pane.SelectedReferencePitch.Pitch);
-        Assert.False(f.Pane.IsPinned);
+        // Rimは直接の割当がないため、同じPartの代表Pitchになる
+        f.Pane.SelectArticulation(f.Rim);
+        Assert.Equal("38 Snare", f.Pane.ReferencePitchText);
 
+        // 名前の絞り込みは、割当済みかどうかに関係しない
+        f.Pane.FilterName = "x";
+        Assert.Equal(new[] { 50, 51 }, f.Pane.Candidates.Select(x => x.Pitch));
         f.Pane.FilterName = "brush";
         Assert.Equal(new[] { 51 }, f.Pane.Candidates.Select(x => x.Pitch));
-        f.Pane.FilterName = string.Empty;
-        f.Pane.IsUnassignedOnly = true;
-        Assert.Equal(new[] { 50 }, f.Pane.Candidates.Select(x => x.Pitch));
+        Assert.Equal(3, f.Row(51).KitPitch.ArticulationID);
+    }
+
+    // 複数のPitchに割当がある場合は、Exportと同じ代表Pitchを表示して鳴らす
+    [Fact]
+    public void ReferencePitch_FollowsTheRepresentativeOfMultipleAssignments()
+    {
+        using var f = new Fixture();
+        f.Choose();
+        var pitches = f.ReferencePlugin.Kits[0].Pitches;
+        pitches.Single(x => x.Pitch == 38).Separator = QBDrumMap.Class.MapModels.Separator.Duplicate;
+        pitches.Single(x => x.Pitch == 40).ArticulationID = f.Open.ID;
+
+        var expected = ArticulationMap.GetArticulationMap(f.Map, f.ReferencePlugin.Kits[0]).Items.First(x => x.ID == f.Open.ID).Pitch;
+        Assert.Equal(40, expected);
+        Assert.Equal("40 Rim Shot", f.Pane.ReferencePitchText);
+        f.Audition.Log.Clear();
+        f.Play(reference: true);
+        Assert.Equal(new[] { "on Port A/32 vs Port B 40 100" }, f.Audition.Log);
     }
 
     [Fact]
-    public void ReferencePitch_CanBePinned()
+    public void Audition_PlaysTargetOrReference_WithTheGivenVelocity()
     {
         using var f = new Fixture();
         f.Choose();
 
-        f.Pane.SelectedReferencePitch = f.Pane.ReferencePitchOptions.Single(x => x.Pitch == 40);
-        Assert.True(f.Pane.IsPinned);
-        f.Pane.SelectArticulation(f.Rim);
-        Assert.Equal(40, f.Pane.SelectedReferencePitch.Pitch);
-
-        f.Pane.IsPinned = false;
-        f.Pane.SelectArticulation(f.Open);
-        Assert.Equal(38, f.Pane.SelectedReferencePitch.Pitch);
-    }
-
-    [Fact]
-    public void Audition_SendsEachSideWithCounterpartAndSharedVelocity()
-    {
-        using var f = new Fixture();
-        f.Choose();
-        f.Pane.Velocity = 90;
-
-        f.Pane.NoteOnReferenceCommand.Execute(null);
+        f.Play(velocity: 1);
         f.Pane.NoteOffCommand.Execute(null);
-        f.Pane.NoteOnCandidateCommand.Execute(f.Row(50));
+        f.Play(reference: true, velocity: 127);
 
-        Assert.Equal(new[] { "on Port A/32 vs Port B 38 90", "off", "on Port B/40 vs Port A 50 90" }, f.Audition.Log);
-        Assert.Equal(90, f.Midi.SoundCheckVelocity);
+        Assert.Equal(new[] { "on Port B/40 vs Port A 50 1", "off", "on Port A/32 vs Port B 38 127" }, f.Audition.Log);
+    }
+
+    [Fact]
+    public void UnassignedReference_IgnoresCtrlClick_ButPlaysTheTarget()
+    {
+        using var f = new Fixture();
+        f.Choose();
+        f.ReferencePlugin.Kits[0].Pitches.Single(x => x.Pitch == 38).ArticulationID = 0;
+        f.Audition.Log.Clear();
+
+        f.Play(reference: true);
+        Assert.Empty(f.Audition.Log);
+        Assert.False(f.Pane.HasStatus);
+
+        f.Play();
+        Assert.Equal(new[] { "on Port B/40 vs Port A 50 100" }, f.Audition.Log);
     }
 
     [Theory]
@@ -273,11 +291,11 @@ public sealed class ComparisonPaneTests
         f.Choose();
         f.Audition.Result = result;
 
-        f.Pane.NoteOnReferenceCommand.Execute(null);
+        f.Play(reference: true);
         Assert.Equal(key, f.Pane.StatusKey);
 
         f.Audition.Result = AuditionResult.Played;
-        f.Pane.NoteOnReferenceCommand.Execute(null);
+        f.Play();
         Assert.False(f.Pane.HasStatus);
     }
 
@@ -291,8 +309,9 @@ public sealed class ComparisonPaneTests
         f.TargetPlugin.PluginType = PluginType.GS;
 
         Assert.True(f.Pane.IsRestricted);
-        Assert.False(f.Pane.CanPlayReference);
-        f.Pane.NoteOnCandidateCommand.Execute(f.Row(50));
+        Assert.False(f.Pane.CanPlayCandidate);
+        f.Play();
+        f.Play(reference: true);
         Assert.DoesNotContain(f.Audition.Log, x => x.StartsWith("on", StringComparison.Ordinal));
     }
 
@@ -409,12 +428,12 @@ public sealed class ComparisonPaneTests
 
         // Complementの変更は基準の解決結果に反映する
         f.Pane.SelectArticulation(f.Tap);
-        Assert.Equal(38, f.Pane.SelectedReferencePitch.Pitch);
+        Assert.Equal("38 Snare", f.Pane.ReferencePitchText);
         f.Tap.Complement = 0;
-        Assert.Null(f.Pane.SelectedReferencePitch);
-        Assert.False(f.Pane.CanPlayReference);
+        Assert.Equal(-1, f.Pane.Comparison.ReferencePitch.Pitch);
+        Assert.DoesNotContain("38", f.Pane.ReferencePitchText);
 
-        f.Pane.NoteOnCandidateCommand.Execute(f.Row(50));
+        f.Play();
         f.Map.Plugins.Remove(f.TargetPlugin);
         Assert.Null(f.Pane.SelectedTarget);
         Assert.Empty(f.Pane.Candidates);
@@ -496,9 +515,16 @@ public sealed class ComparisonPaneTests
                 Assert.True(view.IsVisible);
                 Assert.Equal(440, view.Bounds.Width, 1.0);
                 Assert.Same(f.Pane.SelectedReference, view.FindControl<ComboBox>("ReferenceKitBox").SelectedItem);
-                Assert.Equal(38, ((KitPitch)view.FindControl<ComboBox>("ReferencePitchBox").SelectedItem).Pitch);
-                Assert.False(view.FindControl<CheckBox>("PinCheckBox").IsChecked);
-                Assert.Equal(3, view.GetVisualDescendants().OfType<ButtonSound>().Count());
+                Assert.Equal("38 Snare", view.FindControl<TextBlock>("ReferencePitchText").Text);
+                Assert.Equal(2, view.GetVisualDescendants().OfType<VelocityButton>().Count());
+                Assert.Empty(view.GetVisualDescendants().OfType<ButtonSound>());
+                Assert.Empty(view.GetVisualDescendants().OfType<CheckBox>());
+                Assert.Empty(view.GetVisualDescendants().OfType<Slider>());
+
+                var toggle = panel.FindControl<ToggleButton>("ComparisonToggle");
+                Assert.True(toggle.IsChecked);
+                Assert.IsType<PathIcon>(toggle.Content);
+                Assert.NotNull(ToolTip.GetTip(toggle));
 
                 // Partの切替で画面の接続先が変わっても、基準Kitの選択は外れない
                 using var brush = new PartPanelViewModel(f.Map, f.Dialog, null, f.Undo, f.Settings, f.Brush, f.Pane);
@@ -506,7 +532,6 @@ public sealed class ComparisonPaneTests
                 Dispatcher.UIThread.RunJobs();
                 Assert.NotNull(f.Pane.SelectedReference);
                 Assert.NotNull(f.Pane.SelectedTarget);
-                Assert.False(f.Pane.IsPinned);
 
                 // 狭い画面では収まる幅にするだけで、保存値は変えない
                 window.Width = 560;
@@ -524,10 +549,11 @@ public sealed class ComparisonPaneTests
 
     [Theory]
     [InlineData(true, "articulation")]
-    [InlineData(true, "pitch")]
-    [InlineData(true, "pin")]
+    [InlineData(true, "representative")]
     [InlineData(true, "kit")]
+    [InlineData(true, "targetKit")]
     [InlineData(true, "device")]
+    [InlineData(true, "filter")]
     [InlineData(false, "articulation")]
     [InlineData(false, "kit")]
     [InlineData(false, "filter")]
@@ -537,19 +563,22 @@ public sealed class ComparisonPaneTests
         using var f = new Fixture();
         f.Choose();
         f.Audition.Pending = new TaskCompletionSource<AuditionResult>();
-        if (reference) f.Pane.NoteOnReferenceCommand.Execute(null);
-        else f.Pane.NoteOnCandidateCommand.Execute(f.Row(50));
+        f.Play(reference: reference);
         f.Audition.Log.Clear();
 
         switch (change)
         {
             case "articulation": f.Pane.SelectArticulation(f.Rim); break;
-            case "pitch": f.Pane.SelectedReferencePitch = f.Pane.ReferencePitchOptions.Single(x => x.Pitch == 40); break;
-            case "pin": f.Pane.IsPinned = true; break;
+            case "representative":
+                var pitches = f.ReferencePlugin.Kits[0].Pitches;
+                pitches.Single(x => x.Pitch == 40).ArticulationID = f.Open.ID;
+                pitches.Single(x => x.Pitch == 38).ArticulationID = 0;
+                break;
             case "kit":
                 if (reference) f.Pane.SelectedReference = f.Pane.KitOptions[1];
                 else f.Pane.SelectedTarget = f.Pane.KitOptions[0];
                 break;
+            case "targetKit": f.Pane.SelectedTarget = f.Pane.KitOptions[0]; break;
             case "device": f.ReferencePlugin.MidiOutDevice = "Port C"; break;
             case "filter": f.Pane.FilterName = "brush"; break;
             case "removed": f.TargetPlugin.Kits[0].Pitches.Single(x => x.Pitch == 50).Name = ""; f.Pane.Refresh(); break;
@@ -563,13 +592,11 @@ public sealed class ComparisonPaneTests
     {
         using var f = new Fixture();
         f.Choose();
-        f.Pane.NoteOnCandidateCommand.Execute(f.Row(50));
+        f.Play();
         f.Audition.Log.Clear();
 
-        f.Pane.Velocity = 80;
         f.TargetPlugin.Name = "Renamed";
         f.Pane.FilterName = "snare";
-        f.Pane.IsPinned = true;
         Assert.Empty(f.Audition.Log);
 
         f.Audition.CancelResult = false;
@@ -599,7 +626,7 @@ public sealed class ComparisonPaneTests
         using var f = new Fixture();
         f.Choose();
         f.Audition.Pending = new TaskCompletionSource<AuditionResult>();
-        f.Pane.NoteOnReferenceCommand.Execute(null);
+        f.Play(reference: true);
 
         if (collapse) f.Pane.IsOpen = false;
         else f.Pane.Leave();
@@ -662,11 +689,11 @@ public sealed class ComparisonPaneTests
         }
     }
 
-    // 仕切りのドラッグ、開閉、試聴ボタンを押したまま対象が消える操作を画面で確認する
+    // 仕切りのドラッグ、開閉、試聴ボタンの位置とCtrl、押したまま対象が消える操作を画面で確認する
     [Fact]
-    public async Task View_SplitterSavesWidth_AndRemovedButtonDoesNotStayPressed()
+    public async Task View_SplitterSavesWidth_AndVelocityButtonPlaysByPositionAndCtrl()
     {
-        await HeadlessTestSession.Instance.Value.Dispatch(() =>
+        await HeadlessTestSession.Instance.Value.Dispatch(async () =>
         {
             using var f = new Fixture();
             f.Choose();
@@ -703,44 +730,68 @@ public sealed class ComparisonPaneTests
                 Layout();
                 Assert.Equal(500, view.Bounds.Width, 2.0);
 
-                ButtonSound CandidateButton(int pitch) => view.GetVisualDescendants().OfType<ButtonSound>()
+                VelocityButton CandidateButton(int pitch) => view.GetVisualDescendants().OfType<VelocityButton>()
                     .Single(x => x.IsEffectivelyVisible && x.CommandParameter is CandidateRow row && row.Pitch == pitch);
 
-                var held = Center(CandidateButton(50));
+                Point At(VelocityButton button, double x)
+                    => button.TranslatePoint(new Point(x, button.Bounds.Height / 2), window).Value;
+
+                IReadOnlyList<string> Click(Point point, RawInputModifiers pressed, RawInputModifiers released)
+                {
+                    f.Audition.Log.Clear();
+                    window.MouseDown(point, MouseButton.Left, pressed);
+                    window.MouseMove(point, released);
+                    window.MouseUp(point, MouseButton.Left, released);
+                    return f.Audition.Log.ToArray();
+                }
+
+                var candidate = CandidateButton(50);
+                Assert.Equal(150, candidate.Bounds.Width, 1.0);
+                Assert.NotNull(ToolTip.GetTip(candidate.FindControl<Button>("PlayButton")));
+                const RawInputModifiers none = RawInputModifiers.None;
+                const RawInputModifiers ctrl = RawInputModifiers.Control;
+
+                // 両端は1と127、同じ位置は通常もCtrlも同じVelocity
+                Assert.Equal(new[] { "on Port B/40 vs Port A 50 1", "off" }, Click(At(candidate, 1), none, none));
+                Assert.Equal(new[] { "on Port B/40 vs Port A 50 127", "off" }, Click(At(candidate, 148), none, none));
+                Assert.Equal(new[] { "on Port A/32 vs Port B 38 1", "off" }, Click(At(candidate, 1), ctrl, ctrl));
+                Assert.Equal(new[] { "on Port A/32 vs Port B 38 127", "off" }, Click(At(candidate, 148), ctrl, ctrl));
+
+                // 押している間のCtrlの変化では切り替えない
+                Assert.Equal(new[] { "on Port B/40 vs Port A 50 64", "off" }, Click(At(candidate, 75), none, ctrl));
+                Assert.Equal(new[] { "on Port A/32 vs Port B 38 64", "off" }, Click(At(candidate, 75), ctrl, none));
+
+                // 押したまま行が消えた場合は止め、次も押せる
+                var held = At(candidate, 75);
                 f.Audition.Log.Clear();
-                window.MouseDown(held, MouseButton.Left);
+                window.MouseDown(held, MouseButton.Left, ctrl);
                 f.Pane.FilterName = "brush";
                 Layout();
                 Assert.Contains("cancel", f.Audition.Log);
-                window.MouseUp(held, MouseButton.Left);
+                window.MouseUp(held, MouseButton.Left, ctrl);
 
                 f.Pane.FilterName = string.Empty;
                 Layout();
-                f.Audition.Log.Clear();
-                var again = Center(CandidateButton(50));
-                window.MouseDown(again, MouseButton.Left);
-                window.MouseUp(again, MouseButton.Left);
-                Assert.Equal(new[] { "on Port B/40 vs Port A 50 100", "off" }, f.Audition.Log);
+                Assert.Equal(new[] { "on Port B/40 vs Port A 50 64", "off" }, Click(At(CandidateButton(50), 75), none, none));
 
-                // 基準の試聴ボタンは、押している間に使えなくなっても次に押せる
-                var referenceButton = view.FindControl<ButtonSound>("ReferencePlayButton");
-                var reference = Center(referenceButton);
-                window.MouseDown(reference, MouseButton.Left);
-                f.Pane.SelectArticulation(null);
+                // 割当ボタンは状態に応じたアイコンと説明を出す
+                Button AssignButton() => view.GetVisualDescendants().OfType<Button>()
+                    .Single(x => x.CommandParameter is CandidateRow row && row.Pitch == 50);
+                int VisibleIcon() => AssignButton().GetVisualDescendants().OfType<PathIcon>().ToList().FindIndex(x => x.IsVisible);
+
+                Assert.Equal(0, VisibleIcon());
+                var tip = ToolTip.GetTip(AssignButton());
+                await f.Pane.ToggleAssignmentCommand.ExecuteAsync(f.Row(50));
                 Layout();
-                Assert.False(referenceButton.IsEffectivelyEnabled);
-                window.MouseUp(reference, MouseButton.Left);
-                f.Pane.SelectArticulation(f.Open);
-                Layout();
-                f.Audition.Log.Clear();
-                window.MouseDown(reference, MouseButton.Left);
-                window.MouseUp(reference, MouseButton.Left);
-                Assert.Equal(new[] { "on Port A/32 vs Port B 38 100", "off" }, f.Audition.Log);
+                Assert.Equal(1, VisibleIcon());
+                Assert.NotEqual(tip, ToolTip.GetTip(AssignButton()));
             }
             finally
             {
                 window.Close();
             }
+
+            return true;
         }, CancellationToken.None);
     }
 
@@ -752,8 +803,8 @@ public sealed class ComparisonPaneTests
         f.Choose();
         f.Pane.SelectedReference = f.Pane.KitOptions[1];
         f.Pane.SelectArticulation(f.Tap);
-        Assert.Equal(51, f.Pane.SelectedReferencePitch.Pitch);
-        f.Pane.NoteOnCandidateCommand.Execute(f.Row(51));
+        Assert.Equal(51, f.Pane.Comparison.ReferencePitch.Pitch);
+        f.Play(51);
         f.Audition.Log.Clear();
 
         f.Pane.FilterName = "snare";
@@ -770,8 +821,7 @@ public sealed class ComparisonPaneTests
         using var f = new Fixture();
         f.Choose();
         f.Audition.Pending = new TaskCompletionSource<AuditionResult>();
-        if (reference) f.Pane.NoteOnReferenceCommand.Execute(null);
-        else f.Pane.NoteOnCandidateCommand.Execute(f.Row(50));
+        f.Play(reference: reference);
         f.Audition.Log.Clear();
 
         var other = reference ? f.TargetPlugin : f.ReferencePlugin;
@@ -781,4 +831,14 @@ public sealed class ComparisonPaneTests
         Assert.True(f.Pane.IsRestricted);
         Assert.Equal(new[] { "cancel" }, f.Audition.Log);
     }
+
+    [Theory]
+    [InlineData(-10, 1)]
+    [InlineData(0, 1)]
+    [InlineData(4, 1)]
+    [InlineData(75, 64)]
+    [InlineData(146, 127)]
+    [InlineData(200, 127)]
+    public void Velocity_IsDecidedByTheHorizontalPosition(double x, int expected)
+        => Assert.Equal(expected, VelocityButton.ToVelocity(x, 150));
 }

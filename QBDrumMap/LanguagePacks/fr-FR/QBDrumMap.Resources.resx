@@ -600,14 +600,8 @@ Raison :
   <data name="Comparison_Target" xml:space="preserve">
     <value>Target</value>
   </data>
-  <data name="Comparison_Pin" xml:space="preserve">
-    <value>Pin</value>
-  </data>
   <data name="Comparison_Filter" xml:space="preserve">
     <value>Filter by name</value>
-  </data>
-  <data name="Comparison_UnassignedOnly" xml:space="preserve">
-    <value>Unassigned only</value>
   </data>
   <data name="Comparison_Assign" xml:space="preserve">
     <value>Assign</value>
@@ -644,5 +638,8 @@ Raison :
   </data>
   <data name="Comparison_StopFailed" xml:space="preserve">
     <value>Failed to stop the note. It may still be sounding.</value>
+  </data>
+  <data name="Comparison_AuditionHint" xml:space="preserve">
+    <value>Click: play. Ctrl+click: play the reference sound. Position sets the velocity (left soft, right strong).</value>
   </data>
 </root>

@@ -59,15 +59,8 @@ public sealed partial class ArticulationComparisonViewModel : ObservableObject, 
     [ObservableProperty]
     private Articulation _selectedArticulation;
 
-    // nullは固定なし(選択中のArticulationに追従する)
-    [ObservableProperty]
-    private int? _pinnedReferencePitch;
-
     [ObservableProperty]
     private string _filterName = string.Empty;
-
-    [ObservableProperty]
-    private bool _isUnassignedOnly;
 
     public ArticulationComparisonViewModel(MapData mapData, IUndoManager undoManager)
     {
@@ -82,36 +75,15 @@ public sealed partial class ArticulationComparisonViewModel : ObservableObject, 
             .SelectMany(plugin => plugin.Kits.OrderBy(x => x.DisplayOrder).Select(kit => new KitChoice(plugin, kit)))
             .ToArray();
 
-    // 基準Kitで選択中のArticulationが使うPitch。固定中はその番号を返す
-    public ResolvedPitch ReferencePitch
-    {
-        get
-        {
-            if (!Exists(ReferenceKit))
-            {
-                return ResolvedPitch.None;
-            }
-
-            if (PinnedReferencePitch is int pinned)
-            {
-                var kitPitch = ReferenceKit.Kit.Pitches.FirstOrDefault(x => x.Pitch == pinned);
-                return kitPitch == null
-                    ? ResolvedPitch.None
-                    : new ResolvedPitch(pinned, IsSelected(kitPitch) ? PitchSource.Direct : PitchSource.None);
-            }
-
-            return Resolve(ReferenceKit);
-        }
-    }
+    // 基準Kitで選択中のArticulationを代表するPitch
+    public ResolvedPitch ReferencePitch => Resolve(ReferenceKit);
 
     // 名前のあるPitchだけを、Plugin画面と同じ並びで候補にする
     public IReadOnlyList<KitPitch> Candidates =>
         !Exists(TargetKit)
             ? Array.Empty<KitPitch>()
             : TargetKit.Kit.Pitches
-                .Where(x => !x.IsEmpty
-                    && (!IsUnassignedOnly || !_mapData.IsValidArticulationID(x.ArticulationID))
-                    && TextFilter.Matches(x.Name, FilterName))
+                .Where(x => !x.IsEmpty && TextFilter.Matches(x.Name, FilterName))
                 .OrderBy(x => x.DisplayOrder)
                 .ToArray();
 
@@ -209,8 +181,6 @@ public sealed partial class ArticulationComparisonViewModel : ObservableObject, 
 
     partial void OnReferenceKitChanged(KitChoice value)
     {
-        // Pitch番号の意味はKitごとに異なるため、固定は引き継がない
-        PinnedReferencePitch = null;
         Observe();
         NotifyResults();
     }
@@ -223,11 +193,7 @@ public sealed partial class ArticulationComparisonViewModel : ObservableObject, 
 
     partial void OnSelectedArticulationChanged(Articulation value) => NotifyResults();
 
-    partial void OnPinnedReferencePitchChanged(int? value) => OnPropertyChanged(nameof(ReferencePitch));
-
     partial void OnFilterNameChanged(string value) => OnPropertyChanged(nameof(Candidates));
-
-    partial void OnIsUnassignedOnlyChanged(bool value) => OnPropertyChanged(nameof(Candidates));
 
     private bool Exists(KitChoice choice)
         => choice != null && _mapData.Plugins.Contains(choice.Plugin) && choice.Plugin.Kits.Contains(choice.Kit);
