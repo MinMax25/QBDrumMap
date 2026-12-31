@@ -54,6 +54,12 @@ public partial class SettingService : ObservableObject, ISettingService
     private bool isPartScoreViewExtended;
 
     [ObservableProperty]
+    private bool isPartComparisonPaneOpen;
+
+    [ObservableProperty]
+    private double partComparisonPaneWidth = 440;
+
+    [ObservableProperty]
     private string lastOpenedFilePath = string.Empty;
 
     [ObservableProperty]
@@ -204,6 +210,11 @@ public partial class SettingService : ObservableObject, ISettingService
         UseArticulation = settings.UseArticulation;
         IsOpenTheLastFileOpened = settings.IsOpenTheLastFileOpened;
         IsPartScoreViewExtended = settings.IsPartScoreViewExtended;
+        IsPartComparisonPaneOpen = settings.IsPartComparisonPaneOpen;
+        // 手書きの設定ファイルで壊れた値が入っても、表示できる幅にする
+        PartComparisonPaneWidth = double.IsFinite(settings.PartComparisonPaneWidth) && settings.PartComparisonPaneWidth > 0
+            ? settings.PartComparisonPaneWidth
+            : 440;
         LastOpenedFilePath = settings.LastOpenedFilePath ?? string.Empty;
         LastImportFilePath = settings.LastImportFilePath ?? string.Empty;
         LastConvertMidiFilePath = settings.LastConvertMidiFilePath ?? string.Empty;
@@ -335,6 +346,8 @@ public partial class SettingService : ObservableObject, ISettingService
             UseArticulation = UseArticulation,
             IsOpenTheLastFileOpened = IsOpenTheLastFileOpened,
             IsPartScoreViewExtended = IsPartScoreViewExtended,
+            IsPartComparisonPaneOpen = IsPartComparisonPaneOpen,
+            PartComparisonPaneWidth = PartComparisonPaneWidth,
             LastOpenedFilePath = LastOpenedFilePath ?? string.Empty,
             LastImportFilePath = LastImportFilePath ?? string.Empty,
             LastConvertMidiFilePath = LastConvertMidiFilePath ?? string.Empty,

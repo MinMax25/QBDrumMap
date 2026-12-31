@@ -287,6 +287,15 @@ public sealed class MidiOutConnection
         return generation;
     }
 
+    // このアプリが最後に送った内容が、指定のKitと一致するか。channelは1～16
+    public bool Matches(PluginType type, int channel, int msb, int lsb, int program)
+    {
+        lock (_gate)
+        {
+            return (type == PluginType.None || _resetType == type) && _programs[ChannelIndex(channel)] == (msb, lsb, program);
+        }
+    }
+
     // channelは1～16
     public bool SendProgram(int channel, int msb, int lsb, int program)
     {

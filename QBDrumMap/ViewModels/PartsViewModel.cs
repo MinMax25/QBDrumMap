@@ -20,6 +20,7 @@ public partial class PartsViewModel : ViewModelBase
     private readonly IDialogService _dialog;
     private readonly IUndoManager _undoManager;
     private readonly PartPanelFactory _partPanelFactory;
+    private readonly ComparisonPaneViewModel _comparison;
 
     [ObservableProperty]
     private ObservableCollection<Part> _selectedParts = new();
@@ -41,7 +42,8 @@ public partial class PartsViewModel : ViewModelBase
         MapData mapData,
         IDialogService dialog,
         IUndoManager undoManager,
-        PartPanelFactory partPanelFactory)
+        PartPanelFactory partPanelFactory,
+        ComparisonPaneFactory comparisonPaneFactory = null)
     {
         _mapData = mapData;
         _dialog = dialog;
@@ -50,8 +52,9 @@ public partial class PartsViewModel : ViewModelBase
 
         PartsView = new DataGridCollectionView(Parts);
         PartsView.SortDescriptions.Add(DataGridSortDescription.FromPath(nameof(Part.DisplayOrder)));
+        _comparison = comparisonPaneFactory?.Create();
         InitializeData();
-        ContentViewModel = _partPanelFactory.Create(null);
+        ContentViewModel = _partPanelFactory.Create(null, _comparison);
 
         _mapData.Loaded += OnMapDataLoaded;
         _mapData.Saved += OnMapDataSaved;
@@ -167,8 +170,13 @@ public partial class PartsViewModel : ViewModelBase
             ContentViewModel?.Dispose();
         }
 
-        ContentViewModel = _partPanelFactory.Create(SelectedPart);
+        _comparison?.ReleaseNote();
+        ContentViewModel = _partPanelFactory.Create(SelectedPart, _comparison);
     }
+
+    public override void OnNavigatedTo(object parameter) => _comparison?.Refresh();
+
+    public override void OnNavigatedFrom() => _comparison?.Leave();
 
     private void OnSelfPropertyChanged(object sender, PropertyChangedEventArgs e)
     {
@@ -221,6 +229,7 @@ public partial class PartsViewModel : ViewModelBase
             PropertyChanged -= OnSelfPropertyChanged;
 
             ContentViewModel?.Dispose();
+            _comparison?.Dispose();
             SelectedParts.Clear();
         }
 

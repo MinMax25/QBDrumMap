@@ -153,6 +153,8 @@ public partial class PluginViewModel : ViewModelBase
         ContentViewModel = _kitPanelFactory.Create(newValue);
     }
 
+    public override void OnNavigatedTo(object parameter) => ContentViewModel?.RestoreKit();
+
     private void OnSelfPropertyChanged(object sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(IsEditing))

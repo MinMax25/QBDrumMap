@@ -31,6 +31,10 @@ public sealed class AppSettings
 
     public bool IsPartScoreViewExtended { get; set; }
 
+    public bool IsPartComparisonPaneOpen { get; set; }
+
+    public double PartComparisonPaneWidth { get; set; } = 440;
+
     public string LastOpenedFilePath { get; set; } = string.Empty;
 
     public string LastImportFilePath { get; set; } = string.Empty;

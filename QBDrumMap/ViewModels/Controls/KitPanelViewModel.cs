@@ -257,6 +257,15 @@ public partial class KitPanelViewModel : ViewModelBase
         return new ObservableCollection<Kit>();
     }
 
+    // 他の画面の試聴で音源の状態が変わっていれば、選択中のKitへ戻す
+    public void RestoreKit()
+    {
+        if (Plugin != null && SelectedKit != null && Plugin.Kits.Contains(SelectedKit))
+        {
+            _midiService.RestoreProgram(Plugin, SelectedKit);
+        }
+    }
+
     partial void OnSelectedKitChanged(Kit oldValue, Kit newValue)
     {
         oldValue?.UnregisterUndoManager();

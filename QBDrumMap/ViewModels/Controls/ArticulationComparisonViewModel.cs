@@ -284,7 +284,7 @@ public sealed partial class ArticulationComparisonViewModel : ObservableObject, 
 
     private void OnPitchPropertyChanged(object sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(KitPitch.ArticulationID) or nameof(KitPitch.Name) or nameof(KitPitch.Separator))
+        if (e.PropertyName is nameof(KitPitch.ArticulationID) or nameof(KitPitch.Name) or nameof(KitPitch.Separator) or nameof(KitPitch.DisplayOrder))
         {
             NotifyResults();
         }

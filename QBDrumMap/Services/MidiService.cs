@@ -310,6 +310,28 @@ public partial class MidiService : ObservableObject, IMidiService
             kit.ProgramNumber);
     }
 
+    public void RestoreProgram(Plugin plugin, Kit kit)
+    {
+        if (plugin == null || kit == null)
+        {
+            return;
+        }
+
+        MidiOutDevice = plugin.MidiOutDevice;
+        var connection = _outLease?.Connection;
+        if (connection == null || connection.Matches(
+            plugin.PluginType,
+            (int)plugin.SoundCheckChannel,
+            kit.BankSelectMSB,
+            kit.BankSelectLSB,
+            kit.ProgramNumber))
+        {
+            return;
+        }
+
+        SendProgramChange(plugin, kit);
+    }
+
     public void Dispose()
     {
         FlushMidiIn();

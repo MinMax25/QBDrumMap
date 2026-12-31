@@ -27,48 +27,62 @@
             Classes="GroupBox"
             Margin="4"
             Header="{loc:Loc Key=QBDrumMap.Resources.Label_Articulations}">
-            <Grid RowDefinitions="Auto,*">
-                <StackPanel
-                    Grid.Row="0"
-                    Orientation="Horizontal"
-                    IsEnabled="{Binding IsCommandEnabled}">
-                    <Button
-                        Classes="CommandPanel"
-                        Command="{Binding AddCommand}"
-                        ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.ButtonAdd}">
-                        <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapAddIcon}" Width="18" Height="18" />
-                    </Button>
-                    <Button
-                        Classes="CommandPanel"
-                        Command="{Binding MoveTopCommand}"
-                        ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.ButtonMoveTop}">
-                        <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapMoveTopIcon}" Width="18" Height="18" />
-                    </Button>
-                    <Button
-                        Classes="CommandPanel"
-                        Command="{Binding MoveUpCommand}"
-                        ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.ButtonMoveUp}">
-                        <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapMoveUpIcon}" Width="18" Height="18" />
-                    </Button>
-                    <Button
-                        Classes="CommandPanel"
-                        Command="{Binding MoveDownCommand}"
-                        ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.ButtonMoveDown}">
-                        <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapMoveDownIcon}" Width="18" Height="18" />
-                    </Button>
-                    <Button
-                        Classes="CommandPanel"
-                        Command="{Binding MoveBottomCommand}"
-                        ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.ButtonMoveBottom}">
-                        <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapMoveBottomIcon}" Width="18" Height="18" />
-                    </Button>
-                    <Button
-                        Classes="CommandPanel"
-                        Command="{Binding DeleteSelectedArticulationsCommand}"
-                        ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.Title_Command_Delete}">
-                        <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapDeleteIcon}" Width="18" Height="18" />
-                    </Button>
-                </StackPanel>
+            <Grid x:Name="ArticulationArea">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Grid Grid.Column="0" RowDefinitions="Auto,*">
+                <WrapPanel Grid.Row="0">
+                    <StackPanel
+                        Orientation="Horizontal"
+                        IsEnabled="{Binding IsCommandEnabled}">
+                        <Button
+                            Classes="CommandPanel"
+                            Command="{Binding AddCommand}"
+                            ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.ButtonAdd}">
+                            <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapAddIcon}" Width="18" Height="18" />
+                        </Button>
+                        <Button
+                            Classes="CommandPanel"
+                            Command="{Binding MoveTopCommand}"
+                            ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.ButtonMoveTop}">
+                            <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapMoveTopIcon}" Width="18" Height="18" />
+                        </Button>
+                        <Button
+                            Classes="CommandPanel"
+                            Command="{Binding MoveUpCommand}"
+                            ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.ButtonMoveUp}">
+                            <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapMoveUpIcon}" Width="18" Height="18" />
+                        </Button>
+                        <Button
+                            Classes="CommandPanel"
+                            Command="{Binding MoveDownCommand}"
+                            ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.ButtonMoveDown}">
+                            <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapMoveDownIcon}" Width="18" Height="18" />
+                        </Button>
+                        <Button
+                            Classes="CommandPanel"
+                            Command="{Binding MoveBottomCommand}"
+                            ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.ButtonMoveBottom}">
+                            <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapMoveBottomIcon}" Width="18" Height="18" />
+                        </Button>
+                        <Button
+                            Classes="CommandPanel"
+                            Command="{Binding DeleteSelectedArticulationsCommand}"
+                            ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.Title_Command_Delete}">
+                            <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapDeleteIcon}" Width="18" Height="18" />
+                        </Button>
+                    </StackPanel>
+                    <ToggleButton
+                        x:Name="ComparisonToggle"
+                        Padding="8,2"
+                        VerticalAlignment="Center"
+                        Content="{loc:Loc Key=QBDrumMap.Resources.Comparison_Title}"
+                        IsVisible="{Binding Comparison, Converter={x:Static ObjectConverters.IsNotNull}}"
+                        IsChecked="{Binding Comparison.IsOpen, Mode=TwoWay}" />
+                </WrapPanel>
                 <Grid Grid.Row="1" RowDefinitions="*,Auto">
                     <DataGrid x:Name="countedGrid"
                         Classes="Standard"
@@ -111,6 +125,19 @@
                                               RowsLabel="{loc:Loc Key=QBDrumMap.Resources.DataGridRows}"
                                               SelectedLabel="{loc:Loc Key=QBDrumMap.Resources.DataGridSelected}" />
                 </Grid>
+                </Grid>
+                <GridSplitter
+                    x:Name="ComparisonSplitter"
+                    Grid.Column="1"
+                    Width="6"
+                    ResizeDirection="Columns"
+                    ResizeBehavior="PreviousAndNext"
+                    IsVisible="False" />
+                <controls:ComparisonPane
+                    x:Name="ComparisonView"
+                    Grid.Column="2"
+                    DataContext="{Binding Comparison}"
+                    IsVisible="False" />
             </Grid>
         </HeaderedContentControl>
 

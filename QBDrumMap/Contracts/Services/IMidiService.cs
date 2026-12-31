@@ -35,4 +35,7 @@ public interface IMidiService : INotifyPropertyChanged, IDisposable
     void SendNoteOff(int pitch, bool isFromMidiDevice = false);
 
     void SendProgramChange(Plugin plugin, Kit kit);
+
+    // 比較試聴などで音源の状態がこのKitと変わった場合だけ、送り直す
+    void RestoreProgram(Plugin plugin, Kit kit) => SendProgramChange(plugin, kit);
 }

@@ -27,6 +27,10 @@ public interface ISettingService : INotifyPropertyChanged, IDisposable
 
     bool IsPartScoreViewExtended { get; set; }
 
+    bool IsPartComparisonPaneOpen { get; set; }
+
+    double PartComparisonPaneWidth { get; set; }
+
     string LastOpenedFilePath { get; set; }
 
     string LastImportFilePath { get; set; }

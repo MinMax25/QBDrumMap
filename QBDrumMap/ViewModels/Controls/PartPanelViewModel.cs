@@ -127,6 +127,9 @@ public partial class PartPanelViewModel : ViewModelBase
 
     public ObservableCollection<Articulation> Articulations => Part?.Articulations;
 
+    // PartsViewModelが持つ比較ペイン。Partを切り替えても同じものを使う
+    public ComparisonPaneViewModel Comparison { get; }
+
     public DataGridCollectionView ArticulationsView { get; }
 
     public PartPanelViewModel(
@@ -135,7 +138,8 @@ public partial class PartPanelViewModel : ViewModelBase
         IWindowService windowService,
         IUndoManager undoManager,
         ISettingService settingService,
-        Part part = null)
+        Part part = null,
+        ComparisonPaneViewModel comparison = null)
     {
         _mapData = mapData;
         _dialog = dialog;
@@ -143,6 +147,8 @@ public partial class PartPanelViewModel : ViewModelBase
         _undoManager = undoManager;
         _settingService = settingService;
         Part = part;
+        Comparison = comparison;
+        Comparison?.SelectArticulation(null);
 
         if (Part != null)
         {
@@ -313,6 +319,7 @@ public partial class PartPanelViewModel : ViewModelBase
     {
         oldValue?.UnregisterUndoManager();
         newValue?.RegisterUndoManager(_undoManager);
+        Comparison?.SelectArticulation(newValue);
     }
 
     private void OnSelfPropertyChanged(object sender, PropertyChangedEventArgs e)

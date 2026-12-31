@@ -30,8 +30,8 @@ public class PartPanelFactory
         _settingService = settingService;
     }
 
-    public PartPanelViewModel Create(Part part)
+    public PartPanelViewModel Create(Part part, ComparisonPaneViewModel comparison = null)
     {
-        return new PartPanelViewModel(_mapData, _dialog, _windowService, _undoManager, _settingService, part);
+        return new PartPanelViewModel(_mapData, _dialog, _windowService, _undoManager, _settingService, part, comparison);
     }
 }

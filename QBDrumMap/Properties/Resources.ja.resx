@@ -467,4 +467,58 @@
   <data name="Label_FenderStudioPro" xml:space="preserve">
     <value>Fender Studio Pro</value>
   </data>
+  <data name="Comparison_Title" xml:space="preserve">
+    <value>比較</value>
+  </data>
+  <data name="Comparison_Reference" xml:space="preserve">
+    <value>基準</value>
+  </data>
+  <data name="Comparison_Target" xml:space="preserve">
+    <value>比較対象</value>
+  </data>
+  <data name="Comparison_Pin" xml:space="preserve">
+    <value>固定</value>
+  </data>
+  <data name="Comparison_Filter" xml:space="preserve">
+    <value>名前で絞り込み</value>
+  </data>
+  <data name="Comparison_UnassignedOnly" xml:space="preserve">
+    <value>未割当のみ</value>
+  </data>
+  <data name="Comparison_Assign" xml:space="preserve">
+    <value>割当</value>
+  </data>
+  <data name="Comparison_Release" xml:space="preserve">
+    <value>解除</value>
+  </data>
+  <data name="Comparison_SourceDirect" xml:space="preserve">
+    <value>直接割当</value>
+  </data>
+  <data name="Comparison_SourceNeighbor" xml:space="preserve">
+    <value>同じPartから補完</value>
+  </data>
+  <data name="Comparison_SourceComplement" xml:space="preserve">
+    <value>Complementから補完</value>
+  </data>
+  <data name="Comparison_SourceNone" xml:space="preserve">
+    <value>割当なし</value>
+  </data>
+  <data name="Comparison_Overwrite" xml:space="preserve">
+    <value>{0} {1} は {2} に割り当てられています。{3} に置き換えますか？</value>
+  </data>
+  <data name="Comparison_SelectionChanged" xml:space="preserve">
+    <value>選択が変わったため、割り当てませんでした。</value>
+  </data>
+  <data name="Comparison_Unavailable" xml:space="preserve">
+    <value>MIDI出力デバイスを使用できません。</value>
+  </data>
+  <data name="Comparison_Restricted" xml:space="preserve">
+    <value>同じ出力先で音源種別が異なる組み合わせは比較できません。</value>
+  </data>
+  <data name="Comparison_Failed" xml:space="preserve">
+    <value>MIDIメッセージを送信できませんでした。</value>
+  </data>
+  <data name="Comparison_StopFailed" xml:space="preserve">
+    <value>音を停止できませんでした。鳴り続けている可能性があります。</value>
+  </data>
 </root>
