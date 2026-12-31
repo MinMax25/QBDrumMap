@@ -39,18 +39,35 @@ public partial class KitPitch : ModelBase
         }
     }
 
-    // 指定の履歴に1件だけ記録して割当を変える。他画面が登録したUndoManagerがあっても二重に記録しない
+    // 指定の履歴に1件だけ記録して割当を変える。他画面が登録したUndoManagerがあっても、そちらには記録しない
     public void ChangeArticulation(int newArticulationID, IUndoManager undoManager)
     {
-        var registered = UndoManager;
-        UndoManager = undoManager;
-        try
+        int oldArticulationID = ArticulationID;
+        if (IsEmpty || oldArticulationID == newArticulationID)
         {
-            ArticulationID = newArticulationID;
+            return;
         }
-        finally
+
+        UnrecordedArticulationID = newArticulationID;
+        undoManager.PushAction(new PropertyChangeAction<int>(() => UnrecordedArticulationID, oldArticulationID, newArticulationID));
+    }
+
+    // 履歴の適用(Undo/Redo)でも、登録中のUndoManagerへ記録させないための経路
+    private int UnrecordedArticulationID
+    {
+        get => ArticulationID;
+        set
         {
-            UndoManager = registered;
+            var registered = UndoManager;
+            UndoManager = null;
+            try
+            {
+                ArticulationID = value;
+            }
+            finally
+            {
+                UndoManager = registered;
+            }
         }
     }
 

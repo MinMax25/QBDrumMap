@@ -170,6 +170,53 @@ public sealed class ArticulationComparisonTests
         Assert.True(otherPage.CanUndo);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void UndoRedo_DoesNotWriteIntoAnotherPagesHistory(bool release)
+    {
+        using var f = new Fixture();
+        var pitch = f.Pitch(50);
+        if (release)
+        {
+            pitch.ArticulationID = f.Open.ID;
+        }
+
+        int before = pitch.ArticulationID;
+        int after = release ? 0 : f.Open.ID;
+
+        // 他画面の履歴には、元に戻す操作とやり直す操作が1件ずつある
+        var otherPage = new UndoManager();
+        var part = f.Map.Parts[0];
+        part.RegisterUndoManager(otherPage);
+        part.Name = "Snare 1";
+        part.Name = "Snare 2";
+        otherPage.Undo();
+        pitch.RegisterUndoManager(otherPage);
+
+        Assert.Equal(AssignmentResult.Changed, release ? f.Comparison.Release(pitch) : f.Comparison.Assign(pitch));
+        f.Undo.Undo();
+        Assert.Equal(before, pitch.ArticulationID);
+        f.Undo.Redo();
+        Assert.Equal(after, pitch.ArticulationID);
+        f.Undo.Undo();
+        Assert.Equal(before, pitch.ArticulationID);
+        Assert.False(f.Undo.CanUndo);
+
+        // 他画面の履歴は、件数も内容も変わらない
+        Assert.True(otherPage.CanRedo);
+        otherPage.Redo();
+        Assert.Equal("Snare 2", part.Name);
+        otherPage.Undo();
+        otherPage.Undo();
+        Assert.Equal("Snare", part.Name);
+        Assert.False(otherPage.CanUndo);
+
+        // 元の登録は維持される
+        pitch.ArticulationID = f.Rim.ID;
+        Assert.True(otherPage.CanUndo);
+    }
+
     [Fact]
     public void SharedUndoManager_UndoRedoOnRegisteredPitch_KeepsOneStep()
     {
