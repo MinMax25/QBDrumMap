@@ -288,14 +288,9 @@ public partial class KitPanelViewModel : ViewModelBase
             ContentViewModel?.Dispose();
         }
 
-        ContentViewModel = _kitPitchesPanelFactory.Create(SelectedKit, _sameKit);
-        _sameKit = true;
-
         // Undoなどで非表示中に選択が変わっても、MIDI Thruは有効にしない
-        if (!_isPageActive)
-        {
-            _midiService.MidiThruEnabled = false;
-        }
+        ContentViewModel = _kitPitchesPanelFactory.Create(SelectedKit, _sameKit, _isPageActive);
+        _sameKit = true;
 
         if (newValue != null)
         {

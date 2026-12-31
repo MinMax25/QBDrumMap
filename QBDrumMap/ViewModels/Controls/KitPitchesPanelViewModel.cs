@@ -88,7 +88,8 @@ public partial class KitPitchesPanelViewModel : ViewModelBase
         ISettingService settingService,
         IMidiService midiService,
         Kit kit,
-        bool sameKit)
+        bool sameKit,
+        bool enableMidiThru = true)
     {
         _mapData = mapData;
         _dialog = dialog;
@@ -112,7 +113,8 @@ public partial class KitPitchesPanelViewModel : ViewModelBase
         _mapData.EditStateChanged += OnMapDataEditStateChanged;
         PropertyChanged += OnSelfPropertyChanged;
 
-        _midiService.MidiThruEnabled = Kit != null;
+        // 非表示中は一時的にも有効にしない(MIDI入力は別スレッドから届く)
+        _midiService.MidiThruEnabled = enableMidiThru && Kit != null;
     }
 
     [RelayCommand]

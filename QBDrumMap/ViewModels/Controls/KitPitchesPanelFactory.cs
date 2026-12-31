@@ -33,8 +33,8 @@ public class KitPitchesPanelFactory
         _midiService = midiService;
     }
 
-    public KitPitchesPanelViewModel Create(Kit kit, bool sameKit)
+    public KitPitchesPanelViewModel Create(Kit kit, bool sameKit, bool enableMidiThru = true)
     {
-        return new KitPitchesPanelViewModel(_mapData, _dialog, _windowService, _undoManager, _settingService, _midiService, kit, sameKit);
+        return new KitPitchesPanelViewModel(_mapData, _dialog, _windowService, _undoManager, _settingService, _midiService, kit, sameKit, enableMidiThru);
     }
 }

@@ -207,6 +207,16 @@ public sealed class MidiThruScopeTests
         app.SelectKit();
         app.Go<PartsViewModel>();
 
+        // 一時的な有効化でも入力は別スレッドから転送されるため、途中の状態も確認する
+        var leaked = new List<bool>();
+        app.Midi.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(IMidiService.MidiThruEnabled) && app.Midi.MidiThruEnabled)
+            {
+                leaked.Add(app.ForwardsExternalNote());
+            }
+        };
+
         if (changePlugin)
         {
             app.Page.SelectedPlugin = null;
@@ -214,6 +224,7 @@ public sealed class MidiThruScopeTests
         }
 
         app.Page.ContentViewModel.SelectedKit = app.OtherKit;
+        Assert.Empty(leaked);
         AssertThru(app, false);
 
         app.Go<PluginViewModel>();
