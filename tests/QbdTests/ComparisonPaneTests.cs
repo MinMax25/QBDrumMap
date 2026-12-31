@@ -9,6 +9,7 @@ using Microsoft.Extensions.Hosting;
 using libQBAvalonia.Settings;
 using QBDrumMap.Models;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Threading;
@@ -523,7 +524,6 @@ public sealed class ComparisonPaneTests
 
                 var toggle = panel.FindControl<ToggleButton>("ComparisonToggle");
                 Assert.True(toggle.IsChecked);
-                Assert.IsType<PathIcon>(toggle.Content);
                 Assert.NotNull(ToolTip.GetTip(toggle));
 
                 // Partの切替で画面の接続先が変わっても、基準Kitの選択は外れない
@@ -841,4 +841,114 @@ public sealed class ComparisonPaneTests
     [InlineData(200, 127)]
     public void Velocity_IsDecidedByTheHorizontalPosition(double x, int expected)
         => Assert.Equal(expected, VelocityButton.ToVelocity(x, 150));
+
+    // 表示中も隣のツールバーボタンと同じ配色にして、開閉はアイコンの形で示す
+    [Fact]
+    public async Task View_ComparisonToggle_UsesToolbarColors_AndShowsStateByIcon()
+    {
+        await HeadlessTestSession.Instance.Value.Dispatch(() =>
+        {
+            using var f = new Fixture();
+            using var vm = new PartPanelViewModel(f.Map, f.Dialog, null, f.Undo, f.Settings, f.Snare, f.Pane);
+            var panel = new PartPanel { DataContext = vm };
+            var window = new Window { Width = 1100, Height = 600, Content = panel };
+            window.Show();
+            try
+            {
+                var toggle = panel.FindControl<ToggleButton>("ComparisonToggle");
+
+                (string Background, string Foreground) Colors(Button button)
+                {
+                    var presenter = button.GetVisualDescendants().OfType<ContentPresenter>().First(x => x.Name == "PART_ContentPresenter");
+                    return (presenter.Background?.ToString(), presenter.Foreground?.ToString());
+                }
+
+                int VisibleIcon() => toggle.GetVisualDescendants().OfType<PathIcon>().ToList().FindIndex(x => x.IsVisible);
+
+                foreach (var open in new[] { true, false })
+                {
+                    f.Pane.IsOpen = open;
+                    Dispatcher.UIThread.RunJobs();
+                    window.UpdateLayout();
+
+                    var neighbor = panel.GetVisualDescendants().OfType<Button>()
+                        .First(x => x.Classes.Contains("CommandPanel") && x.IsEffectivelyEnabled);
+                    Assert.Equal(open, toggle.IsChecked);
+                    Assert.Equal(Colors(neighbor), Colors(toggle));
+                    Assert.Equal(open ? 1 : 0, VisibleIcon());
+                    Assert.Equal(neighbor.Bounds.Size, toggle.Bounds.Size);
+                    Assert.NotNull(ToolTip.GetTip(toggle));
+                }
+            }
+            finally
+            {
+                window.Close();
+            }
+        }, CancellationToken.None);
+    }
+
+    // 候補の縦スクロールバーは、行の右端の割当ボタンに重ならない
+    [Theory]
+    [InlineData(2)]
+    [InlineData(60)]
+    public async Task View_AssignButton_IsNotCoveredByTheScrollBar(int rows)
+    {
+        await HeadlessTestSession.Instance.Value.Dispatch(() =>
+        {
+            using var f = new Fixture();
+            for (int i = 0; i < rows - 2; i++)
+            {
+                f.TargetPlugin.Kits[0].Pitches.Add(new KitPitch { Pitch = 60 + i, Name = "Extra " + i, DisplayOrder = 61 + i });
+            }
+
+            using var vm = new PartPanelViewModel(f.Map, f.Dialog, null, f.Undo, f.Settings, f.Snare, f.Pane);
+            var panel = new PartPanel { DataContext = vm };
+            var window = new Window { Width = 1100, Height = 600, Content = panel };
+            window.Show();
+            try
+            {
+                f.Choose();
+                vm.SelectedArticulation = f.Open;
+
+                foreach (var (windowWidth, paneWidth) in new[] { (1100, 440d), (640, 440d), (1100, 600d), (1100, 360d) })
+                {
+                    window.Width = windowWidth;
+                    f.Pane.PaneWidth = paneWidth;
+                    f.Pane.IsOpen = false;
+                    f.Pane.IsOpen = true;
+                    for (int i = 0; i < 2; i++)
+                    {
+                        Dispatcher.UIThread.RunJobs();
+                        window.UpdateLayout();
+                    }
+
+                    var grid = panel.GetVisualDescendants().OfType<ComparisonPane>().Single().FindControl<DataGrid>("CandidatesGrid");
+                    Rect InGrid(Visual visual) => new(visual.TranslatePoint(new Point(0, 0), grid).Value, visual.Bounds.Size);
+
+                    var scrollBar = grid.GetVisualDescendants().OfType<ScrollBar>().Single(x => x.Name == "PART_VerticalScrollbar");
+                    var assign = grid.GetVisualDescendants().OfType<Button>()
+                        .First(x => x.IsEffectivelyVisible && x.CommandParameter is CandidateRow row && row.Pitch == 50);
+                    var bounds = InGrid(assign);
+
+                    Assert.Equal(rows > 10, scrollBar.IsVisible);
+                    double limit = scrollBar.IsVisible ? InGrid(scrollBar).Left : grid.Bounds.Width;
+                    Assert.True(bounds.Right <= limit, $"window={windowWidth} pane={paneWidth} button={bounds} limit={limit}");
+
+                    // ボタンの右端を実際に押して、割当が切り替わる
+                    var pitch = f.Row(50).KitPitch;
+                    int before = pitch.ArticulationID;
+                    window.CaptureRenderedFrame();
+                    var edge = assign.TranslatePoint(new Point(assign.Bounds.Width - 2, assign.Bounds.Height / 2), window).Value;
+                    window.MouseDown(edge, MouseButton.Left);
+                    window.MouseUp(edge, MouseButton.Left);
+                    Dispatcher.UIThread.RunJobs();
+                    Assert.NotEqual(before, pitch.ArticulationID);
+                }
+            }
+            finally
+            {
+                window.Close();
+            }
+        }, CancellationToken.None);
+    }
 }

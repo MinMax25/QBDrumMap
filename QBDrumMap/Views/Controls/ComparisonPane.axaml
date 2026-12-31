@@ -68,8 +68,21 @@
             AutoGenerateColumns="False"
             CanUserSortColumns="False"
             HeadersVisibility="Column"
+            ScrollViewer.AllowAutoHide="False"
             IsReadOnly="True"
             ItemsSource="{Binding Candidates}">
+            <DataGrid.Styles>
+                <!--
+                    テーマの行と見出しは縦スクロールバーの列まで広がり、右端のボタンに重なる。
+                    常時表示(AllowAutoHide=False)の時は、バーの列を避けて配置する
+                -->
+                <Style Selector="DataGrid[(ScrollViewer.AllowAutoHide)=False] /template/ DataGridRowsPresenter#PART_RowsPresenter">
+                    <Setter Property="Grid.ColumnSpan" Value="2" />
+                </Style>
+                <Style Selector="DataGrid[(ScrollViewer.AllowAutoHide)=False] /template/ DataGridColumnHeadersPresenter#PART_ColumnHeadersPresenter">
+                    <Setter Property="Grid.ColumnSpan" Value="1" />
+                </Style>
+            </DataGrid.Styles>
             <DataGrid.Columns>
                 <DataGridTemplateColumn Width="Auto">
                     <DataGridTemplateColumn.CellTemplate>
@@ -87,7 +100,7 @@
                 <DataGridTextColumn Width="Auto" Header="{loc:Loc Key=QBDrumMap.Resources.Label_Note}" Binding="{Binding Note, Mode=OneWay}" />
                 <DataGridTextColumn Width="*" Header="{loc:Loc Key=QBDrumMap.Resources.Label_Name}" Binding="{Binding Name, Mode=OneWay}" />
                 <DataGridTextColumn Width="*" Header="{loc:Loc Key=QBDrumMap.Resources.Label_Articulation}" Binding="{Binding ArticulationName, Mode=OneWay}" />
-                <DataGridTemplateColumn Width="Auto">
+                <DataGridTemplateColumn Width="32">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <Button

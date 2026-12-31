@@ -81,13 +81,45 @@
                         Height="32"
                         Margin="4,0,0,0"
                         Padding="0"
+                        CornerRadius="5"
                         HorizontalContentAlignment="Center"
                         VerticalContentAlignment="Center"
                         AutomationProperties.Name="{loc:Loc Key=QBDrumMap.Resources.Comparison_Title}"
                         IsChecked="{Binding Comparison.IsOpen, Mode=TwoWay}"
                         IsVisible="{Binding Comparison, Converter={x:Static ObjectConverters.IsNotNull}}"
                         ToolTip.Tip="{loc:Loc Key=QBDrumMap.Resources.Comparison_Title}">
-                        <PathIcon Classes="QBIcon" Data="{StaticResource QBDrumMapPlayNoteIcon}" Width="18" Height="18" />
+                        <ToggleButton.Styles>
+                            <!-- 表示中もアクセント色にせず、隣のボタンと同じ配色にする。開閉はアイコンの形で示す -->
+                            <Style Selector="ToggleButton:checked /template/ ContentPresenter#PART_ContentPresenter">
+                                <Setter Property="Background" Value="{DynamicResource ButtonBackground}" />
+                                <Setter Property="BorderBrush" Value="{DynamicResource ButtonBorderBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource ButtonForeground}" />
+                            </Style>
+                            <Style Selector="ToggleButton:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                                <Setter Property="Background" Value="{DynamicResource ButtonBackgroundPointerOver}" />
+                                <Setter Property="BorderBrush" Value="{DynamicResource ButtonBorderBrushPointerOver}" />
+                                <Setter Property="Foreground" Value="{DynamicResource ButtonForegroundPointerOver}" />
+                            </Style>
+                            <Style Selector="ToggleButton:checked:pressed /template/ ContentPresenter#PART_ContentPresenter">
+                                <Setter Property="Background" Value="{DynamicResource ButtonBackgroundPressed}" />
+                                <Setter Property="BorderBrush" Value="{DynamicResource ButtonBorderBrushPressed}" />
+                                <Setter Property="Foreground" Value="{DynamicResource ButtonForegroundPressed}" />
+                            </Style>
+                        </ToggleButton.Styles>
+                        <Panel>
+                            <PathIcon
+                                Width="18"
+                                Height="18"
+                                Classes="QBIcon"
+                                Data="{StaticResource QBDrumMapRightPaneClosedIcon}"
+                                IsVisible="{Binding !#ComparisonToggle.IsChecked}" />
+                            <PathIcon
+                                Width="18"
+                                Height="18"
+                                Classes="QBIcon"
+                                Data="{StaticResource QBDrumMapRightPaneOpenIcon}"
+                                IsVisible="{Binding #ComparisonToggle.IsChecked}" />
+                        </Panel>
                     </ToggleButton>
                 </WrapPanel>
                 <Grid Grid.Row="1" RowDefinitions="*,Auto">
