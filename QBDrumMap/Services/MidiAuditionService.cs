@@ -168,6 +168,14 @@ public sealed class MidiAuditionService : IMidiAuditionService
         }
     }
 
+    public bool Cancel()
+    {
+        lock (_gate)
+        {
+            return CancelCurrent();
+        }
+    }
+
     public bool StopAll()
     {
         lock (_gate)

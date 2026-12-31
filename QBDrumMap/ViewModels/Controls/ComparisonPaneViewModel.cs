@@ -50,6 +50,15 @@ public sealed partial class CandidateRow : ObservableObject
     public string Note => KitPitch.Note;
 }
 
+// 最後に試聴を要求した時の表示内容。変わった場合は音と準備中の要求を止める
+internal sealed record AuditionSource(
+    bool IsReference,
+    KitChoice Kit,
+    AuditionTarget Target,
+    int Pitch,
+    Articulation Articulation,
+    int? Pinned);
+
 // 比較ペインの画面状態。Partを切り替えても保つため、PartsViewModelが1つだけ持つ
 public sealed partial class ComparisonPaneViewModel : ObservableObject, IDisposable
 {
@@ -65,6 +74,8 @@ public sealed partial class ComparisonPaneViewModel : ObservableObject, IDisposa
     private bool _isUpdating;
     private bool _isConfirming;
     private bool _disposed;
+    private bool _isAway;
+    private AuditionSource _source;
     private string _statusKey;
     private string _statusFallback;
 
@@ -118,7 +129,7 @@ public sealed partial class ComparisonPaneViewModel : ObservableObject, IDisposa
             }
             else
             {
-                Stop(alert: true);
+                Stop();
             }
 
             OnPropertyChanged();
@@ -149,7 +160,6 @@ public sealed partial class ComparisonPaneViewModel : ObservableObject, IDisposa
                 return;
             }
 
-            ReleaseNote();
             Comparison.ReferenceKit = value.Choice;
         }
     }
@@ -164,7 +174,6 @@ public sealed partial class ComparisonPaneViewModel : ObservableObject, IDisposa
                 return;
             }
 
-            ReleaseNote();
             Comparison.TargetKit = value.Choice;
         }
     }
@@ -283,8 +292,33 @@ public sealed partial class ComparisonPaneViewModel : ObservableObject, IDisposa
         Update();
     }
 
+    // 画面へ戻る時
+    public void Enter()
+    {
+        _isAway = false;
+        Refresh();
+    }
+
     // 画面を離れる時
-    public void Leave() => Stop(alert: true);
+    public void Leave()
+    {
+        _isAway = true;
+        Stop();
+    }
+
+    // 準備中の発音を取り消して音を止める。接続は保つ
+    public void CancelAudition()
+    {
+        _playSequence++;
+        _source = null;
+        if (!_audition.Cancel())
+        {
+            SetStopFailed();
+        }
+    }
+
+    // ペインが閉じているか、別の画面を表示している
+    private bool IsHidden => !IsOpen || _isAway;
 
     [RelayCommand]
     private void Toggle() => IsOpen = !IsOpen;
@@ -369,7 +403,7 @@ public sealed partial class ComparisonPaneViewModel : ObservableObject, IDisposa
         Comparison.Assign(pitch, overwrite: true);
     }
 
-    public void ReleaseNote()
+    private void ReleaseNote()
     {
         if (!_audition.NoteOff())
         {
@@ -378,19 +412,13 @@ public sealed partial class ComparisonPaneViewModel : ObservableObject, IDisposa
     }
 
     // 準備中の発音を取り消し、接続を手放す
-    private void Stop(bool alert)
+    private void Stop(bool alert = false)
     {
         _playSequence++;
-        if (_audition.StopAll())
+        _source = null;
+        if (!_audition.StopAll())
         {
-            return;
-        }
-
-        SetStopFailed();
-        if (alert)
-        {
-            // ペインが見えなくなるため、画面内の表示とは別に知らせる
-            _ = _dialog?.ShowAlertAsync(StatusText);
+            SetStopFailed(alert);
         }
     }
 
@@ -403,6 +431,8 @@ public sealed partial class ComparisonPaneViewModel : ObservableObject, IDisposa
         }
 
         int sequence = ++_playSequence;
+        bool isReference = choice == Comparison.ReferenceKit && pitch == Comparison.ReferencePitch.Pitch;
+        _source = new AuditionSource(isReference, choice, target, pitch, Comparison.SelectedArticulation, Comparison.PinnedReferencePitch);
         AuditionResult result;
         try
         {
@@ -440,8 +470,35 @@ public sealed partial class ComparisonPaneViewModel : ObservableObject, IDisposa
         }
     }
 
-    private void SetStopFailed()
-        => SetStatus("Comparison_StopFailed", "Failed to stop the note. It may still be sounding.");
+    // 画面内の表示が見えない場合は、警告ダイアログでも知らせる
+    private void SetStopFailed(bool alert = false)
+    {
+        SetStatus("Comparison_StopFailed", "Failed to stop the note. It may still be sounding.");
+        if ((alert || IsHidden) && !_disposed)
+        {
+            _ = _dialog?.ShowAlertAsync(StatusText);
+        }
+    }
+
+    private bool IsSourceChanged()
+    {
+        var source = _source;
+        if (source == null)
+        {
+            return false;
+        }
+
+        if (source.Articulation != Comparison.SelectedArticulation || Target(source.Kit) != source.Target)
+        {
+            return true;
+        }
+
+        return source.IsReference
+            ? source.Kit != Comparison.ReferenceKit
+                || source.Pitch != Comparison.ReferencePitch.Pitch
+                || source.Pinned != Comparison.PinnedReferencePitch
+            : source.Kit != Comparison.TargetKit || Candidates.All(x => x.Pitch != source.Pitch);
+    }
 
     private void SetStatus(string key, string fallback)
     {
@@ -509,6 +566,11 @@ public sealed partial class ComparisonPaneViewModel : ObservableObject, IDisposa
         finally
         {
             _isUpdating = false;
+        }
+
+        if (IsSourceChanged())
+        {
+            CancelAudition();
         }
 
         // 一覧の更新後に選択を通知し直す
@@ -607,18 +669,8 @@ public sealed partial class ComparisonPaneViewModel : ObservableObject, IDisposa
 
     private void OnStructureChanged(object sender, NotifyCollectionChangedEventArgs e)
     {
-        bool hadTarget = Comparison.ReferenceKit != null || Comparison.TargetKit != null;
-        var reference = Comparison.ReferenceKit;
-        var target = Comparison.TargetKit;
-
         ObserveStructure();
         Comparison.Refresh();
-
-        // 選択中のKitが削除された場合は、鳴っている音を止める
-        if (hadTarget && (reference != Comparison.ReferenceKit || target != Comparison.TargetKit))
-        {
-            ReleaseNote();
-        }
     }
 
     private void OnComparisonPropertyChanged(object sender, PropertyChangedEventArgs e)
@@ -633,8 +685,9 @@ public sealed partial class ComparisonPaneViewModel : ObservableObject, IDisposa
 
     private void OnMapDataLoaded(object sender, DrumMapIOEventArgs e)
     {
-        Stop(alert: true);
+        // 停止に失敗した場合の表示が残るように、前の知らせは先に消す
         SetStatus(null, null);
+        Stop(alert: true);
         ObserveStructure();
         Update();
     }
@@ -665,8 +718,8 @@ public sealed partial class ComparisonPaneViewModel : ObservableObject, IDisposa
             return;
         }
 
-        Stop(alert: false);
         _disposed = true;
+        Stop();
 
         StopObservingStructure();
         Comparison.PropertyChanged -= OnComparisonPropertyChanged;

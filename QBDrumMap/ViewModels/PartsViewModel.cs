@@ -170,11 +170,11 @@ public partial class PartsViewModel : ViewModelBase
             ContentViewModel?.Dispose();
         }
 
-        _comparison?.ReleaseNote();
+        _comparison?.CancelAudition();
         ContentViewModel = _partPanelFactory.Create(SelectedPart, _comparison);
     }
 
-    public override void OnNavigatedTo(object parameter) => _comparison?.Refresh();
+    public override void OnNavigatedTo(object parameter) => _comparison?.Enter();
 
     public override void OnNavigatedFrom() => _comparison?.Leave();
 

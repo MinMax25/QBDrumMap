@@ -634,4 +634,25 @@ public class MidiOutputSharingTests
         Assert.Equal(1, api.Freed);
         Assert.False(port.SendShort(0));
     }
+
+    // 表示対象の切替では、待機中の発音を取り消して接続は保つ
+    [Fact]
+    public async Task Cancel_DropsPendingNote_StopsSounding_AndKeepsConnection()
+    {
+        var wait = new TaskCompletionSource();
+        var (driver, _, service) = Create(_ => wait.Task);
+        var pending = service.NoteOnAsync(Target(), null, 38, 100);
+
+        Assert.True(service.Cancel());
+        wait.SetResult();
+        Assert.Equal(AuditionResult.Cancelled, await pending);
+        Assert.DoesNotContain(Hex(NoteOn38), driver.Last.Log);
+        Assert.False(driver.Last.IsDisposed);
+
+        Assert.Equal(AuditionResult.Played, await service.NoteOnAsync(Target(), null, 38, 100));
+        driver.Last.Log.Clear();
+        Assert.True(service.Cancel());
+        Assert.Equal(new[] { Hex(NoteOff38) }, driver.Last.Log);
+        Assert.Single(driver.Opened);
+    }
 }

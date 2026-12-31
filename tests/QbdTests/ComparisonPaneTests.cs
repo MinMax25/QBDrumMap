@@ -1,10 +1,19 @@
 #nullable disable
 using System.Reflection;
+using System.Runtime.CompilerServices;
+using Avalonia;
+using Avalonia.Input;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using libQBAvalonia.Settings;
+using QBDrumMap.Models;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using libQBAvalonia.DialogServices;
+using libQBAvalonia.Enums;
 using libQBAvalonia.UndoRedo;
 using libQBAvalonia.WindowServices;
 using QBDrumMap.Class.MapModels;
@@ -34,13 +43,24 @@ public sealed class ComparisonPaneTests
         public Task<AuditionResult> NoteOnAsync(AuditionTarget target, AuditionTarget counterpart, int pitch, int velocity)
         {
             Log.Add($"on {target.DeviceName}/{target.ProgramNumber} vs {counterpart?.DeviceName} {pitch} {velocity}");
-            return Task.FromResult(Result);
+            return Pending?.Task ?? Task.FromResult(Result);
         }
 
         public bool NoteOff()
         {
             Log.Add("off");
             return NoteOffResult;
+        }
+
+        public bool CancelResult { get; set; } = true;
+
+        // nullでなければ、試聴の完了をテストから制御する
+        public TaskCompletionSource<AuditionResult> Pending { get; set; }
+
+        public bool Cancel()
+        {
+            Log.Add("cancel");
+            return CancelResult;
         }
 
         public bool StopAll()
@@ -71,6 +91,13 @@ public sealed class ComparisonPaneTests
                 nameof(IDialogService.ShowAlertAsync) => Task.CompletedTask,
                 _ => throw new NotSupportedException(targetMethod.Name),
             };
+        }
+    }
+
+    private sealed class NoTheme : IThemeSelectorService
+    {
+        public void SetTheme(BaseTheme theme, string colorname)
+        {
         }
     }
 
@@ -387,11 +414,12 @@ public sealed class ComparisonPaneTests
         Assert.Null(f.Pane.SelectedReferencePitch);
         Assert.False(f.Pane.CanPlayReference);
 
+        f.Pane.NoteOnCandidateCommand.Execute(f.Row(50));
         f.Map.Plugins.Remove(f.TargetPlugin);
         Assert.Null(f.Pane.SelectedTarget);
         Assert.Empty(f.Pane.Candidates);
         Assert.Single(f.Pane.KitOptions);
-        Assert.Contains("off", f.Audition.Log);
+        Assert.Contains("cancel", f.Audition.Log);
     }
 
     [Fact]
@@ -486,6 +514,228 @@ public sealed class ComparisonPaneTests
                 window.UpdateLayout();
                 Assert.True(view.Bounds.Width < 340);
                 Assert.Equal(440, f.Pane.PaneWidth);
+            }
+            finally
+            {
+                window.Close();
+            }
+        }, CancellationToken.None);
+    }
+
+    [Theory]
+    [InlineData(true, "articulation")]
+    [InlineData(true, "pitch")]
+    [InlineData(true, "pin")]
+    [InlineData(true, "kit")]
+    [InlineData(true, "device")]
+    [InlineData(false, "articulation")]
+    [InlineData(false, "kit")]
+    [InlineData(false, "filter")]
+    [InlineData(false, "removed")]
+    public void DisplayChange_CancelsSoundingAndPendingAudition(bool reference, string change)
+    {
+        using var f = new Fixture();
+        f.Choose();
+        f.Audition.Pending = new TaskCompletionSource<AuditionResult>();
+        if (reference) f.Pane.NoteOnReferenceCommand.Execute(null);
+        else f.Pane.NoteOnCandidateCommand.Execute(f.Row(50));
+        f.Audition.Log.Clear();
+
+        switch (change)
+        {
+            case "articulation": f.Pane.SelectArticulation(f.Rim); break;
+            case "pitch": f.Pane.SelectedReferencePitch = f.Pane.ReferencePitchOptions.Single(x => x.Pitch == 40); break;
+            case "pin": f.Pane.IsPinned = true; break;
+            case "kit":
+                if (reference) f.Pane.SelectedReference = f.Pane.KitOptions[1];
+                else f.Pane.SelectedTarget = f.Pane.KitOptions[0];
+                break;
+            case "device": f.ReferencePlugin.MidiOutDevice = "Port C"; break;
+            case "filter": f.Pane.FilterName = "brush"; break;
+            case "removed": f.TargetPlugin.Kits[0].Pitches.Single(x => x.Pitch == 50).Name = ""; f.Pane.Refresh(); break;
+        }
+
+        Assert.Equal(new[] { "cancel" }, f.Audition.Log);
+    }
+
+    [Fact]
+    public void UnrelatedChange_DoesNotCancel_AndCancelFailureIsShown()
+    {
+        using var f = new Fixture();
+        f.Choose();
+        f.Pane.NoteOnCandidateCommand.Execute(f.Row(50));
+        f.Audition.Log.Clear();
+
+        f.Pane.Velocity = 80;
+        f.TargetPlugin.Name = "Renamed";
+        f.Pane.FilterName = "snare";
+        f.Pane.IsPinned = true;
+        Assert.Empty(f.Audition.Log);
+
+        f.Audition.CancelResult = false;
+        f.Pane.SelectArticulation(f.Rim);
+        Assert.Equal("Comparison_StopFailed", f.Pane.StatusKey);
+        Assert.DoesNotContain(nameof(IDialogService.ShowAlertAsync), f.DialogState.Calls);
+    }
+
+    [Fact]
+    public void StopFailureOnLoad_StaysVisible()
+    {
+        using var f = new Fixture();
+        f.Choose();
+        f.Audition.StopResult = false;
+
+        f.Map.Initialize();
+
+        Assert.Equal("Comparison_StopFailed", f.Pane.StatusKey);
+        Assert.Contains(nameof(IDialogService.ShowAlertAsync), f.DialogState.Calls);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task LateStopFailure_WhileHidden_IsNotified(bool collapse)
+    {
+        using var f = new Fixture();
+        f.Choose();
+        f.Audition.Pending = new TaskCompletionSource<AuditionResult>();
+        f.Pane.NoteOnReferenceCommand.Execute(null);
+
+        if (collapse) f.Pane.IsOpen = false;
+        else f.Pane.Leave();
+        Assert.False(f.Pane.HasStatus);
+        f.Audition.Pending.SetResult(AuditionResult.StopFailed);
+        await Task.Yield();
+
+        Assert.Equal("Comparison_StopFailed", f.Pane.StatusKey);
+        Assert.Single(f.DialogState.Calls, nameof(IDialogService.ShowAlertAsync));
+
+        // 戻っても表示は残る
+        if (collapse) f.Pane.IsOpen = true;
+        else f.Pane.Enter();
+        Assert.Equal("Comparison_StopFailed", f.Pane.StatusKey);
+    }
+
+    // アプリの登録内容から、比較ペインを持つPartsViewModelを組み立てられる
+    [Fact]
+    public async Task AppServices_ResolvePartsViewModelWithComparisonPane()
+    {
+        await HeadlessTestSession.Instance.Value.Dispatch(() =>
+        {
+            var services = new ServiceCollection();
+            var context = new HostBuilderContext(new Dictionary<object, object>())
+            {
+                Configuration = new ConfigurationBuilder().Build(),
+            };
+            var app = RuntimeHelpers.GetUninitializedObject(typeof(QBDrumMap.App));
+            typeof(QBDrumMap.App)
+                .GetMethod("ConfigureServices", BindingFlags.NonPublic | BindingFlags.Instance)
+                .Invoke(app, [context, services]);
+
+            using var provider = services.BuildServiceProvider();
+            using var vm = provider.GetRequiredService<PartsViewModel>();
+            Assert.NotNull(vm.ContentViewModel.Comparison);
+        }, CancellationToken.None);
+    }
+
+    [Fact]
+    public void PaneLayoutSettings_AreSavedAndRestored()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "QBComparisonPaneTests", Guid.NewGuid().ToString("N"));
+        var path = Path.Combine(directory, "Setting.toml");
+        try
+        {
+            var first = new SettingService(new TomlSettingStore<AppSettings>(path), new NoTheme());
+            first.Load();
+            first.IsPartComparisonPaneOpen = true;
+            first.PartComparisonPaneWidth = 512;
+            first.Save();
+
+            var second = new SettingService(new TomlSettingStore<AppSettings>(path), new NoTheme());
+            second.Load();
+            Assert.True(second.IsPartComparisonPaneOpen);
+            Assert.Equal(512, second.PartComparisonPaneWidth);
+        }
+        finally
+        {
+            if (Directory.Exists(directory)) Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    // 仕切りのドラッグ、開閉、試聴ボタンを押したまま対象が消える操作を画面で確認する
+    [Fact]
+    public async Task View_SplitterSavesWidth_AndRemovedButtonDoesNotStayPressed()
+    {
+        await HeadlessTestSession.Instance.Value.Dispatch(() =>
+        {
+            using var f = new Fixture();
+            f.Choose();
+            using var vm = new PartPanelViewModel(f.Map, f.Dialog, null, f.Undo, f.Settings, f.Snare, f.Pane);
+            var panel = new PartPanel { DataContext = vm };
+            var window = new Window { Width = 1100, Height = 750, Content = panel };
+            window.Show();
+
+            void Layout()
+            {
+                Dispatcher.UIThread.RunJobs();
+                window.UpdateLayout();
+            }
+
+            Point Center(Visual visual)
+                => visual.TranslatePoint(new Point(visual.Bounds.Width / 2, visual.Bounds.Height / 2), window).Value;
+
+            try
+            {
+                vm.SelectedArticulation = f.Open;
+                Layout();
+                var view = panel.GetVisualDescendants().OfType<ComparisonPane>().Single();
+
+                var splitter = panel.FindControl<GridSplitter>("ComparisonSplitter");
+                var start = Center(splitter);
+                window.MouseDown(start, MouseButton.Left);
+                window.MouseMove(start.WithX(start.X - 60));
+                window.MouseUp(start.WithX(start.X - 60), MouseButton.Left);
+                Layout();
+                Assert.Equal(500, f.Pane.PaneWidth, 2.0);
+                f.Pane.IsOpen = false;
+                Layout();
+                f.Pane.IsOpen = true;
+                Layout();
+                Assert.Equal(500, view.Bounds.Width, 2.0);
+
+                ButtonSound CandidateButton(int pitch) => view.GetVisualDescendants().OfType<ButtonSound>()
+                    .Single(x => x.IsEffectivelyVisible && x.CommandParameter is CandidateRow row && row.Pitch == pitch);
+
+                var held = Center(CandidateButton(50));
+                f.Audition.Log.Clear();
+                window.MouseDown(held, MouseButton.Left);
+                f.Pane.FilterName = "brush";
+                Layout();
+                Assert.Contains("cancel", f.Audition.Log);
+                window.MouseUp(held, MouseButton.Left);
+
+                f.Pane.FilterName = string.Empty;
+                Layout();
+                f.Audition.Log.Clear();
+                var again = Center(CandidateButton(50));
+                window.MouseDown(again, MouseButton.Left);
+                window.MouseUp(again, MouseButton.Left);
+                Assert.Equal(new[] { "on Port B/40 vs Port A 50 100", "off" }, f.Audition.Log);
+
+                // 基準の試聴ボタンは、押している間に使えなくなっても次に押せる
+                var referenceButton = view.FindControl<ButtonSound>("ReferencePlayButton");
+                var reference = Center(referenceButton);
+                window.MouseDown(reference, MouseButton.Left);
+                f.Pane.SelectArticulation(null);
+                Layout();
+                Assert.False(referenceButton.IsEffectivelyEnabled);
+                window.MouseUp(reference, MouseButton.Left);
+                f.Pane.SelectArticulation(f.Open);
+                Layout();
+                f.Audition.Log.Clear();
+                window.MouseDown(reference, MouseButton.Left);
+                window.MouseUp(reference, MouseButton.Left);
+                Assert.Equal(new[] { "on Port A/32 vs Port B 38 100", "off" }, f.Audition.Log);
             }
             finally
             {
